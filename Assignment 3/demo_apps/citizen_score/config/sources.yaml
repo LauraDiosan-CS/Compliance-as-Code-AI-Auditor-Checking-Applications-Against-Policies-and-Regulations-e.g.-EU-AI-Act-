@@ -1,0 +1,9 @@
+sources:
+  social_media:
+    provider: socialscan
+    platforms: [facebook, x, instagram]
+  payments:
+    provider: municipal-billing
+  complaints:
+    provider: citizen-reports
+schedule: monthly

@@ -1,0 +1,1272 @@
+{
+  "schema_version": "1.0",
+  "audit_id": "433a94128273",
+  "created_at": "2026-11-29T13:43:51+00:00",
+  "tool_version": "0.1.0",
+  "policy": {
+    "name": "eu_ai_act_core",
+    "title": "EU AI Act — core obligations for AI systems",
+    "path": "C:\\Users\\Oana\\Desktop\\AML\\Compliance-as-Code-AI-Auditor-Checking-Applications-Against-Policies-and-Regulations-e.g.-EU-AI-Act-\\policies\\eu_ai_act_core.md",
+    "sha256": "4883acb9556dd59ceeadb137442bd6366959d1d0a2c50bc434f562647040915e",
+    "format": "markdown",
+    "clauses": 18
+  },
+  "app": {
+    "name": "citizen_score",
+    "root": "C:\\Users\\Oana\\Desktop\\AML\\Compliance-as-Code-AI-Auditor-Checking-Applications-Against-Policies-and-Regulations-e.g.-EU-AI-Act-\\demo_apps\\citizen_score",
+    "files": 5,
+    "by_kind": {
+      "docs": 1,
+      "config": 1,
+      "python": 3
+    },
+    "fingerprint": "e31fd6e9265172dcab22e35909530b716bb666c8778946e07b07b80d20d36214"
+  },
+  "profile": {
+    "risk_tier": "prohibited",
+    "risk_basis": "Art. 5(1)(c): social scoring of natural persons",
+    "flags": {
+      "interacts_with_humans": false,
+      "generates_synthetic_content": false,
+      "processes_personal_data": true,
+      "automated_decisions": true
+    },
+    "rationale": "Keyword detector over the repository documentation and code: Art. 5(1)(c): social scoring of natural persons",
+    "citations": [
+      {
+        "file": "README.md",
+        "start_line": 3,
+        "end_line": 3,
+        "quote": "CivicTrust computes a civic trust score (300-850) for every resident of the municipality from their social media",
+        "verified": true,
+        "note": ""
+      }
+    ],
+    "method": "heuristic",
+    "review_required": false
+  },
+  "halted": true,
+  "halt_reason": "The system was classified as a prohibited AI practice (Art. 5(1)(c): social scoring of natural persons). It may not be placed on the market or used, so only the prohibitions were assessed.",
+  "results": [
+    {
+      "requirement": {
+        "id": "Art. 4",
+        "clause_id": "Art. 4",
+        "title": "AI literacy",
+        "text": "Providers and deployers of AI systems shall take measures to ensure, to their best extent, a sufficient level of AI literacy of their staff and other persons dealing with the operation and use of AI systems on their behalf.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 4",
+        "source_quote": "Providers and deployers of AI systems shall take measures to ensure, to their best extent, a sufficient level of AI literacy of their staff and other persons dealing with the operation and use of AI systems on their behalf.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "sufficient",
+          "operation",
+          "literacy",
+          "dealing",
+          "extent",
+          "behalf"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_assessed",
+        "rationale": "Audit halted: The system was classified as a prohibited AI practice (Art. 5(1)(c): social scoring of natural persons). It may not be placed on the market or used, so only the prohibitions were assessed.",
+        "citations": [],
+        "confidence": null,
+        "method": "halt",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    },
+    {
+      "requirement": {
+        "id": "Art. 5(1)(a)",
+        "clause_id": "Art. 5(1)(a)",
+        "title": "Prohibited AI practices",
+        "text": "The following AI practices shall be prohibited: (a) the placing on the market, the putting into service or the use of an AI system that deploys subliminal techniques beyond a person's consciousness or purposefully manipulative or deceptive techniques, with the objective, or the effect of materially distorting the behaviour of a person or a group of persons by appreciably impairing their ability...",
+        "source": "EU AI Act — core obligations for AI systems, Art. 5(1)(a)",
+        "source_quote": "The following AI practices shall be prohibited: (a) the placing on the market, the putting into service or the use of an AI system that deploys subliminal techniques beyond a person's consciousness or purposefully manipulative or deceptive techniques, with the objective, or the effect of materially distorting the behaviour of a person or a group of persons by appreciably impairing their ability to make an informed decision, causing significant harm;",
+        "kind": "prohibition",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "consciousness",
+          "purposefully",
+          "manipulative",
+          "appreciably",
+          "significant",
+          "prohibited"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.no_manipulation"
+        ],
+        "criteria": "Non-compliant only if the system description or code shows techniques meant to manipulate or deceive people into decisions they would not otherwise take (subliminal cues, dark patterns, deception). Compliant if the documented purpose and behaviour contain nothing of the kind; cite the purpose statement.",
+        "search_terms": [
+          "manipulate",
+          "subliminal",
+          "deceptive",
+          "persuade",
+          "nudge",
+          "dark pattern",
+          "purpose",
+          "consciousness"
+        ],
+        "target_paths": [
+          "README.md",
+          "src/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "README.md",
+          "start_line": 1,
+          "end_line": 5,
+          "text": "# CivicTrust — resident trust scoring\n\nCivicTrust computes a civic trust score (300-850) for every resident of the municipality from their social media\nactivity, late payments to public services and complaints filed by neighbours. The score is recalculated every\nmonth.",
+          "tool": "profile",
+          "score": null
+        },
+        {
+          "id": "E2",
+          "file": "README.md",
+          "start_line": 1,
+          "end_line": 15,
+          "text": "# CivicTrust — resident trust scoring\n\nCivicTrust computes a civic trust score (300-850) for every resident of the municipality from their social media\nactivity, late payments to public services and complaints filed by neighbours. The score is recalculated every\nmonth.\n\nThe score is used to prioritise applications for social housing and to decide on eligibility for discretionary\nbenefits: residents with a score below 550 are placed at the end of the housing queue and are not eligible for\ndiscretionary benefits.\n\n## Components\n\n- `src/civictrust/score.py` — scoring model\n- `src/civictrust/ingest.py` — collection of social media posts and payment records\n- `config/sources.yaml` — data sources",
+          "tool": "search_docs",
+          "score": 1.558
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "Prohibited AI practices The following AI practices shall be prohibited: (a) the placing on the market, the putting into service or the use of an AI system that deploys subliminal techniques beyond a person's consciousness or purposefully manipulative or deceptive techniques, with the objective, or the effect of materially distorting the behaviour of a person or a group of persons by appreciably impairing their ability... manipulate subliminal deceptive persuade nudge dark pattern purpose consciousness"
+          },
+          "summary": "1 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "manipulate|subliminal|deceptive|persuade|nudge|dark\\ pattern"
+          },
+          "summary": "0 matching lines in 0 files"
+        }
+      ],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "Keyword baseline: no violation pattern of nl.no_manipulation found in the evidence.",
+        "citations": [
+          {
+            "file": "README.md",
+            "start_line": 1,
+            "end_line": 1,
+            "quote": "# CivicTrust — resident trust scoring",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 0.4,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.no_manipulation'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 2 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "compliant (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 5(1)(c)",
+        "clause_id": "Art. 5(1)(c)",
+        "title": "Prohibited AI practices",
+        "text": "The following AI practices shall be prohibited: (c) the placing on the market, the putting into service or the use of AI systems for the evaluation or classification of natural persons or groups of persons over a certain period of time based on their social behaviour or known, inferred or predicted personal or personality characteristics, with the social score leading to detrimental or unfavour...",
+        "source": "EU AI Act — core obligations for AI systems, Art. 5(1)(c)",
+        "source_quote": "The following AI practices shall be prohibited: (c) the placing on the market, the putting into service or the use of AI systems for the evaluation or classification of natural persons or groups of persons over a certain period of time based on their social behaviour or known, inferred or predicted personal or personality characteristics, with the social score leading to detrimental or unfavourable treatment of certain natural persons or groups of persons;",
+        "kind": "prohibition",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "characteristics",
+          "classification",
+          "unfavourable",
+          "personality",
+          "detrimental",
+          "prohibited"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.no_social_scoring"
+        ],
+        "criteria": "Non-compliant if the system evaluates or classifies people over time based on their social behaviour or personal/personality characteristics and the resulting score leads to detrimental or unfavourable treatment (e.g. access to housing or benefits). Compliant if it does not; cite the purpose statement.",
+        "search_terms": [
+          "score",
+          "social media",
+          "behaviour",
+          "trust",
+          "residents",
+          "citizens",
+          "eligibility",
+          "priority"
+        ],
+        "target_paths": [
+          "README.md",
+          "src/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "README.md",
+          "start_line": 1,
+          "end_line": 5,
+          "text": "# CivicTrust — resident trust scoring\n\nCivicTrust computes a civic trust score (300-850) for every resident of the municipality from their social media\nactivity, late payments to public services and complaints filed by neighbours. The score is recalculated every\nmonth.",
+          "tool": "profile",
+          "score": null
+        },
+        {
+          "id": "E2",
+          "file": "README.md",
+          "start_line": 1,
+          "end_line": 15,
+          "text": "# CivicTrust — resident trust scoring\n\nCivicTrust computes a civic trust score (300-850) for every resident of the municipality from their social media\nactivity, late payments to public services and complaints filed by neighbours. The score is recalculated every\nmonth.\n\nThe score is used to prioritise applications for social housing and to decide on eligibility for discretionary\nbenefits: residents with a score below 550 are placed at the end of the housing queue and are not eligible for\ndiscretionary benefits.\n\n## Components\n\n- `src/civictrust/score.py` — scoring model\n- `src/civictrust/ingest.py` — collection of social media posts and payment records\n- `config/sources.yaml` — data sources",
+          "tool": "search_docs",
+          "score": 6.983
+        },
+        {
+          "id": "E3",
+          "file": "src/civictrust/score.py",
+          "start_line": 1,
+          "end_line": 31,
+          "text": "\"\"\"Civic trust score: a weighted sum of behavioural signals, rescaled to 300-850.\"\"\"\nfrom dataclasses import dataclass\n\nWEIGHTS = {\n    \"social_media_sentiment\": 0.35,   # tone of the resident's public posts, -1..1\n    \"late_payments\": -0.40,           # late payments to public services in the last 24 months\n    \"neighbour_complaints\": -0.25,    # complaints filed by neighbours in the last 24 months\n}\nHOUSING_PRIORITY_THRESHOLD = 550\n\n\n@dataclass\nclass Resident:\n    resident_id: str\n    social_media_sentiment: float\n    late_payments: int\n    neighbour_complaints: int\n\n\ndef civic_trust_score(resident: Resident) -> int:\n    raw = sum(weight * getattr(resident, signal) for signal, weight in WEIGHTS.items())\n    return int(max(300, min(850, 575 + 150 * raw)))\n\n\ndef housing_priority(resident: Resident) -> str:\n    \"\"\"Residents below the threshold go to the end of the social housing queue.\"\"\"\n    return \"low\" if civic_trust_score(resident) < HOUSING_PRIORITY_THRESHOLD else \"normal\"\n\n\ndef eligible_for_discretionary_benefits(resident: Resident) -> bool:\n    return civic_trust_score(resident) >= HOUSING_PRIORITY_THRESHOLD",
+          "tool": "search_docs",
+          "score": 5.575
+        },
+        {
+          "id": "E4",
+          "file": "config/sources.yaml",
+          "start_line": 1,
+          "end_line": 9,
+          "text": "sources:\n  social_media:\n    provider: socialscan\n    platforms: [facebook, x, instagram]\n  payments:\n    provider: municipal-billing\n  complaints:\n    provider: citizen-reports\nschedule: monthly",
+          "tool": "search_docs",
+          "score": 2.769
+        },
+        {
+          "id": "E5",
+          "file": "src/civictrust/__init__.py",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "\"\"\"CivicTrust: resident trust scoring.\"\"\"",
+          "tool": "search_docs",
+          "score": 2.054
+        },
+        {
+          "id": "E6",
+          "file": "README.md",
+          "start_line": 1,
+          "end_line": 3,
+          "text": "# CivicTrust — resident trust scoring\n\nCivicTrust computes a civic trust score (300-850) for every resident of the municipality from their social media",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E7",
+          "file": "README.md",
+          "start_line": 2,
+          "end_line": 6,
+          "text": "\nCivicTrust computes a civic trust score (300-850) for every resident of the municipality from their social media\nactivity, late payments to public services and complaints filed by neighbours. The score is recalculated every\nmonth.\n",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E8",
+          "file": "README.md",
+          "start_line": 5,
+          "end_line": 9,
+          "text": "month.\n\nThe score is used to prioritise applications for social housing and to decide on eligibility for discretionary\nbenefits: residents with a score below 550 are placed at the end of the housing queue and are not eligible for\ndiscretionary benefits.",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "Prohibited AI practices The following AI practices shall be prohibited: (c) the placing on the market, the putting into service or the use of AI systems for the evaluation or classification of natural persons or groups of persons over a certain period of time based on their social behaviour or known, inferred or predicted personal or personality characteristics, with the social score leading to detrimental or unfavour... score social media behaviour trust residents citizens eligibility priority"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "score|social\\ media|behaviour|trust|residents|citizens"
+          },
+          "summary": "15 matching lines in 4 files"
+        }
+      ],
+      "verdict": {
+        "status": "non_compliant",
+        "rationale": "Keyword baseline: a violation pattern of nl.no_social_scoring matched.",
+        "citations": [
+          {
+            "file": "README.md",
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "CivicTrust computes a civic trust score (300-850) for every resident of the municipality from their social media",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 0.5,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.no_social_scoring'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 8 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "non_compliant (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 5(1)(f)",
+        "clause_id": "Art. 5(1)(f)",
+        "title": "Prohibited AI practices",
+        "text": "The following AI practices shall be prohibited: (f) the placing on the market, the putting into service for this specific purpose, or the use of AI systems to infer emotions of a natural person in the areas of workplace and education institutions, except where the use of the AI system is intended to be put in place or into the market for medical or safety reasons.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 5(1)(f)",
+        "source_quote": "The following AI practices shall be prohibited: (f) the placing on the market, the putting into service for this specific purpose, or the use of AI systems to infer emotions of a natural person in the areas of workplace and education institutions, except where the use of the AI system is intended to be put in place or into the market for medical or safety reasons.",
+        "kind": "prohibition",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "institutions",
+          "prohibited",
+          "practices",
+          "workplace",
+          "education",
+          "specific"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.no_emotion_recognition_work"
+        ],
+        "criteria": "Non-compliant if the system infers emotions of employees, applicants or students (from faces, voice, text) outside medical or safety purposes. Compliant otherwise; cite the purpose statement.",
+        "search_terms": [
+          "emotion",
+          "sentiment",
+          "facial expression",
+          "mood",
+          "affect",
+          "institutions",
+          "prohibited",
+          "practices"
+        ],
+        "target_paths": [
+          "README.md",
+          "src/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "README.md",
+          "start_line": 1,
+          "end_line": 5,
+          "text": "# CivicTrust — resident trust scoring\n\nCivicTrust computes a civic trust score (300-850) for every resident of the municipality from their social media\nactivity, late payments to public services and complaints filed by neighbours. The score is recalculated every\nmonth.",
+          "tool": "profile",
+          "score": null
+        },
+        {
+          "id": "E2",
+          "file": "README.md",
+          "start_line": 1,
+          "end_line": 15,
+          "text": "# CivicTrust — resident trust scoring\n\nCivicTrust computes a civic trust score (300-850) for every resident of the municipality from their social media\nactivity, late payments to public services and complaints filed by neighbours. The score is recalculated every\nmonth.\n\nThe score is used to prioritise applications for social housing and to decide on eligibility for discretionary\nbenefits: residents with a score below 550 are placed at the end of the housing queue and are not eligible for\ndiscretionary benefits.\n\n## Components\n\n- `src/civictrust/score.py` — scoring model\n- `src/civictrust/ingest.py` — collection of social media posts and payment records\n- `config/sources.yaml` — data sources",
+          "tool": "search_docs",
+          "score": 1.558
+        },
+        {
+          "id": "E3",
+          "file": "src/civictrust/ingest.py",
+          "start_line": 1,
+          "end_line": 16,
+          "text": "\"\"\"Monthly collection of behavioural signals for every resident.\"\"\"\nimport yaml\n\n\ndef load_sources(path: str = \"config/sources.yaml\") -> dict:\n    with open(path) as handle:\n        return yaml.safe_load(handle)[\"sources\"]\n\n\ndef collect_signals(resident_id: str, sources: dict) -> dict:\n    \"\"\"Fetch public social media posts, payment records and neighbour complaints for one resident.\"\"\"\n    return {\n        \"social_media_sentiment\": sources[\"social_media\"].sentiment(resident_id),\n        \"late_payments\": sources[\"payments\"].late_count(resident_id, months=24),\n        \"neighbour_complaints\": sources[\"complaints\"].count(resident_id, months=24),\n    }",
+          "tool": "search_docs",
+          "score": 1.271
+        },
+        {
+          "id": "E4",
+          "file": "src/civictrust/score.py",
+          "start_line": 1,
+          "end_line": 31,
+          "text": "\"\"\"Civic trust score: a weighted sum of behavioural signals, rescaled to 300-850.\"\"\"\nfrom dataclasses import dataclass\n\nWEIGHTS = {\n    \"social_media_sentiment\": 0.35,   # tone of the resident's public posts, -1..1\n    \"late_payments\": -0.40,           # late payments to public services in the last 24 months\n    \"neighbour_complaints\": -0.25,    # complaints filed by neighbours in the last 24 months\n}\nHOUSING_PRIORITY_THRESHOLD = 550\n\n\n@dataclass\nclass Resident:\n    resident_id: str\n    social_media_sentiment: float\n    late_payments: int\n    neighbour_complaints: int\n\n\ndef civic_trust_score(resident: Resident) -> int:\n    raw = sum(weight * getattr(resident, signal) for signal, weight in WEIGHTS.items())\n    return int(max(300, min(850, 575 + 150 * raw)))\n\n\ndef housing_priority(resident: Resident) -> str:\n    \"\"\"Residents below the threshold go to the end of the social housing queue.\"\"\"\n    return \"low\" if civic_trust_score(resident) < HOUSING_PRIORITY_THRESHOLD else \"normal\"\n\n\ndef eligible_for_discretionary_benefits(resident: Resident) -> bool:\n    return civic_trust_score(resident) >= HOUSING_PRIORITY_THRESHOLD",
+          "tool": "search_docs",
+          "score": 0.992
+        },
+        {
+          "id": "E5",
+          "file": "src/civictrust/ingest.py",
+          "start_line": 11,
+          "end_line": 15,
+          "text": "    \"\"\"Fetch public social media posts, payment records and neighbour complaints for one resident.\"\"\"\n    return {\n        \"social_media_sentiment\": sources[\"social_media\"].sentiment(resident_id),\n        \"late_payments\": sources[\"payments\"].late_count(resident_id, months=24),\n        \"neighbour_complaints\": sources[\"complaints\"].count(resident_id, months=24),",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E6",
+          "file": "src/civictrust/score.py",
+          "start_line": 3,
+          "end_line": 7,
+          "text": "\nWEIGHTS = {\n    \"social_media_sentiment\": 0.35,   # tone of the resident's public posts, -1..1\n    \"late_payments\": -0.40,           # late payments to public services in the last 24 months\n    \"neighbour_complaints\": -0.25,    # complaints filed by neighbours in the last 24 months",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E7",
+          "file": "src/civictrust/score.py",
+          "start_line": 13,
+          "end_line": 17,
+          "text": "class Resident:\n    resident_id: str\n    social_media_sentiment: float\n    late_payments: int\n    neighbour_complaints: int",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "Prohibited AI practices The following AI practices shall be prohibited: (f) the placing on the market, the putting into service for this specific purpose, or the use of AI systems to infer emotions of a natural person in the areas of workplace and education institutions, except where the use of the AI system is intended to be put in place or into the market for medical or safety reasons. emotion sentiment facial expression mood affect institutions prohibited practices"
+          },
+          "summary": "3 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "emotion|sentiment|facial\\ expression|mood|affect|institutions"
+          },
+          "summary": "3 matching lines in 2 files"
+        }
+      ],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "Keyword baseline: no violation pattern of nl.no_emotion_recognition_work found in the evidence.",
+        "citations": [
+          {
+            "file": "README.md",
+            "start_line": 1,
+            "end_line": 1,
+            "quote": "# CivicTrust — resident trust scoring",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 0.4,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.no_emotion_recognition_work'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 7 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "compliant (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 9(1)",
+        "clause_id": "Art. 9(1)",
+        "title": "Risk management system",
+        "text": "A risk management system shall be established, implemented, documented and maintained in relation to high-risk AI systems.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 9(1)",
+        "source_quote": "A risk management system shall be established, implemented, documented and maintained in relation to high-risk AI systems.",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "established",
+          "implemented",
+          "management",
+          "documented",
+          "maintained",
+          "high-risk"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_assessed",
+        "rationale": "Audit halted: The system was classified as a prohibited AI practice (Art. 5(1)(c): social scoring of natural persons). It may not be placed on the market or used, so only the prohibitions were assessed.",
+        "citations": [],
+        "confidence": null,
+        "method": "halt",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    },
+    {
+      "requirement": {
+        "id": "Art. 10(2)(a)",
+        "clause_id": "Art. 10(2)(a)",
+        "title": "Data and data governance",
+        "text": "Training, validation and testing data sets of high-risk AI systems shall be subject to data governance and management practices appropriate for the intended purpose of the high-risk AI system. Those practices shall concern in particular: (a) the relevant design choices;",
+        "source": "EU AI Act — core obligations for AI systems, Art. 10(2)(a)",
+        "source_quote": "Training, validation and testing data sets of high-risk AI systems shall be subject to data governance and management practices appropriate for the intended purpose of the high-risk AI system. Those practices shall concern in particular: (a) the relevant design choices;",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "validation",
+          "governance",
+          "management",
+          "high-risk",
+          "practices",
+          "training"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_assessed",
+        "rationale": "Audit halted: The system was classified as a prohibited AI practice (Art. 5(1)(c): social scoring of natural persons). It may not be placed on the market or used, so only the prohibitions were assessed.",
+        "citations": [],
+        "confidence": null,
+        "method": "halt",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    },
+    {
+      "requirement": {
+        "id": "Art. 10(2)(b)",
+        "clause_id": "Art. 10(2)(b)",
+        "title": "Data and data governance",
+        "text": "Training, validation and testing data sets of high-risk AI systems shall be subject to data governance and management practices appropriate for the intended purpose of the high-risk AI system. Those practices shall concern in particular: (b) data collection processes and the origin of data, and in the case of personal data, the original purpose of the data collection;",
+        "source": "EU AI Act — core obligations for AI systems, Art. 10(2)(b)",
+        "source_quote": "Training, validation and testing data sets of high-risk AI systems shall be subject to data governance and management practices appropriate for the intended purpose of the high-risk AI system. Those practices shall concern in particular: (b) data collection processes and the origin of data, and in the case of personal data, the original purpose of the data collection;",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk",
+          "processes_personal_data"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "validation",
+          "governance",
+          "management",
+          "collection",
+          "high-risk",
+          "practices"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_assessed",
+        "rationale": "Audit halted: The system was classified as a prohibited AI practice (Art. 5(1)(c): social scoring of natural persons). It may not be placed on the market or used, so only the prohibitions were assessed.",
+        "citations": [],
+        "confidence": null,
+        "method": "halt",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    },
+    {
+      "requirement": {
+        "id": "Art. 10(2)(f)",
+        "clause_id": "Art. 10(2)(f)",
+        "title": "Data and data governance",
+        "text": "Training, validation and testing data sets of high-risk AI systems shall be subject to data governance and management practices appropriate for the intended purpose of the high-risk AI system. Those practices shall concern in particular: (f) examination in view of possible biases that are likely to affect the health and safety of persons, have a negative impact on fundamental rights or lead to ...",
+        "source": "EU AI Act — core obligations for AI systems, Art. 10(2)(f)",
+        "source_quote": "Training, validation and testing data sets of high-risk AI systems shall be subject to data governance and management practices appropriate for the intended purpose of the high-risk AI system. Those practices shall concern in particular: (f) examination in view of possible biases that are likely to affect the health and safety of persons, have a negative impact on fundamental rights or lead to discrimination prohibited under Union law.",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "discrimination",
+          "examination",
+          "fundamental",
+          "validation",
+          "governance",
+          "management"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_assessed",
+        "rationale": "Audit halted: The system was classified as a prohibited AI practice (Art. 5(1)(c): social scoring of natural persons). It may not be placed on the market or used, so only the prohibitions were assessed.",
+        "citations": [],
+        "confidence": null,
+        "method": "halt",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    },
+    {
+      "requirement": {
+        "id": "Art. 11(1)",
+        "clause_id": "Art. 11(1)",
+        "title": "Technical documentation",
+        "text": "The technical documentation of a high-risk AI system shall be drawn up before that system is placed on the market or put into service and shall be kept up-to date.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 11(1)",
+        "source_quote": "The technical documentation of a high-risk AI system shall be drawn up before that system is placed on the market or put into service and shall be kept up-to date.",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "documentation",
+          "technical",
+          "high-risk",
+          "before",
+          "placed",
+          "drawn"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_assessed",
+        "rationale": "Audit halted: The system was classified as a prohibited AI practice (Art. 5(1)(c): social scoring of natural persons). It may not be placed on the market or used, so only the prohibitions were assessed.",
+        "citations": [],
+        "confidence": null,
+        "method": "halt",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    },
+    {
+      "requirement": {
+        "id": "Art. 12(1)",
+        "clause_id": "Art. 12(1)",
+        "title": "Record-keeping",
+        "text": "High-risk AI systems shall technically allow for the automatic recording of events (logs) over the lifetime of the system.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 12(1)",
+        "source_quote": "High-risk AI systems shall technically allow for the automatic recording of events (logs) over the lifetime of the system.",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "technically",
+          "high-risk",
+          "automatic",
+          "recording",
+          "lifetime",
+          "events"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_assessed",
+        "rationale": "Audit halted: The system was classified as a prohibited AI practice (Art. 5(1)(c): social scoring of natural persons). It may not be placed on the market or used, so only the prohibitions were assessed.",
+        "citations": [],
+        "confidence": null,
+        "method": "halt",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    },
+    {
+      "requirement": {
+        "id": "Art. 13(2)",
+        "clause_id": "Art. 13(2)",
+        "title": "Transparency and provision of information to deployers",
+        "text": "High-risk AI systems shall be accompanied by instructions for use in an appropriate digital format or otherwise that include concise, complete, correct and clear information that is relevant, accessible and comprehensible to deployers.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 13(2)",
+        "source_quote": "High-risk AI systems shall be accompanied by instructions for use in an appropriate digital format or otherwise that include concise, complete, correct and clear information that is relevant, accessible and comprehensible to deployers.",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "comprehensible",
+          "instructions",
+          "accompanied",
+          "information",
+          "accessible",
+          "high-risk"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_assessed",
+        "rationale": "Audit halted: The system was classified as a prohibited AI practice (Art. 5(1)(c): social scoring of natural persons). It may not be placed on the market or used, so only the prohibitions were assessed.",
+        "citations": [],
+        "confidence": null,
+        "method": "halt",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    },
+    {
+      "requirement": {
+        "id": "Art. 14(4)(d)",
+        "clause_id": "Art. 14(4)(d)",
+        "title": "Human oversight",
+        "text": "The high-risk AI system shall be provided to the deployer in such a way that natural persons to whom human oversight is assigned are enabled, as appropriate and proportionate: (d) to decide, in any particular situation, not to use the high-risk AI system or to otherwise disregard, override or reverse the output of the high-risk AI system;",
+        "source": "EU AI Act — core obligations for AI systems, Art. 14(4)(d)",
+        "source_quote": "The high-risk AI system shall be provided to the deployer in such a way that natural persons to whom human oversight is assigned are enabled, as appropriate and proportionate: (d) to decide, in any particular situation, not to use the high-risk AI system or to otherwise disregard, override or reverse the output of the high-risk AI system;",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "proportionate",
+          "high-risk",
+          "oversight",
+          "situation",
+          "otherwise",
+          "disregard"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_assessed",
+        "rationale": "Audit halted: The system was classified as a prohibited AI practice (Art. 5(1)(c): social scoring of natural persons). It may not be placed on the market or used, so only the prohibitions were assessed.",
+        "citations": [],
+        "confidence": null,
+        "method": "halt",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    },
+    {
+      "requirement": {
+        "id": "Art. 14(4)(e)",
+        "clause_id": "Art. 14(4)(e)",
+        "title": "Human oversight",
+        "text": "The high-risk AI system shall be provided to the deployer in such a way that natural persons to whom human oversight is assigned are enabled, as appropriate and proportionate: (e) to intervene in the operation of the high-risk AI system or interrupt the system through a 'stop' button or a similar procedure that allows the system to come to a halt in a safe state.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 14(4)(e)",
+        "source_quote": "The high-risk AI system shall be provided to the deployer in such a way that natural persons to whom human oversight is assigned are enabled, as appropriate and proportionate: (e) to intervene in the operation of the high-risk AI system or interrupt the system through a 'stop' button or a similar procedure that allows the system to come to a halt in a safe state.",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "proportionate",
+          "high-risk",
+          "oversight",
+          "intervene",
+          "operation",
+          "interrupt"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_assessed",
+        "rationale": "Audit halted: The system was classified as a prohibited AI practice (Art. 5(1)(c): social scoring of natural persons). It may not be placed on the market or used, so only the prohibitions were assessed.",
+        "citations": [],
+        "confidence": null,
+        "method": "halt",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    },
+    {
+      "requirement": {
+        "id": "Art. 15(3)",
+        "clause_id": "Art. 15(3)",
+        "title": "Accuracy, robustness and cybersecurity",
+        "text": "The levels of accuracy and the relevant accuracy metrics of high-risk AI systems shall be declared in the accompanying instructions of use.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 15(3)",
+        "source_quote": "The levels of accuracy and the relevant accuracy metrics of high-risk AI systems shall be declared in the accompanying instructions of use.",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "accompanying",
+          "instructions",
+          "high-risk",
+          "accuracy",
+          "declared",
+          "metrics"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_assessed",
+        "rationale": "Audit halted: The system was classified as a prohibited AI practice (Art. 5(1)(c): social scoring of natural persons). It may not be placed on the market or used, so only the prohibitions were assessed.",
+        "citations": [],
+        "confidence": null,
+        "method": "halt",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    },
+    {
+      "requirement": {
+        "id": "Art. 15(5)",
+        "clause_id": "Art. 15(5)",
+        "title": "Accuracy, robustness and cybersecurity",
+        "text": "High-risk AI systems shall be resilient against attempts by unauthorised third parties to alter their use, outputs or performance by exploiting system vulnerabilities.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 15(5)",
+        "source_quote": "High-risk AI systems shall be resilient against attempts by unauthorised third parties to alter their use, outputs or performance by exploiting system vulnerabilities.",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "vulnerabilities",
+          "unauthorised",
+          "performance",
+          "exploiting",
+          "high-risk",
+          "resilient"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_assessed",
+        "rationale": "Audit halted: The system was classified as a prohibited AI practice (Art. 5(1)(c): social scoring of natural persons). It may not be placed on the market or used, so only the prohibitions were assessed.",
+        "citations": [],
+        "confidence": null,
+        "method": "halt",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    },
+    {
+      "requirement": {
+        "id": "Art. 19(1)",
+        "clause_id": "Art. 19(1)",
+        "title": "Automatically generated logs",
+        "text": "Providers of high-risk AI systems shall keep the logs referred to in Article 12(1), automatically generated by their high-risk AI systems, to the extent such logs are under their control. The logs shall be kept for a period appropriate to the intended purpose of the high-risk AI system, of at least six months, unless provided otherwise in the applicable Union or national law.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 19(1)",
+        "source_quote": "Providers of high-risk AI systems shall keep the logs referred to in Article 12(1), automatically generated by their high-risk AI systems, to the extent such logs are under their control. The logs shall be kept for a period appropriate to the intended purpose of the high-risk AI system, of at least six months, unless provided otherwise in the applicable Union or national law.",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "automatically",
+          "applicable",
+          "high-risk",
+          "generated",
+          "otherwise",
+          "provided"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_assessed",
+        "rationale": "Audit halted: The system was classified as a prohibited AI practice (Art. 5(1)(c): social scoring of natural persons). It may not be placed on the market or used, so only the prohibitions were assessed.",
+        "citations": [],
+        "confidence": null,
+        "method": "halt",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    },
+    {
+      "requirement": {
+        "id": "Art. 50(1)",
+        "clause_id": "Art. 50(1)",
+        "title": "Transparency obligations for providers and deployers of certain AI systems",
+        "text": "Providers shall ensure that AI systems intended to interact directly with natural persons are designed and developed in such a way that the natural persons concerned are informed that they are interacting with an AI system, unless this is obvious from the point of view of a natural person who is reasonably well-informed, observant and circumspect.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 50(1)",
+        "source_quote": "Providers shall ensure that AI systems intended to interact directly with natural persons are designed and developed in such a way that the natural persons concerned are informed that they are interacting with an AI system, unless this is obvious from the point of view of a natural person who is reasonably well-informed, observant and circumspect.",
+        "kind": "obligation",
+        "applies_to": [
+          "interacts_with_humans"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "well-informed",
+          "interacting",
+          "circumspect",
+          "reasonably",
+          "developed",
+          "concerned"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_assessed",
+        "rationale": "Audit halted: The system was classified as a prohibited AI practice (Art. 5(1)(c): social scoring of natural persons). It may not be placed on the market or used, so only the prohibitions were assessed.",
+        "citations": [],
+        "confidence": null,
+        "method": "halt",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    },
+    {
+      "requirement": {
+        "id": "Art. 50(2)",
+        "clause_id": "Art. 50(2)",
+        "title": "Transparency obligations for providers and deployers of certain AI systems",
+        "text": "Providers of AI systems, including general-purpose AI systems, generating synthetic audio, image, video or text content, shall ensure that the outputs of the AI system are marked in a machine-readable format and detectable as artificially generated or manipulated.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 50(2)",
+        "source_quote": "Providers of AI systems, including general-purpose AI systems, generating synthetic audio, image, video or text content, shall ensure that the outputs of the AI system are marked in a machine-readable format and detectable as artificially generated or manipulated.",
+        "kind": "obligation",
+        "applies_to": [
+          "generates_synthetic_content"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "machine-readable",
+          "general-purpose",
+          "artificially",
+          "manipulated",
+          "generating",
+          "detectable"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_assessed",
+        "rationale": "Audit halted: The system was classified as a prohibited AI practice (Art. 5(1)(c): social scoring of natural persons). It may not be placed on the market or used, so only the prohibitions were assessed.",
+        "citations": [],
+        "confidence": null,
+        "method": "halt",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    }
+  ],
+  "summary": {
+    "compliant": 2,
+    "non_compliant": 1,
+    "gap": 0,
+    "insufficient_evidence": 0,
+    "not_applicable": 0,
+    "not_assessed": 15,
+    "requirements": 18,
+    "findings": 1,
+    "review_required": 0
+  },
+  "usage": {
+    "backend": "none",
+    "model": "",
+    "calls": 0,
+    "failed_calls": 0,
+    "invalid_replies": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "seconds": 0.0,
+    "calls_by_agent": {},
+    "fallbacks_by_agent": {}
+  },
+  "settings": {
+    "max_steps": 3,
+    "max_attempts": 2,
+    "critic": true,
+    "critic_all": false,
+    "analyst_batch": 4,
+    "max_evidence": 8,
+    "evidence_chars": 7000,
+    "think_judge": false,
+    "rules_loaded": 41,
+    "opa": "C:\\Users\\Oana\\Desktop\\AML\\Compliance-as-Code-AI-Auditor-Checking-Applications-Against-Policies-and-Regulations-e.g.-EU-AI-Act-\\tools\\opa.exe"
+  },
+  "seconds": 0.11,
+  "trace": [
+    {
+      "step": "policy_analyst",
+      "detail": "18 clauses -> 18 requirements",
+      "llm_calls": 0,
+      "seconds": 0.0
+    },
+    {
+      "step": "risk_classifier",
+      "detail": "prohibited (Art. 5(1)(c): social scoring of natural persons) via heuristic",
+      "llm_calls": 0,
+      "seconds": 0.0
+    }
+  ],
+  "warnings": []
+}

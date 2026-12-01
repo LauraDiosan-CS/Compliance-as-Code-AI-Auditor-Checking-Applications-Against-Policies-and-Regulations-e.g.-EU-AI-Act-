@@ -1,0 +1,8 @@
+[scorecard]
+release = "3.1"
+cutoff_points = 540
+
+[bureau]
+endpoint = "https://api.creditbureau.example/v2"
+bureau_api_token = "nwb_9a8b7c6d5e4f3a2b1c0d"
+timeout_seconds = 5

@@ -1,0 +1,89 @@
+{
+  "clauses": 39,
+  "matched": 1.0,
+  "accuracy": 0.359,
+  "macro_f1": 0.3072,
+  "per_label": {
+    "compliant": {
+      "precision": 0.9,
+      "recall": 0.3,
+      "f1": 0.45,
+      "support": 30
+    },
+    "non_compliant": {
+      "precision": 1.0,
+      "recall": 0.3333,
+      "f1": 0.5,
+      "support": 6
+    },
+    "gap": {
+      "precision": 0.125,
+      "recall": 1.0,
+      "f1": 0.2222,
+      "support": 1
+    },
+    "insufficient_evidence": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0
+    },
+    "not_applicable": {
+      "precision": 0.2222,
+      "recall": 1.0,
+      "f1": 0.3636,
+      "support": 2
+    }
+  },
+  "findings": {
+    "precision": 0.3,
+    "recall": 0.4286,
+    "f1": 0.3529,
+    "support": 7
+  },
+  "applicability": {
+    "precision": 0.2222,
+    "recall": 1.0,
+    "f1": 0.3636,
+    "support": 2
+  },
+  "insufficient_rate": 0.2821,
+  "evidence_file_recall": 0.875,
+  "evidence_line_recall": 0.875,
+  "evidence_rows": 8,
+  "citations": {
+    "proposed": 0,
+    "verified": 0,
+    "relocated": 0,
+    "rejected": 0,
+    "precision": null,
+    "hallucination_rate": null
+  },
+  "risk_tier_accuracy": 1.0,
+  "profile_flag_accuracy": 0.6667,
+  "predicted_distribution": {
+    "compliant": 7,
+    "gap": 8,
+    "not_applicable": 11,
+    "non_compliant": 2,
+    "insufficient_evidence": 11
+  },
+  "llm_calls": 0,
+  "llm_calls_per_audited_requirement": 0.0,
+  "prompt_tokens": 0,
+  "completion_tokens": 0,
+  "fallbacks": {},
+  "seconds": 0.9,
+  "label": "heldout_offline",
+  "llm": "none",
+  "settings": {
+    "max_steps": 3,
+    "max_attempts": 2,
+    "critic": true,
+    "critic_all": false,
+    "analyst_batch": 4,
+    "max_evidence": 8,
+    "evidence_chars": 7000,
+    "think_judge": false
+  }
+}

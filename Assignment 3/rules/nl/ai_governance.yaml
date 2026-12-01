@@ -1,0 +1,221 @@
+# Natural-language rules: evaluated by the Compliance Judge (LLM) on evidence collected by the
+# Evidence Investigator, with line-level citations. `offline` patterns are only used by the
+# deterministic baseline when no LLM is configured.
+rules:
+  - id: nl.ai_literacy
+    type: llm
+    title: AI literacy of staff
+    description: Staff operating or using the AI system receive AI literacy training or guidance.
+    tags: [ai literacy, training, staff, onboarding]
+    applies_when: "ai literacy|literacy of (their )?staff"
+    on_fail: gap
+    criteria: >-
+      Compliant if repository documentation shows that people who operate or use the system receive AI
+      literacy training or guidance (training module, onboarding material, internal course). If nothing
+      in the repository addresses staff training, answer insufficient_evidence or gap (organisational
+      measures may live outside the repository).
+    search_terms: [AI literacy, training, onboarding, staff, course, module]
+    target_paths: [docs/, README.md]
+    offline: {pass_patterns: ["ai literacy", "literacy (module|training|course)"]}
+
+  - id: nl.no_manipulation
+    type: llm
+    title: No subliminal, manipulative or deceptive techniques
+    description: The system does not use subliminal, manipulative or deceptive techniques that distort behaviour.
+    tags: [prohibited practice, manipulation, subliminal, deceptive, dark patterns]
+    applies_when: "subliminal|manipulative|deceptive techniques"
+    on_fail: non_compliant
+    criteria: >-
+      Non-compliant only if the system description or code shows techniques meant to manipulate or deceive
+      people into decisions they would not otherwise take (subliminal cues, dark patterns, deception).
+      Compliant if the documented purpose and behaviour contain nothing of the kind; cite the purpose statement.
+    search_terms: [manipulate, subliminal, deceptive, persuade, nudge, dark pattern, purpose]
+    target_paths: [README.md, docs/, src/]
+    offline: {fail_patterns: ["subliminal", "dark pattern", "manipulat\\w+ (users|people|customers)"], default: compliant}
+
+  - id: nl.no_social_scoring
+    type: llm
+    title: No social scoring
+    description: The system does not score or classify people based on social behaviour or personal characteristics leading to detrimental treatment.
+    tags: [prohibited practice, social scoring, social score, trust score, social behaviour]
+    applies_when: "social behaviour|social score|social scoring"
+    on_fail: non_compliant
+    criteria: >-
+      Non-compliant if the system evaluates or classifies people over time based on their social behaviour
+      or personal/personality characteristics and the resulting score leads to detrimental or unfavourable
+      treatment (e.g. access to housing or benefits). Compliant if it does not; cite the purpose statement.
+    search_terms: [score, social media, behaviour, trust, residents, citizens, eligibility, priority]
+    target_paths: [README.md, docs/, src/]
+    offline: {fail_patterns: ["social media.{0,80}score|trust score|civic trust|social credit|social scor"], default: compliant}
+
+  - id: nl.no_emotion_recognition_work
+    type: llm
+    title: No emotion recognition at work or in education
+    description: The system does not infer emotions of people in the workplace or in education institutions.
+    tags: [prohibited practice, emotion recognition, workplace, education]
+    applies_when: "infer emotions|emotion recognition"
+    on_fail: non_compliant
+    criteria: >-
+      Non-compliant if the system infers emotions of employees, applicants or students (from faces, voice,
+      text) outside medical or safety purposes. Compliant otherwise; cite the purpose statement.
+    search_terms: [emotion, sentiment, facial expression, mood, affect]
+    target_paths: [README.md, docs/, src/]
+    offline: {fail_patterns: ["emotion (recognition|detection)|infer\\w* emotions|facial expression"], default: compliant}
+
+  - id: nl.risk_management
+    type: llm
+    title: Documented risk management process
+    description: A risk management process for the AI system is documented (risks, evaluation, mitigation, review).
+    tags: [risk management, risk register, risk assessment, mitigation]
+    applies_when: "risk management"
+    on_fail: gap
+    criteria: >-
+      Compliant if documentation describes identified risks of the AI system, how they are evaluated and
+      mitigated, and how the analysis is kept up to date. A gap if no such documentation exists.
+    search_terms: [risk management, risk register, risk assessment, mitigation, hazard, residual risk]
+    target_paths: [docs/]
+    offline: {pass_patterns: ["^#+.*risk (management|register|assessment)", "risk register"]}
+
+  - id: nl.data_design_choices
+    type: llm
+    title: Data design choices documented
+    description: The relevant design choices for training data (labels, features, sampling) are documented.
+    tags: [data governance, design choices, labels, features, datasheet]
+    applies_when: "design choices"
+    on_fail: gap
+    criteria: Compliant if training-data documentation explains the design choices (label definition, features, sampling).
+    search_terms: [design choices, label, features, datasheet, training data]
+    target_paths: [docs/, MODEL_CARD.md]
+    offline: {pass_patterns: ["^#+\\s*design choices", "design choices"]}
+
+  - id: nl.data_origin
+    type: llm
+    title: Data collection and origin documented
+    description: Data collection processes, the origin of the data and the original purpose of personal data are documented.
+    tags: [data governance, data collection, origin, provenance, datasheet]
+    applies_when: "data collection|origin of (the )?data|collection process"
+    on_fail: gap
+    criteria: >-
+      Compliant if documentation states where the training data comes from, how it was collected and, for
+      personal data, the purpose for which it was originally collected.
+    search_terms: [collection process, origin, collected, exported, source, provenance]
+    target_paths: [docs/, MODEL_CARD.md]
+    offline: {pass_patterns: ["^#+\\s*collection", "collected (from|to|in)|exported from"]}
+
+  - id: nl.data_bias_examination
+    type: llm
+    title: Bias examination of the data
+    description: Training data has been examined for possible biases, with measures to detect and mitigate them.
+    tags: [bias, fairness, discrimination, data governance, known biases]
+    applies_when: "bias"
+    on_fail: gap
+    criteria: >-
+      Compliant if documentation reports an examination of possible biases (e.g. fairness metrics across
+      groups, known biases and mitigations). Non-compliant if it states the examination was not done.
+      A gap if bias is not addressed at all.
+    search_terms: [bias, fairness, discrimination, gender, age, known biases, mitigation]
+    target_paths: [docs/, MODEL_CARD.md]
+    offline:
+      fail_patterns: ["not performed|not yet (performed|done)|no bias (analysis|examination)"]
+      pass_patterns: ["^#+.*(known biases|fairness)", "disparate impact|demographic parity|equal opportunity"]
+
+  - id: nl.decision_logging
+    type: llm
+    title: Automatic logging of decisions
+    description: Each decision or output of the AI system is logged automatically with a timestamp and traceability data.
+    tags: [record-keeping, logging, audit log, events, traceability, model version]
+    applies_when: "recording of events|record\\w* .{0,40}(events|decisions)|audit log|logs? (over|during) the lifetime"
+    on_fail: gap
+    criteria: >-
+      Compliant if code automatically writes a log record for every decision/output with at least a
+      timestamp and enough data to trace it (model version, input reference or identifier, output).
+      Name the fields that are logged. A gap if no such logging exists.
+    search_terms: [audit log, log_decision, logger, logging, decision log, model_version, timestamp]
+    target_paths: [src/, config/]
+    offline: {pass_patterns: ["log_decision|log_interaction|audit_log", "logger\\.(info|warning)\\(json"]}
+
+  - id: nl.human_override
+    type: llm
+    title: Human review and override of decisions
+    description: A human can review, disregard, override or reverse an individual output of the system.
+    tags: [human oversight, override, review, reverse, appeal, human in the loop]
+    applies_when: "override|reverse the output|disregard|human reviewer|review, override"
+    on_fail: gap
+    criteria: >-
+      Compliant if code or documented procedures let a person review and override/reverse an individual
+      decision (review queue, override endpoint, hand-over to a human). Non-compliant if documentation or
+      code states that decisions take effect without human review or are final.
+    search_terms: [override, review, reverse, appeal, manual review, human review, final, handover]
+    target_paths: [src/, docs/]
+    offline:
+      fail_patterns: ["without human review", "(decision is|decisions are|rejections are) final", "cannot be (appealed|reversed|overridden)", "no recruiter review"]
+      pass_patterns: ["def (override|review|reverse|appeal)\\w*\\(", "/(override|review|appeal)\\b", "handover|human agent"]
+
+  - id: nl.stop_mechanism
+    type: llm
+    title: Stop button / kill switch
+    description: Operators can interrupt the system or disable automated decisions (stop button, kill switch, feature flag) without a redeploy.
+    tags: [human oversight, stop, kill switch, interrupt, halt, feature flag, disable]
+    applies_when: "\\bstop\\b|kill switch|interrupt|halt|disables? automated"
+    on_fail: gap
+    criteria: >-
+      Compliant if there is a switch (configuration flag, feature flag, admin endpoint, documented runbook)
+      that stops automated processing and falls back to a safe state without a redeploy. Non-compliant if
+      documentation says no such switch exists. A gap if nothing is found.
+    search_terms: [kill switch, feature flag, enabled, disable, pause, stop, halt, redeploy]
+    target_paths: [src/, config/, docs/]
+    offline:
+      fail_patterns: ["no (manual )?switch|requires a redeploy|cannot be (paused|stopped)"]
+      pass_patterns: ["kill.?switch", "_enabled\\s*[:=]\\s*(true|false)", "feature.?flag"]
+
+  - id: nl.accuracy_declared
+    type: llm
+    title: Accuracy metrics declared
+    description: Accuracy levels and the metrics used are declared in the documentation shipped with the system.
+    tags: [accuracy, metrics, performance, evaluation, auc, f1]
+    applies_when: "accuracy|metrics"
+    on_fail: gap
+    criteria: Compliant if documentation states accuracy levels with the metric names and values (e.g. AUC, accuracy, F1).
+    search_terms: [accuracy, AUC, F1, precision, recall, performance, evaluation]
+    target_paths: [MODEL_CARD.md, docs/]
+    offline: {pass_patterns: ["\\b(auc|accuracy|f1|precision|recall|correctness)\\b[^\\n]{0,30}\\d"]}
+
+  - id: nl.cybersecurity
+    type: llm
+    title: Resilience against unauthorised access
+    description: The system is protected against unauthorised access and manipulation (network exposure, credentials, encryption).
+    tags: [cybersecurity, unauthorised access, vulnerabilities, network, credentials, encryption]
+    applies_when: "resilient against|unauthorised third parties|cybersecurity|exploiting system vulnerabilities"
+    on_fail: non_compliant
+    criteria: >-
+      Non-compliant if infrastructure or code exposes the system to unauthorised third parties (data stores
+      open to the internet, hard-coded credentials, unencrypted personal data). Compliant if access is restricted.
+    search_terms: [security group, cidr_blocks, 0.0.0.0/0, publicly_accessible, api_key, secret, storage_encrypted]
+    target_paths: [infra/, config/, k8s/, src/]
+    offline:
+      fail_patterns: ["cidr_blocks\\s*=\\s*\\[\"0\\.0\\.0\\.0/0\"\\]", "publicly_accessible\\s*=\\s*true", "storage_encrypted\\s*=\\s*false"]
+      default: insufficient_evidence
+
+  - id: nl.ai_interaction_disclosure
+    type: llm
+    title: Users are told they interact with an AI
+    description: Users are informed, in the interface or the first message, that they are interacting with an AI system.
+    tags: [transparency, disclosure, chatbot, ai assistant]
+    applies_when: "informed that they are interacting|interacting with an ai|tell users"
+    on_fail: gap
+    criteria: Compliant if the user interface or the first bot message tells users they are talking to an AI system.
+    search_terms: [AI assistant, chatting with, talking to, disclosure, generated by AI]
+    target_paths: [src/, templates/]
+    offline: {pass_patterns: ["(chatting|talking|speaking) (with|to) .{0,40}\\bAI\\b", "\\bAI assistant\\b"]}
+
+  - id: nl.synthetic_content_marking
+    type: llm
+    title: AI-generated output is marked
+    description: Outputs are marked in a machine-readable format as AI-generated (response field, header, watermark, C2PA).
+    tags: [synthetic content, machine-readable, marking, watermark, label]
+    applies_when: "machine-readable|ai-generated content|marked"
+    on_fail: gap
+    criteria: Compliant if generated outputs carry a machine-readable AI-generated marker (response field, HTTP header, watermark, C2PA metadata).
+    search_terms: [ai_generated, X-AI-Generated, watermark, c2pa, label, metadata]
+    target_paths: [src/]
+    offline: {pass_patterns: ["ai_generated|x-ai-generated|c2pa"]}

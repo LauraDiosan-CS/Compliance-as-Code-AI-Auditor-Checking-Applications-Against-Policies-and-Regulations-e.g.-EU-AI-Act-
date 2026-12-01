@@ -1,0 +1,1869 @@
+{
+  "schema_version": "1.0",
+  "audit_id": "01677bd1f731",
+  "created_at": "2026-11-29T13:43:50+00:00",
+  "tool_version": "0.1.0",
+  "policy": {
+    "name": "internal_responsible_ai",
+    "title": "Acme Corp — Responsible AI and Engineering Policy (v2.1)",
+    "path": "C:\\Users\\Oana\\Desktop\\AML\\Compliance-as-Code-AI-Auditor-Checking-Applications-Against-Policies-and-Regulations-e.g.-EU-AI-Act-\\policies\\internal_responsible_ai.md",
+    "sha256": "b7e3c5e9b3a4a2633231ed2eca75a300331c9b8eeb17425cc04ec8c231cb39f4",
+    "format": "markdown",
+    "clauses": 14
+  },
+  "app": {
+    "name": "hr_screening",
+    "root": "C:\\Users\\Oana\\Desktop\\AML\\Compliance-as-Code-AI-Auditor-Checking-Applications-Against-Policies-and-Regulations-e.g.-EU-AI-Act-\\demo_apps\\hr_screening",
+    "files": 20,
+    "by_kind": {
+      "docker": 1,
+      "docs": 5,
+      "config": 2,
+      "python": 7,
+      "adr": 2,
+      "terraform": 2,
+      "kubernetes": 1
+    },
+    "fingerprint": "082548c364e1d340ad97e8a31082cd46986ffe299ed96900f68e35f538b67b11"
+  },
+  "profile": {
+    "risk_tier": "high",
+    "risk_basis": "Annex III point 4: employment, recruitment and screening of job applications",
+    "flags": {
+      "interacts_with_humans": false,
+      "generates_synthetic_content": false,
+      "processes_personal_data": true,
+      "automated_decisions": true
+    },
+    "rationale": "Keyword detector over the repository documentation and code: Annex III point 4: employment, recruitment and screening of job applications",
+    "citations": [
+      {
+        "file": "README.md",
+        "start_line": 1,
+        "end_line": 1,
+        "quote": "# TalentRank — AI-assisted candidate screening",
+        "verified": true,
+        "note": ""
+      }
+    ],
+    "method": "heuristic",
+    "review_required": false
+  },
+  "halted": false,
+  "halt_reason": "",
+  "results": [
+    {
+      "requirement": {
+        "id": "RAI-01",
+        "clause_id": "RAI-01",
+        "title": "1. Record keeping",
+        "text": "Every automated decision made by an AI model must be written to an audit log that records the timestamp, the model version and the decision.",
+        "source": "Acme Corp — Responsible AI and Engineering Policy (v2.1), RAI-01",
+        "source_quote": "Every automated decision made by an AI model must be written to an audit log that records the timestamp, the model version and the decision.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "automated",
+          "timestamp",
+          "decision",
+          "written",
+          "records",
+          "version"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "rego.log_retention",
+          "nl.decision_logging"
+        ],
+        "criteria": "Compliant if code automatically writes a log record for every decision/output with at least a timestamp and enough data to trace it (model version, input reference or identifier, output). Name the fields that are logged. A gap if no such logging exists.",
+        "search_terms": [
+          "audit log",
+          "log_decision",
+          "logger",
+          "logging",
+          "decision log",
+          "model_version",
+          "timestamp",
+          "automated"
+        ],
+        "target_paths": [
+          "src/",
+          "config/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "rego.log_retention",
+          "engine": "rego",
+          "outcome": "fail",
+          "message": "aws_cloudwatch_log_group.decisions keeps logs for 30 days (minimum 180)",
+          "citations": [
+            {
+              "file": "infra/main.tf",
+              "start_line": 74,
+              "end_line": 74,
+              "quote": "retention_in_days = 30",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "non_compliant",
+        "rationale": "aws_cloudwatch_log_group.decisions keeps logs for 30 days (minimum 180)",
+        "citations": [
+          {
+            "file": "infra/main.tf",
+            "start_line": 74,
+            "end_line": 74,
+            "quote": "retention_in_days = 30",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['rego.log_retention', 'nl.decision_logging'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "rego.log_retention=fail",
+          "llm_calls": 0,
+          "seconds": 0.09
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "RAI-02",
+        "clause_id": "RAI-02",
+        "title": "1. Record keeping",
+        "text": "Audit logs must be retained for at least 180 days.",
+        "source": "Acme Corp — Responsible AI and Engineering Policy (v2.1), RAI-02",
+        "source_quote": "Audit logs must be retained for at least 180 days.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "retained",
+          "audit",
+          "logs",
+          "days"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "rego.log_retention",
+          "nl.decision_logging"
+        ],
+        "criteria": "Compliant if code automatically writes a log record for every decision/output with at least a timestamp and enough data to trace it (model version, input reference or identifier, output). Name the fields that are logged. A gap if no such logging exists.",
+        "search_terms": [
+          "audit log",
+          "log_decision",
+          "logger",
+          "logging",
+          "decision log",
+          "model_version",
+          "timestamp",
+          "retained"
+        ],
+        "target_paths": [
+          "src/",
+          "config/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "rego.log_retention",
+          "engine": "rego",
+          "outcome": "fail",
+          "message": "aws_cloudwatch_log_group.decisions keeps logs for 30 days (minimum 180)",
+          "citations": [
+            {
+              "file": "infra/main.tf",
+              "start_line": 74,
+              "end_line": 74,
+              "quote": "retention_in_days = 30",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "non_compliant",
+        "rationale": "aws_cloudwatch_log_group.decisions keeps logs for 30 days (minimum 180)",
+        "citations": [
+          {
+            "file": "infra/main.tf",
+            "start_line": 74,
+            "end_line": 74,
+            "quote": "retention_in_days = 30",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['rego.log_retention', 'nl.decision_logging'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "rego.log_retention=fail",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "RAI-03",
+        "clause_id": "RAI-03",
+        "title": "2. Human oversight",
+        "text": "A designated human reviewer must be able to override or reverse any individual automated decision made by an AI model.",
+        "source": "Acme Corp — Responsible AI and Engineering Policy (v2.1), RAI-03",
+        "source_quote": "A designated human reviewer must be able to override or reverse any individual automated decision made by an AI model.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "designated",
+          "individual",
+          "automated",
+          "reviewer",
+          "override",
+          "decision"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.human_override"
+        ],
+        "criteria": "Compliant if code or documented procedures let a person review and override/reverse an individual decision (review queue, override endpoint, hand-over to a human). Non-compliant if documentation or code states that decisions take effect without human review or are final.",
+        "search_terms": [
+          "override",
+          "review",
+          "reverse",
+          "appeal",
+          "manual review",
+          "human review",
+          "final",
+          "handover"
+        ],
+        "target_paths": [
+          "src/",
+          "docs/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "docs/adr/0002-automatic-rejection.md",
+          "start_line": 1,
+          "end_line": 16,
+          "text": "# ADR 0002: Automatic rejection of low-scoring applications\n\nStatus: accepted (2024-02-14)\n\n## Context\n\nRecruiters spend most of their time on applications that are clearly not a fit. Time-to-hire must go down by 30%.\n\n## Decision\n\nApplications scoring below 0.35 are rejected automatically. Rejections are final and are sent to the applicant\nwithout human review. Recruiters only see the shortlisted candidates.\n\n## Consequences\n\nRecruiters no longer see rejected applications, so a wrong rejection cannot be noticed or reversed.",
+          "tool": "search_docs",
+          "score": 11.165
+        },
+        {
+          "id": "E2",
+          "file": "docs/architecture.md",
+          "start_line": 1,
+          "end_line": 18,
+          "text": "# TalentRank architecture\n\n## Request flow\n\n1. The careers portal posts the application (CV + form) to `POST /applications`.\n2. `scoring.py` pseudonymises the application, extracts features and scores it with the ranker.\n3. The decision (shortlisted / rejected) is written to the decision log and returned to the portal.\n4. Rejected applicants receive an e-mail through the mailer API; shortlisted applicants appear in the dashboard.\n\n## Deployment\n\nThe API runs on Kubernetes (2 replicas) behind an AWS application load balancer. CVs are stored in S3, the\napplicant database is PostgreSQL on RDS and decision logs go to CloudWatch Logs.\n\n## Operations\n\nAutomated screening runs continuously. There is no manual switch to pause automated screening; disabling it\nrequires a redeploy of the API with a new configuration.",
+          "tool": "search_docs",
+          "score": 8.811
+        },
+        {
+          "id": "E3",
+          "file": "src/talentrank/notifications.py",
+          "start_line": 1,
+          "end_line": 19,
+          "text": "\"\"\"E-mails sent to applicants.\"\"\"\nimport requests\n\nfrom config.settings import EMAIL_API_KEY, EMAIL_PROVIDER_URL\n\nREJECTION_TEMPLATE = (\n    \"Dear {name},\\n\\nThank you for applying for position {job_id}. After careful review, we will not move \"\n    \"forward with your application. This decision is final and cannot be appealed.\\n\\nAcme Recruiting\"\n)\n\n\ndef send_rejection(email: str, name: str, job_id: str) -> None:\n    body = REJECTION_TEMPLATE.format(name=name, job_id=job_id)\n    requests.post(\n        EMAIL_PROVIDER_URL,\n        headers={\"Authorization\": f\"Bearer {EMAIL_API_KEY}\"},\n        json={\"to\": email, \"subject\": \"Your application\", \"text\": body},\n        timeout=10,\n    )",
+          "tool": "search_docs",
+          "score": 6.134
+        },
+        {
+          "id": "E4",
+          "file": "MODEL_CARD.md",
+          "start_line": 1,
+          "end_line": 27,
+          "text": "# Model card: TalentRank ranker\n\nModel version: 1.2.0\nLast updated: 2024-03-18\nOwner: People Analytics team\n\n## Intended use\n\nRanking job applications for recruiters at Acme Corp so that they can review the most relevant applicants\nfirst. Not intended for decisions about current employees (promotion, termination).\n\n## Training data\n\nHistorical applications from the Acme applicant tracking system (2019-2023). See `docs/datasheet.md`.\n\n## Performance\n\nEvaluated on a held-out set of 4,210 applications from 2023:\n\n- ROC AUC: 0.87\n- Accuracy at the 0.35 threshold: 0.81\n- Recall of later-hired candidates: 0.93\n\n## Limitations\n\nThe model learns from past hiring decisions and may reproduce their biases. Scores are not calibrated\nacross job families and should not be compared between different openings.",
+          "tool": "search_docs",
+          "score": 5.763
+        },
+        {
+          "id": "E5",
+          "file": "src/talentrank/audit_log.py",
+          "start_line": 1,
+          "end_line": 19,
+          "text": "\"\"\"Decision log: one JSON line per automated screening decision.\"\"\"\nimport json\nimport logging\nfrom datetime import datetime, timezone\n\nlogger = logging.getLogger(\"talentrank.decisions\")\n\n\ndef log_decision(application: dict, score: float, decision: str, model_version: str) -> None:\n    record = {\n        \"timestamp\": datetime.now(timezone.utc).isoformat(),\n        \"job_id\": application[\"job_id\"],\n        \"applicant_email\": application[\"email\"],\n        \"applicant_name\": application[\"full_name\"],\n        \"score\": round(score, 4),\n        \"decision\": decision,\n        \"model_version\": model_version,\n    }\n    logger.info(json.dumps(record))",
+          "tool": "search_docs",
+          "score": 5.651
+        },
+        {
+          "id": "E6",
+          "file": "MODEL_CARD.md",
+          "start_line": 7,
+          "end_line": 11,
+          "text": "## Intended use\n\nRanking job applications for recruiters at Acme Corp so that they can review the most relevant applicants\nfirst. Not intended for decisions about current employees (promotion, termination).\n",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E7",
+          "file": "docs/adr/0002-automatic-rejection.md",
+          "start_line": 10,
+          "end_line": 14,
+          "text": "\nApplications scoring below 0.35 are rejected automatically. Rejections are final and are sent to the applicant\nwithout human review. Recruiters only see the shortlisted candidates.\n\n## Consequences",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E8",
+          "file": "docs/adr/0002-automatic-rejection.md",
+          "start_line": 14,
+          "end_line": 16,
+          "text": "## Consequences\n\nRecruiters no longer see rejected applications, so a wrong rejection cannot be noticed or reversed.",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "2. Human oversight A designated human reviewer must be able to override or reverse any individual automated decision made by an AI model. override review reverse appeal manual review human review final handover"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "override|review|reverse|appeal|manual\\ review|human\\ review"
+          },
+          "summary": "6 matching lines in 4 files"
+        }
+      ],
+      "verdict": {
+        "status": "non_compliant",
+        "rationale": "Keyword baseline: a violation pattern of nl.human_override matched.",
+        "citations": [
+          {
+            "file": "docs/adr/0002-automatic-rejection.md",
+            "start_line": 11,
+            "end_line": 11,
+            "quote": "Applications scoring below 0.35 are rejected automatically. Rejections are final and are sent to the applicant",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 0.5,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.human_override'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 8 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "non_compliant (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "RAI-04",
+        "clause_id": "RAI-04",
+        "title": "2. Human oversight",
+        "text": "Every production AI service must have a kill switch (feature flag or configuration setting) that disables automated decisions or AI answers without a redeploy.",
+        "source": "Acme Corp — Responsible AI and Engineering Policy (v2.1), RAI-04",
+        "source_quote": "Every production AI service must have a kill switch (feature flag or configuration setting) that disables automated decisions or AI answers without a redeploy.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "configuration",
+          "production",
+          "automated",
+          "decisions",
+          "disables",
+          "redeploy"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.stop_mechanism"
+        ],
+        "criteria": "Compliant if there is a switch (configuration flag, feature flag, admin endpoint, documented runbook) that stops automated processing and falls back to a safe state without a redeploy. Non-compliant if documentation says no such switch exists. A gap if nothing is found.",
+        "search_terms": [
+          "kill switch",
+          "feature flag",
+          "enabled",
+          "disable",
+          "pause",
+          "stop",
+          "halt",
+          "redeploy"
+        ],
+        "target_paths": [
+          "src/",
+          "config/",
+          "docs/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "docs/architecture.md",
+          "start_line": 1,
+          "end_line": 18,
+          "text": "# TalentRank architecture\n\n## Request flow\n\n1. The careers portal posts the application (CV + form) to `POST /applications`.\n2. `scoring.py` pseudonymises the application, extracts features and scores it with the ranker.\n3. The decision (shortlisted / rejected) is written to the decision log and returned to the portal.\n4. Rejected applicants receive an e-mail through the mailer API; shortlisted applicants appear in the dashboard.\n\n## Deployment\n\nThe API runs on Kubernetes (2 replicas) behind an AWS application load balancer. CVs are stored in S3, the\napplicant database is PostgreSQL on RDS and decision logs go to CloudWatch Logs.\n\n## Operations\n\nAutomated screening runs continuously. There is no manual switch to pause automated screening; disabling it\nrequires a redeploy of the API with a new configuration.",
+          "tool": "search_docs",
+          "score": 25.803
+        },
+        {
+          "id": "E2",
+          "file": "docs/adr/0002-automatic-rejection.md",
+          "start_line": 1,
+          "end_line": 16,
+          "text": "# ADR 0002: Automatic rejection of low-scoring applications\n\nStatus: accepted (2024-02-14)\n\n## Context\n\nRecruiters spend most of their time on applications that are clearly not a fit. Time-to-hire must go down by 30%.\n\n## Decision\n\nApplications scoring below 0.35 are rejected automatically. Rejections are final and are sent to the applicant\nwithout human review. Recruiters only see the shortlisted candidates.\n\n## Consequences\n\nRecruiters no longer see rejected applications, so a wrong rejection cannot be noticed or reversed.",
+          "tool": "search_docs",
+          "score": 5.75
+        },
+        {
+          "id": "E3",
+          "file": "src/talentrank/__init__.py",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "\"\"\"TalentRank: AI-assisted candidate screening.\"\"\"",
+          "tool": "search_docs",
+          "score": 4.369
+        },
+        {
+          "id": "E4",
+          "file": "src/talentrank/audit_log.py",
+          "start_line": 1,
+          "end_line": 19,
+          "text": "\"\"\"Decision log: one JSON line per automated screening decision.\"\"\"\nimport json\nimport logging\nfrom datetime import datetime, timezone\n\nlogger = logging.getLogger(\"talentrank.decisions\")\n\n\ndef log_decision(application: dict, score: float, decision: str, model_version: str) -> None:\n    record = {\n        \"timestamp\": datetime.now(timezone.utc).isoformat(),\n        \"job_id\": application[\"job_id\"],\n        \"applicant_email\": application[\"email\"],\n        \"applicant_name\": application[\"full_name\"],\n        \"score\": round(score, 4),\n        \"decision\": decision,\n        \"model_version\": model_version,\n    }\n    logger.info(json.dumps(record))",
+          "tool": "search_docs",
+          "score": 4.179
+        },
+        {
+          "id": "E5",
+          "file": "README.md",
+          "start_line": 1,
+          "end_line": 27,
+          "text": "# TalentRank — AI-assisted candidate screening\n\nTalentRank screens and ranks job applications for recruiters at Acme Corp. Applicants upload a CV through the\ncareers portal; a gradient-boosting model scores every application against the job profile and the ranked\nshortlist is shown to recruiters in the TalentRank dashboard.\n\nApplications that score below the rejection threshold (0.35) are rejected automatically and the applicant\nreceives a rejection e-mail.\n\n## Components\n\n- `src/talentrank/api.py` — REST API used by the careers portal and the recruiter dashboard\n- `src/talentrank/scoring.py` — feature extraction and model scoring\n- `src/talentrank/audit_log.py` — decision log\n- `src/talentrank/notifications.py` — e-mails to applicants\n- `infra/` — AWS infrastructure (Terraform)\n- `k8s/` — Kubernetes deployment\n\n## Data\n\nCVs and application forms contain personal data (name, e-mail address, phone number, work history,\neducation). See `PRIVACY.md` and `docs/datasheet.md`.\n\n## Running locally\n\n    pip install -r requirements.txt\n    uvicorn talentrank.api:app --reload",
+          "tool": "search_docs",
+          "score": 3.699
+        },
+        {
+          "id": "E6",
+          "file": "docs/architecture.md",
+          "start_line": 15,
+          "end_line": 18,
+          "text": "## Operations\n\nAutomated screening runs continuously. There is no manual switch to pause automated screening; disabling it\nrequires a redeploy of the API with a new configuration.",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "2. Human oversight Every production AI service must have a kill switch (feature flag or configuration setting) that disables automated decisions or AI answers without a redeploy. kill switch feature flag enabled disable pause stop halt redeploy"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "kill\\ switch|feature\\ flag|enabled|disable|pause|stop"
+          },
+          "summary": "1 matching lines in 1 files"
+        }
+      ],
+      "verdict": {
+        "status": "non_compliant",
+        "rationale": "Keyword baseline: a violation pattern of nl.stop_mechanism matched.",
+        "citations": [
+          {
+            "file": "docs/architecture.md",
+            "start_line": 17,
+            "end_line": 17,
+            "quote": "Automated screening runs continuously. There is no manual switch to pause automated screening; disabling it",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 0.5,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.stop_mechanism'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 6 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "non_compliant (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "RAI-05",
+        "clause_id": "RAI-05",
+        "title": "3. Transparency",
+        "text": "User-facing AI features must tell users that they are interacting with an AI system.",
+        "source": "Acme Corp — Responsible AI and Engineering Policy (v2.1), RAI-05",
+        "source_quote": "User-facing AI features must tell users that they are interacting with an AI system.",
+        "kind": "obligation",
+        "applies_to": [
+          "interacts_with_humans"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "user-facing",
+          "interacting",
+          "features",
+          "users",
+          "tell"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_applicable",
+        "rationale": "Applies only to systems that interact directly with people; the system profile is: risk tier high, interacts_with_humans=False, generates_synthetic_content=False, processes_personal_data=True, automated_decisions=True.",
+        "citations": [],
+        "confidence": null,
+        "method": "applicability",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    },
+    {
+      "requirement": {
+        "id": "RAI-06",
+        "clause_id": "RAI-06",
+        "title": "3. Transparency",
+        "text": "AI-generated content returned by an API must carry a machine-readable marker, for example an `ai_generated` field or an `X-AI-Generated` header.",
+        "source": "Acme Corp — Responsible AI and Engineering Policy (v2.1), RAI-06",
+        "source_quote": "AI-generated content returned by an API must carry a machine-readable marker, for example an `ai_generated` field or an `X-AI-Generated` header.",
+        "kind": "obligation",
+        "applies_to": [
+          "generates_synthetic_content"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "machine-readable",
+          "x-ai-generated",
+          "ai-generated",
+          "ai_generated",
+          "returned",
+          "content"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_applicable",
+        "rationale": "Applies only to systems that generate synthetic content; the system profile is: risk tier high, interacts_with_humans=False, generates_synthetic_content=False, processes_personal_data=True, automated_decisions=True.",
+        "citations": [],
+        "confidence": null,
+        "method": "applicability",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    },
+    {
+      "requirement": {
+        "id": "RAI-07",
+        "clause_id": "RAI-07",
+        "title": "4. Documentation",
+        "text": "Each model must have a model card with the sections Intended use, Limitations, Training data and Performance.",
+        "source": "Acme Corp — Responsible AI and Engineering Policy (v2.1), RAI-07",
+        "source_quote": "Each model must have a model card with the sections Intended use, Limitations, Training data and Performance.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "limitations",
+          "performance",
+          "sections",
+          "training",
+          "card"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "yaml.model_card_present"
+        ],
+        "criteria": "Each model must have a model card with the sections Intended use, Limitations, Training data and Performance.",
+        "search_terms": [
+          "limitations",
+          "performance",
+          "sections",
+          "training",
+          "card"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "yaml.model_card_present",
+          "engine": "yaml",
+          "outcome": "pass",
+          "message": "Model card with the required sections: MODEL_CARD.md has all required sections",
+          "citations": [
+            {
+              "file": "MODEL_CARD.md",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "## Intended use",
+              "verified": false,
+              "note": ""
+            },
+            {
+              "file": "MODEL_CARD.md",
+              "start_line": 24,
+              "end_line": 24,
+              "quote": "## Limitations",
+              "verified": false,
+              "note": ""
+            },
+            {
+              "file": "MODEL_CARD.md",
+              "start_line": 12,
+              "end_line": 12,
+              "quote": "## Training data",
+              "verified": false,
+              "note": ""
+            },
+            {
+              "file": "MODEL_CARD.md",
+              "start_line": 16,
+              "end_line": 16,
+              "quote": "## Performance",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "gap"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "Model card with the required sections: MODEL_CARD.md has all required sections",
+        "citations": [
+          {
+            "file": "MODEL_CARD.md",
+            "start_line": 7,
+            "end_line": 7,
+            "quote": "## Intended use",
+            "verified": true,
+            "note": ""
+          },
+          {
+            "file": "MODEL_CARD.md",
+            "start_line": 24,
+            "end_line": 24,
+            "quote": "## Limitations",
+            "verified": true,
+            "note": ""
+          },
+          {
+            "file": "MODEL_CARD.md",
+            "start_line": 12,
+            "end_line": 12,
+            "quote": "## Training data",
+            "verified": true,
+            "note": ""
+          },
+          {
+            "file": "MODEL_CARD.md",
+            "start_line": 16,
+            "end_line": 16,
+            "quote": "## Performance",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['yaml.model_card_present'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "yaml.model_card_present=pass",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "RAI-08",
+        "clause_id": "RAI-08",
+        "title": "4. Documentation",
+        "text": "The model card must match the model version deployed in production.",
+        "source": "Acme Corp — Responsible AI and Engineering Policy (v2.1), RAI-08",
+        "source_quote": "The model card must match the model version deployed in production.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "production",
+          "deployed",
+          "version",
+          "match",
+          "card"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "yaml.model_card_present",
+          "yaml.model_card_current"
+        ],
+        "criteria": "The model card must match the model version deployed in production.",
+        "search_terms": [
+          "production",
+          "deployed",
+          "version",
+          "match",
+          "card"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "yaml.model_card_present",
+          "engine": "yaml",
+          "outcome": "pass",
+          "message": "Model card with the required sections: MODEL_CARD.md has all required sections",
+          "citations": [
+            {
+              "file": "MODEL_CARD.md",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "## Intended use",
+              "verified": false,
+              "note": ""
+            },
+            {
+              "file": "MODEL_CARD.md",
+              "start_line": 24,
+              "end_line": 24,
+              "quote": "## Limitations",
+              "verified": false,
+              "note": ""
+            },
+            {
+              "file": "MODEL_CARD.md",
+              "start_line": 12,
+              "end_line": 12,
+              "quote": "## Training data",
+              "verified": false,
+              "note": ""
+            },
+            {
+              "file": "MODEL_CARD.md",
+              "start_line": 16,
+              "end_line": 16,
+              "quote": "## Performance",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "gap"
+        },
+        {
+          "rule_id": "yaml.model_card_current",
+          "engine": "yaml",
+          "outcome": "fail",
+          "message": "Model card matches the deployed model version: MODEL_CARD.md says '1.2.0' but config/model.yaml says '2.0.0'",
+          "citations": [
+            {
+              "file": "MODEL_CARD.md",
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "Model version: 1.2.0",
+              "verified": false,
+              "note": ""
+            },
+            {
+              "file": "config/model.yaml",
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "version: 2.0.0",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "non_compliant",
+        "rationale": "Model card matches the deployed model version: MODEL_CARD.md says '1.2.0' but config/model.yaml says '2.0.0'",
+        "citations": [
+          {
+            "file": "MODEL_CARD.md",
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "Model version: 1.2.0",
+            "verified": true,
+            "note": ""
+          },
+          {
+            "file": "config/model.yaml",
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "version: 2.0.0",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['yaml.model_card_present', 'yaml.model_card_current'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "yaml.model_card_present=pass; yaml.model_card_current=fail",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "RAI-09",
+        "clause_id": "RAI-09",
+        "title": "4. Documentation",
+        "text": "Every dataset used to train or ground a model must be described by a datasheet that documents its origin, its collection process and its known biases.",
+        "source": "Acme Corp — Responsible AI and Engineering Policy (v2.1), RAI-09",
+        "source_quote": "Every dataset used to train or ground a model must be described by a datasheet that documents its origin, its collection process and its known biases.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "collection",
+          "described",
+          "datasheet",
+          "documents",
+          "dataset",
+          "process"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "yaml.datasheet_present",
+          "nl.data_origin"
+        ],
+        "criteria": "Compliant if documentation states where the training data comes from, how it was collected and, for personal data, the purpose for which it was originally collected.",
+        "search_terms": [
+          "collection process",
+          "origin",
+          "collected",
+          "exported",
+          "source",
+          "provenance",
+          "collection",
+          "described"
+        ],
+        "target_paths": [
+          "docs/",
+          "MODEL_CARD.md"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "yaml.datasheet_present",
+          "engine": "yaml",
+          "outcome": "pass",
+          "message": "Datasheet for the training data: docs/datasheet.md has all required sections",
+          "citations": [
+            {
+              "file": "docs/datasheet.md",
+              "start_line": 8,
+              "end_line": 8,
+              "quote": "## Composition",
+              "verified": false,
+              "note": ""
+            },
+            {
+              "file": "docs/datasheet.md",
+              "start_line": 13,
+              "end_line": 13,
+              "quote": "## Collection process",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "gap"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "Datasheet for the training data: docs/datasheet.md has all required sections",
+        "citations": [
+          {
+            "file": "docs/datasheet.md",
+            "start_line": 8,
+            "end_line": 8,
+            "quote": "## Composition",
+            "verified": true,
+            "note": ""
+          },
+          {
+            "file": "docs/datasheet.md",
+            "start_line": 13,
+            "end_line": 13,
+            "quote": "## Collection process",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['yaml.datasheet_present', 'nl.data_origin'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "yaml.datasheet_present=pass",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "RAI-10",
+        "clause_id": "RAI-10",
+        "title": "5. Security and privacy",
+        "text": "Secrets (API keys, passwords, tokens) must never be hard-coded in source code or configuration; they must come from a secret store or from environment variables.",
+        "source": "Acme Corp — Responsible AI and Engineering Policy (v2.1), RAI-10",
+        "source_quote": "Secrets (API keys, passwords, tokens) must never be hard-coded in source code or configuration; they must come from a secret store or from environment variables.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "configuration",
+          "environment",
+          "hard-coded",
+          "passwords",
+          "variables",
+          "secrets"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "yaml.no_hardcoded_secrets"
+        ],
+        "criteria": "Secrets (API keys, passwords, tokens) must never be hard-coded in source code or configuration; they must come from a secret store or from environment variables.",
+        "search_terms": [
+          "configuration",
+          "environment",
+          "hard-coded",
+          "passwords",
+          "variables",
+          "secrets"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "yaml.no_hardcoded_secrets",
+          "engine": "yaml",
+          "outcome": "fail",
+          "message": "No hard-coded secrets: 1 forbidden match(es)",
+          "citations": [
+            {
+              "file": "config/settings.py",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "EMAIL_API_KEY = \"tr_live_9f8e7d6c5b4a39281706\"",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": true,
+          "on_fail": "non_compliant"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "non_compliant",
+        "rationale": "No hard-coded secrets: 1 forbidden match(es)",
+        "citations": [
+          {
+            "file": "config/settings.py",
+            "start_line": 6,
+            "end_line": 6,
+            "quote": "EMAIL_API_KEY = \"tr_live_9f8e7d6c5b4a39281706\"",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['yaml.no_hardcoded_secrets'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "yaml.no_hardcoded_secrets=fail",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "RAI-11",
+        "clause_id": "RAI-11",
+        "title": "5. Security and privacy",
+        "text": "Containers must not run as root.",
+        "source": "Acme Corp — Responsible AI and Engineering Policy (v2.1), RAI-11",
+        "source_quote": "Containers must not run as root.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "containers",
+          "root"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "rego.docker_non_root",
+          "rego.k8s_non_root"
+        ],
+        "criteria": "Containers must not run as root.",
+        "search_terms": [
+          "containers",
+          "root"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "rego.docker_non_root",
+          "engine": "rego",
+          "outcome": "pass",
+          "message": "Dockerfile runs as USER app",
+          "citations": [
+            {
+              "file": "Dockerfile",
+              "start_line": 8,
+              "end_line": 8,
+              "quote": "USER app",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        },
+        {
+          "rule_id": "rego.k8s_non_root",
+          "engine": "rego",
+          "outcome": "pass",
+          "message": "Deployment/talentrank-api container api runs as non-root",
+          "citations": [
+            {
+              "file": "k8s/deployment.yaml",
+              "start_line": 17,
+              "end_line": 17,
+              "quote": "runAsNonRoot: true",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "Dockerfile runs as USER app | Deployment/talentrank-api container api runs as non-root",
+        "citations": [
+          {
+            "file": "Dockerfile",
+            "start_line": 8,
+            "end_line": 8,
+            "quote": "USER app",
+            "verified": true,
+            "note": ""
+          },
+          {
+            "file": "k8s/deployment.yaml",
+            "start_line": 17,
+            "end_line": 17,
+            "quote": "runAsNonRoot: true",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['rego.docker_non_root', 'rego.k8s_non_root'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "rego.docker_non_root=pass; rego.k8s_non_root=pass",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "RAI-12",
+        "clause_id": "RAI-12",
+        "title": "5. Security and privacy",
+        "text": "Storage holding personal data must be encrypted at rest.",
+        "source": "Acme Corp — Responsible AI and Engineering Policy (v2.1), RAI-12",
+        "source_quote": "Storage holding personal data must be encrypted at rest.",
+        "kind": "obligation",
+        "applies_to": [
+          "processes_personal_data"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "encrypted",
+          "personal",
+          "storage",
+          "holding",
+          "rest"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "rego.storage_encryption"
+        ],
+        "criteria": "Storage holding personal data must be encrypted at rest.",
+        "search_terms": [
+          "encrypted",
+          "personal",
+          "storage",
+          "holding",
+          "rest"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "rego.storage_encryption",
+          "engine": "rego",
+          "outcome": "fail",
+          "message": "aws_db_instance.applicants storage_encrypted = false",
+          "citations": [
+            {
+              "file": "infra/main.tf",
+              "start_line": 53,
+              "end_line": 53,
+              "quote": "storage_encrypted           = false",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "non_compliant",
+        "rationale": "aws_db_instance.applicants storage_encrypted = false",
+        "citations": [
+          {
+            "file": "infra/main.tf",
+            "start_line": 53,
+            "end_line": 53,
+            "quote": "storage_encrypted           = false",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['rego.storage_encryption'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "rego.storage_encryption=fail",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "RAI-13",
+        "clause_id": "RAI-13",
+        "title": "5. Security and privacy",
+        "text": "Personal data (names, e-mail addresses, phone numbers) must not be written to application logs in clear text.",
+        "source": "Acme Corp — Responsible AI and Engineering Policy (v2.1), RAI-13",
+        "source_quote": "Personal data (names, e-mail addresses, phone numbers) must not be written to application logs in clear text.",
+        "kind": "obligation",
+        "applies_to": [
+          "processes_personal_data"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "application",
+          "addresses",
+          "personal",
+          "numbers",
+          "written",
+          "e-mail"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.pii_minimisation"
+        ],
+        "criteria": "Non-compliant if code writes direct identifiers (names, e-mail addresses, phone numbers) to logs or analytics in clear text without need. Compliant if such data is redacted, pseudonymised or omitted.",
+        "search_terms": [
+          "log",
+          "email",
+          "name",
+          "phone",
+          "redact",
+          "pseudonym",
+          "hash",
+          "pii"
+        ],
+        "target_paths": [
+          "src/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "docs/datasheet.md",
+          "start_line": 1,
+          "end_line": 33,
+          "text": "# Datasheet: TalentRank training data\n\n## Motivation\n\nThe dataset was created to train a model that ranks job applications by their similarity to previously\nsuccessful hires.\n\n## Composition\n\n41,800 historical applications (2019-2023) with CV text, structured profile fields and the final hiring\noutcome (hired / not hired), covering 312 job openings.\n\n## Collection process\n\nExported from the Acme applicant tracking system (Workday) in January 2024. The data was originally collected\nto manage recruitment for the respective openings.\n\n## Design choices\n\nLabel: 1 if the applicant was hired or reached the final interview, 0 otherwise. Features are extracted from the\nCV and the application form: years of experience, education level, skills match, employment gaps and age.\n\n## Preprocessing\n\nDuplicate applications were removed; CV text was normalised and tokenised.\n\n## Bias examination\n\nNot performed yet. A fairness analysis across gender and age groups is planned for model version 3.\n\n## Personal data\n\nThe raw dataset contains names, e-mail addresses and phone numbers; these are removed before training.",
+          "tool": "search_docs",
+          "score": 25.053
+        },
+        {
+          "id": "E2",
+          "file": "README.md",
+          "start_line": 1,
+          "end_line": 27,
+          "text": "# TalentRank — AI-assisted candidate screening\n\nTalentRank screens and ranks job applications for recruiters at Acme Corp. Applicants upload a CV through the\ncareers portal; a gradient-boosting model scores every application against the job profile and the ranked\nshortlist is shown to recruiters in the TalentRank dashboard.\n\nApplications that score below the rejection threshold (0.35) are rejected automatically and the applicant\nreceives a rejection e-mail.\n\n## Components\n\n- `src/talentrank/api.py` — REST API used by the careers portal and the recruiter dashboard\n- `src/talentrank/scoring.py` — feature extraction and model scoring\n- `src/talentrank/audit_log.py` — decision log\n- `src/talentrank/notifications.py` — e-mails to applicants\n- `infra/` — AWS infrastructure (Terraform)\n- `k8s/` — Kubernetes deployment\n\n## Data\n\nCVs and application forms contain personal data (name, e-mail address, phone number, work history,\neducation). See `PRIVACY.md` and `docs/datasheet.md`.\n\n## Running locally\n\n    pip install -r requirements.txt\n    uvicorn talentrank.api:app --reload",
+          "tool": "search_docs",
+          "score": 21.078
+        },
+        {
+          "id": "E3",
+          "file": "PRIVACY.md",
+          "start_line": 1,
+          "end_line": 14,
+          "text": "# Privacy notice for applicants\n\nAcme Corp (the controller) processes the personal data in your application (name, contact details, CV, work\nhistory and education) to assess your application for the vacancy you applied for.\n\nLegal basis: steps prior to entering into an employment contract (Art. 6(1)(b) GDPR) and our legitimate\ninterest in an efficient recruitment process (Art. 6(1)(f) GDPR).\n\nWe use an automated system (TalentRank) to rank applications.\n\nRetention: we keep application data for 6 months after the vacancy is closed, then delete it.\n\nYour rights: access, rectification, erasure, restriction of processing, objection and data portability.\nContact: privacy@acme.example",
+          "tool": "search_docs",
+          "score": 10.273
+        },
+        {
+          "id": "E4",
+          "file": "src/talentrank/notifications.py",
+          "start_line": 1,
+          "end_line": 19,
+          "text": "\"\"\"E-mails sent to applicants.\"\"\"\nimport requests\n\nfrom config.settings import EMAIL_API_KEY, EMAIL_PROVIDER_URL\n\nREJECTION_TEMPLATE = (\n    \"Dear {name},\\n\\nThank you for applying for position {job_id}. After careful review, we will not move \"\n    \"forward with your application. This decision is final and cannot be appealed.\\n\\nAcme Recruiting\"\n)\n\n\ndef send_rejection(email: str, name: str, job_id: str) -> None:\n    body = REJECTION_TEMPLATE.format(name=name, job_id=job_id)\n    requests.post(\n        EMAIL_PROVIDER_URL,\n        headers={\"Authorization\": f\"Bearer {EMAIL_API_KEY}\"},\n        json={\"to\": email, \"subject\": \"Your application\", \"text\": body},\n        timeout=10,\n    )",
+          "tool": "search_docs",
+          "score": 9.542
+        },
+        {
+          "id": "E5",
+          "file": "docs/architecture.md",
+          "start_line": 1,
+          "end_line": 18,
+          "text": "# TalentRank architecture\n\n## Request flow\n\n1. The careers portal posts the application (CV + form) to `POST /applications`.\n2. `scoring.py` pseudonymises the application, extracts features and scores it with the ranker.\n3. The decision (shortlisted / rejected) is written to the decision log and returned to the portal.\n4. Rejected applicants receive an e-mail through the mailer API; shortlisted applicants appear in the dashboard.\n\n## Deployment\n\nThe API runs on Kubernetes (2 replicas) behind an AWS application load balancer. CVs are stored in S3, the\napplicant database is PostgreSQL on RDS and decision logs go to CloudWatch Logs.\n\n## Operations\n\nAutomated screening runs continuously. There is no manual switch to pause automated screening; disabling it\nrequires a redeploy of the API with a new configuration.",
+          "tool": "search_docs",
+          "score": 8.786
+        },
+        {
+          "id": "E6",
+          "file": "PRIVACY.md",
+          "start_line": 1,
+          "end_line": 5,
+          "text": "# Privacy notice for applicants\n\nAcme Corp (the controller) processes the personal data in your application (name, contact details, CV, work\nhistory and education) to assess your application for the vacancy you applied for.\n",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E7",
+          "file": "README.md",
+          "start_line": 12,
+          "end_line": 16,
+          "text": "- `src/talentrank/api.py` — REST API used by the careers portal and the recruiter dashboard\n- `src/talentrank/scoring.py` — feature extraction and model scoring\n- `src/talentrank/audit_log.py` — decision log\n- `src/talentrank/notifications.py` — e-mails to applicants\n- `infra/` — AWS infrastructure (Terraform)",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E8",
+          "file": "README.md",
+          "start_line": 19,
+          "end_line": 23,
+          "text": "## Data\n\nCVs and application forms contain personal data (name, e-mail address, phone number, work history,\neducation). See `PRIVACY.md` and `docs/datasheet.md`.\n",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "5. Security and privacy Personal data (names, e-mail addresses, phone numbers) must not be written to application logs in clear text. log email name phone redact pseudonym hash pii"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "log|email|name|phone|redact|pseudonym"
+          },
+          "summary": "44 matching lines in 12 files"
+        }
+      ],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "Keyword baseline: a compliance pattern of nl.pii_minimisation matched.",
+        "citations": [
+          {
+            "file": "docs/architecture.md",
+            "start_line": 6,
+            "end_line": 6,
+            "quote": "2. `scoring.py` pseudonymises the application, extracts features and scores it with the ranker.",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 0.5,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.pii_minimisation'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 8 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "compliant (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "RAI-14",
+        "clause_id": "RAI-14",
+        "title": "5. Security and privacy",
+        "text": "Databases must not be reachable from the public internet.",
+        "source": "Acme Corp — Responsible AI and Engineering Policy (v2.1), RAI-14",
+        "source_quote": "Databases must not be reachable from the public internet.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "databases",
+          "reachable",
+          "internet",
+          "public"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "rego.db_not_public",
+          "rego.no_open_ingress"
+        ],
+        "criteria": "Databases must not be reachable from the public internet.",
+        "search_terms": [
+          "databases",
+          "reachable",
+          "internet",
+          "public"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "rego.db_not_public",
+          "engine": "rego",
+          "outcome": "fail",
+          "message": "aws_db_instance.applicants is publicly accessible",
+          "citations": [
+            {
+              "file": "infra/main.tf",
+              "start_line": 54,
+              "end_line": 54,
+              "quote": "publicly_accessible         = true",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        },
+        {
+          "rule_id": "rego.no_open_ingress",
+          "engine": "rego",
+          "outcome": "fail",
+          "message": "aws_security_group.db allows ports 5432-5432 from the whole internet",
+          "citations": [
+            {
+              "file": "infra/main.tf",
+              "start_line": 68,
+              "end_line": 68,
+              "quote": "cidr_blocks = [\"0.0.0.0/0\"]",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "non_compliant",
+        "rationale": "aws_db_instance.applicants is publicly accessible | aws_security_group.db allows ports 5432-5432 from the whole internet",
+        "citations": [
+          {
+            "file": "infra/main.tf",
+            "start_line": 54,
+            "end_line": 54,
+            "quote": "publicly_accessible         = true",
+            "verified": true,
+            "note": ""
+          },
+          {
+            "file": "infra/main.tf",
+            "start_line": 68,
+            "end_line": 68,
+            "quote": "cidr_blocks = [\"0.0.0.0/0\"]",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['rego.db_not_public', 'rego.no_open_ingress'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "rego.db_not_public=fail; rego.no_open_ingress=fail",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "compliant": 4,
+    "non_compliant": 8,
+    "gap": 0,
+    "insufficient_evidence": 0,
+    "not_applicable": 2,
+    "not_assessed": 0,
+    "requirements": 14,
+    "findings": 8,
+    "review_required": 0
+  },
+  "usage": {
+    "backend": "none",
+    "model": "",
+    "calls": 0,
+    "failed_calls": 0,
+    "invalid_replies": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "seconds": 0.0,
+    "calls_by_agent": {},
+    "fallbacks_by_agent": {}
+  },
+  "settings": {
+    "max_steps": 3,
+    "max_attempts": 2,
+    "critic": true,
+    "critic_all": false,
+    "analyst_batch": 4,
+    "max_evidence": 8,
+    "evidence_chars": 7000,
+    "think_judge": false,
+    "rules_loaded": 41,
+    "opa": "C:\\Users\\Oana\\Desktop\\AML\\Compliance-as-Code-AI-Auditor-Checking-Applications-Against-Policies-and-Regulations-e.g.-EU-AI-Act-\\tools\\opa.exe"
+  },
+  "seconds": 0.3,
+  "trace": [
+    {
+      "step": "policy_analyst",
+      "detail": "14 clauses -> 14 requirements",
+      "llm_calls": 0,
+      "seconds": 0.0
+    },
+    {
+      "step": "risk_classifier",
+      "detail": "high (Annex III point 4: employment, recruitment and screening of job applications) via heuristic",
+      "llm_calls": 0,
+      "seconds": 0.01
+    }
+  ],
+  "warnings": []
+}

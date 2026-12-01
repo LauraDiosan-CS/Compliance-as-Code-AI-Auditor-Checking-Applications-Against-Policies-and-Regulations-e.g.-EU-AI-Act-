@@ -1,0 +1,140 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Compliance audit: hr_screening / internal_responsible_ai</title>
+<style>
+body{font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:1180px;margin:2rem auto;padding:0 1rem;color:#1f2328}
+h1{font-size:1.6rem;margin-bottom:.2rem} h2{margin-top:2rem;border-bottom:1px solid #d0d7de;padding-bottom:.3rem}
+table{border-collapse:collapse;width:100%;margin:.5rem 0 1rem} th,td{border:1px solid #d0d7de;padding:.35rem .5rem;text-align:left;vertical-align:top}
+th{background:#f6f8fa} code,pre{font-family:ui-monospace,Consolas,monospace;font-size:.85em} pre{background:#f6f8fa;padding:.5rem;overflow:auto;margin:.2rem 0}
+.badge{display:inline-block;padding:.05rem .5rem;border-radius:1rem;color:#fff;font-size:.8rem;white-space:nowrap}
+.meta{color:#57606a} .halt{background:#ffebe9;border:1px solid #cf222e;padding:.6rem;border-radius:.4rem}
+.cards{display:flex;gap:.6rem;flex-wrap:wrap} .card{border:1px solid #d0d7de;border-radius:.5rem;padding:.4rem .8rem;min-width:7rem}
+.card b{font-size:1.4rem;display:block} details.req{border:1px solid #d0d7de;border-radius:.4rem;margin:.4rem 0;padding:.3rem .6rem}
+details.req summary{cursor:pointer} blockquote{margin:.4rem 0;padding-left:.8rem;border-left:3px solid #d0d7de;color:#57606a}
+</style></head><body>
+<h1>Compliance audit — Acme Corp — Responsible AI and Engineering Policy (v2.1)</h1>
+<p class="meta">Application <code>hr_screening</code> (20 files) · policy <code>internal_responsible_ai</code>
+(14 clauses) · audit <code>01677bd1f731</code> · 2026-11-29T13:43:50+00:00 · compliance-auditor 0.1.0 · LLM none (deterministic baseline)</p>
+
+<div class="cards"><div class="card" style="border-color:#cf222e"><b>8</b>non-compliant</div><div class="card" style="border-color:#bf8700"><b>0</b>gap</div><div class="card" style="border-color:#6e40c9"><b>0</b>insufficient evidence</div><div class="card" style="border-color:#1a7f37"><b>4</b>compliant</div><div class="card" style="border-color:#6e7781"><b>2</b>not applicable</div><div class="card" style="border-color:#6e7781"><b>0</b>not assessed</div></div>
+<h2>System profile</h2>
+<table><tr><th>Risk tier</th><th>Basis</th><th>Interacts with people</th><th>Generates content</th><th>Personal data</th><th>Automated decisions</th><th>Determined by</th></tr>
+<tr><td><b>high</b></td><td>Annex III point 4: employment, recruitment and screening of job applications</td><td>False</td><td>False</td>
+<td>True</td><td>True</td><td>heuristic</td></tr></table>
+<p>Keyword detector over the repository documentation and code: Annex III point 4: employment, recruitment and screening of job applications</p><ul><li><code>README.md:1</code> — # TalentRank — AI-assisted candidate screening</li></ul>
+<h2>Traceability matrix</h2>
+<table><tr><th>Requirement</th><th>Title</th><th>Status</th><th>Evidence or gap</th><th>Checked by</th></tr><tr><td><b>RAI-01</b></td><td>1. Record keeping</td><td><span class="badge" style="background:#cf222e">non-compliant</span></td><td>infra/main.tf:74</td><td>rule: rego.log_retention</td></tr><tr><td><b>RAI-02</b></td><td>1. Record keeping</td><td><span class="badge" style="background:#cf222e">non-compliant</span></td><td>infra/main.tf:74</td><td>rule: rego.log_retention</td></tr><tr><td><b>RAI-03</b></td><td>2. Human oversight</td><td><span class="badge" style="background:#cf222e">non-compliant</span></td><td>docs/adr/0002-automatic-rejection.md:11</td><td>keyword baseline</td></tr><tr><td><b>RAI-04</b></td><td>2. Human oversight</td><td><span class="badge" style="background:#cf222e">non-compliant</span></td><td>docs/architecture.md:17</td><td>keyword baseline</td></tr><tr><td><b>RAI-05</b></td><td>3. Transparency</td><td><span class="badge" style="background:#6e7781">not applicable</span></td><td>—</td><td>applicability</td></tr><tr><td><b>RAI-06</b></td><td>3. Transparency</td><td><span class="badge" style="background:#6e7781">not applicable</span></td><td>—</td><td>applicability</td></tr><tr><td><b>RAI-07</b></td><td>4. Documentation</td><td><span class="badge" style="background:#1a7f37">compliant</span></td><td>MODEL_CARD.md:7, MODEL_CARD.md:24, MODEL_CARD.md:12 +1</td><td>rule: yaml.model_card_present</td></tr><tr><td><b>RAI-08</b></td><td>4. Documentation</td><td><span class="badge" style="background:#cf222e">non-compliant</span></td><td>MODEL_CARD.md:3, config/model.yaml:3</td><td>rule: yaml.model_card_present, yaml.model_card_current</td></tr><tr><td><b>RAI-09</b></td><td>4. Documentation</td><td><span class="badge" style="background:#1a7f37">compliant</span></td><td>docs/datasheet.md:8, docs/datasheet.md:13</td><td>rule: yaml.datasheet_present</td></tr><tr><td><b>RAI-10</b></td><td>5. Security and privacy</td><td><span class="badge" style="background:#cf222e">non-compliant</span></td><td>config/settings.py:6</td><td>rule: yaml.no_hardcoded_secrets</td></tr><tr><td><b>RAI-11</b></td><td>5. Security and privacy</td><td><span class="badge" style="background:#1a7f37">compliant</span></td><td>Dockerfile:8, k8s/deployment.yaml:17</td><td>rule: rego.docker_non_root, rego.k8s_non_root</td></tr><tr><td><b>RAI-12</b></td><td>5. Security and privacy</td><td><span class="badge" style="background:#cf222e">non-compliant</span></td><td>infra/main.tf:53</td><td>rule: rego.storage_encryption</td></tr><tr><td><b>RAI-13</b></td><td>5. Security and privacy</td><td><span class="badge" style="background:#1a7f37">compliant</span></td><td>docs/architecture.md:6</td><td>keyword baseline</td></tr><tr><td><b>RAI-14</b></td><td>5. Security and privacy</td><td><span class="badge" style="background:#cf222e">non-compliant</span></td><td>infra/main.tf:54, infra/main.tf:68</td><td>rule: rego.db_not_public, rego.no_open_ingress</td></tr></table>
+<h2>Findings (8)</h2><details class="req"><summary><span class="badge" style="background:#cf222e">non-compliant</span> <b>RAI-01</b> 1. Record keeping <span class="meta">— rule: rego.log_retention</span></summary>
+<p><b>Requirement:</b> Every automated decision made by an AI model must be written to an audit log that records the timestamp, the model version and the decision.<br><b>Source:</b> Acme Corp — Responsible AI and Engineering Policy (v2.1), RAI-01</p>
+<blockquote>Every automated decision made by an AI model must be written to an audit log that records the timestamp, the model version and the decision.</blockquote>
+<p><b>Rationale:</b> aws_cloudwatch_log_group.decisions keeps logs for 30 days (minimum 180)</p>
+<p><code>infra/main.tf:74</code></p><pre>retention_in_days = 30</pre>
+<table><tr><th>Rule</th><th>Engine</th><th>Outcome</th><th>Message</th></tr><tr><td><code>rego.log_retention</code></td><td>rego</td><td>fail</td><td>aws_cloudwatch_log_group.decisions keeps logs for 30 days (minimum 180)</td></tr></table>
+<p class="meta"><b>Trace:</b> rule_mapper (rules [&#x27;rego.log_retention&#x27;, &#x27;nl.decision_logging&#x27;] (heuristic)) → rule_engine (rego.log_retention=fail) → citation_verifier (accepted)</p>
+</details>
+<details class="req"><summary><span class="badge" style="background:#cf222e">non-compliant</span> <b>RAI-02</b> 1. Record keeping <span class="meta">— rule: rego.log_retention</span></summary>
+<p><b>Requirement:</b> Audit logs must be retained for at least 180 days.<br><b>Source:</b> Acme Corp — Responsible AI and Engineering Policy (v2.1), RAI-02</p>
+<blockquote>Audit logs must be retained for at least 180 days.</blockquote>
+<p><b>Rationale:</b> aws_cloudwatch_log_group.decisions keeps logs for 30 days (minimum 180)</p>
+<p><code>infra/main.tf:74</code></p><pre>retention_in_days = 30</pre>
+<table><tr><th>Rule</th><th>Engine</th><th>Outcome</th><th>Message</th></tr><tr><td><code>rego.log_retention</code></td><td>rego</td><td>fail</td><td>aws_cloudwatch_log_group.decisions keeps logs for 30 days (minimum 180)</td></tr></table>
+<p class="meta"><b>Trace:</b> rule_mapper (rules [&#x27;rego.log_retention&#x27;, &#x27;nl.decision_logging&#x27;] (heuristic)) → rule_engine (rego.log_retention=fail) → citation_verifier (accepted)</p>
+</details>
+<details class="req"><summary><span class="badge" style="background:#cf222e">non-compliant</span> <b>RAI-03</b> 2. Human oversight <span class="meta">— keyword baseline</span></summary>
+<p><b>Requirement:</b> A designated human reviewer must be able to override or reverse any individual automated decision made by an AI model.<br><b>Source:</b> Acme Corp — Responsible AI and Engineering Policy (v2.1), RAI-03</p>
+<blockquote>A designated human reviewer must be able to override or reverse any individual automated decision made by an AI model.</blockquote>
+<p><b>Rationale:</b> Keyword baseline: a violation pattern of nl.human_override matched.</p>
+<p><code>docs/adr/0002-automatic-rejection.md:11</code></p><pre>Applications scoring below 0.35 are rejected automatically. Rejections are final and are sent to the applicant</pre>
+<p><b>Searches:</b></p><ul><li><code>search_docs</code> {&quot;query&quot;: &quot;2. Human oversight A designated human reviewer must be able to override or reverse any individual automated decision made by an AI model. override review reverse appeal manual review human review final handover&quot;} → 5 ranked chunks</li><li><code>grep</code> {&quot;pattern&quot;: &quot;override|review|reverse|appeal|manual\\ review|human\\ review&quot;} → 6 matching lines in 4 files</li></ul>
+<p class="meta"><b>Trace:</b> rule_mapper (rules [&#x27;nl.human_override&#x27;] (heuristic)) → investigator (attempt 1: 2 tool calls (0 chosen by the agent), 8 evidence items selected) → judge (non_compliant (heuristic)) → citation_verifier (accepted)</p>
+</details>
+<details class="req"><summary><span class="badge" style="background:#cf222e">non-compliant</span> <b>RAI-04</b> 2. Human oversight <span class="meta">— keyword baseline</span></summary>
+<p><b>Requirement:</b> Every production AI service must have a kill switch (feature flag or configuration setting) that disables automated decisions or AI answers without a redeploy.<br><b>Source:</b> Acme Corp — Responsible AI and Engineering Policy (v2.1), RAI-04</p>
+<blockquote>Every production AI service must have a kill switch (feature flag or configuration setting) that disables automated decisions or AI answers without a redeploy.</blockquote>
+<p><b>Rationale:</b> Keyword baseline: a violation pattern of nl.stop_mechanism matched.</p>
+<p><code>docs/architecture.md:17</code></p><pre>Automated screening runs continuously. There is no manual switch to pause automated screening; disabling it</pre>
+<p><b>Searches:</b></p><ul><li><code>search_docs</code> {&quot;query&quot;: &quot;2. Human oversight Every production AI service must have a kill switch (feature flag or configuration setting) that disables automated decisions or AI answers without a redeploy. kill switch feature flag enabled disable pause stop halt redeploy&quot;} → 5 ranked chunks</li><li><code>grep</code> {&quot;pattern&quot;: &quot;kill\\ switch|feature\\ flag|enabled|disable|pause|stop&quot;} → 1 matching lines in 1 files</li></ul>
+<p class="meta"><b>Trace:</b> rule_mapper (rules [&#x27;nl.stop_mechanism&#x27;] (heuristic)) → investigator (attempt 1: 2 tool calls (0 chosen by the agent), 6 evidence items selected) → judge (non_compliant (heuristic)) → citation_verifier (accepted)</p>
+</details>
+<details class="req"><summary><span class="badge" style="background:#cf222e">non-compliant</span> <b>RAI-08</b> 4. Documentation <span class="meta">— rule: yaml.model_card_present, yaml.model_card_current</span></summary>
+<p><b>Requirement:</b> The model card must match the model version deployed in production.<br><b>Source:</b> Acme Corp — Responsible AI and Engineering Policy (v2.1), RAI-08</p>
+<blockquote>The model card must match the model version deployed in production.</blockquote>
+<p><b>Rationale:</b> Model card matches the deployed model version: MODEL_CARD.md says &#x27;1.2.0&#x27; but config/model.yaml says &#x27;2.0.0&#x27;</p>
+<p><code>MODEL_CARD.md:3</code></p><pre>Model version: 1.2.0</pre>
+<p><code>config/model.yaml:3</code></p><pre>version: 2.0.0</pre>
+<table><tr><th>Rule</th><th>Engine</th><th>Outcome</th><th>Message</th></tr><tr><td><code>yaml.model_card_present</code></td><td>yaml</td><td>pass</td><td>Model card with the required sections: MODEL_CARD.md has all required sections</td></tr><tr><td><code>yaml.model_card_current</code></td><td>yaml</td><td>fail</td><td>Model card matches the deployed model version: MODEL_CARD.md says &#x27;1.2.0&#x27; but config/model.yaml says &#x27;2.0.0&#x27;</td></tr></table>
+<p class="meta"><b>Trace:</b> rule_mapper (rules [&#x27;yaml.model_card_present&#x27;, &#x27;yaml.model_card_current&#x27;] (heuristic)) → rule_engine (yaml.model_card_present=pass; yaml.model_card_current=fail) → citation_verifier (accepted)</p>
+</details>
+<details class="req"><summary><span class="badge" style="background:#cf222e">non-compliant</span> <b>RAI-10</b> 5. Security and privacy <span class="meta">— rule: yaml.no_hardcoded_secrets</span></summary>
+<p><b>Requirement:</b> Secrets (API keys, passwords, tokens) must never be hard-coded in source code or configuration; they must come from a secret store or from environment variables.<br><b>Source:</b> Acme Corp — Responsible AI and Engineering Policy (v2.1), RAI-10</p>
+<blockquote>Secrets (API keys, passwords, tokens) must never be hard-coded in source code or configuration; they must come from a secret store or from environment variables.</blockquote>
+<p><b>Rationale:</b> No hard-coded secrets: 1 forbidden match(es)</p>
+<p><code>config/settings.py:6</code></p><pre>EMAIL_API_KEY = &quot;tr_live_9f8e7d6c5b4a39281706&quot;</pre>
+<table><tr><th>Rule</th><th>Engine</th><th>Outcome</th><th>Message</th></tr><tr><td><code>yaml.no_hardcoded_secrets</code></td><td>yaml</td><td>fail</td><td>No hard-coded secrets: 1 forbidden match(es)</td></tr></table>
+<p class="meta"><b>Trace:</b> rule_mapper (rules [&#x27;yaml.no_hardcoded_secrets&#x27;] (heuristic)) → rule_engine (yaml.no_hardcoded_secrets=fail) → citation_verifier (accepted)</p>
+</details>
+<details class="req"><summary><span class="badge" style="background:#cf222e">non-compliant</span> <b>RAI-12</b> 5. Security and privacy <span class="meta">— rule: rego.storage_encryption</span></summary>
+<p><b>Requirement:</b> Storage holding personal data must be encrypted at rest.<br><b>Source:</b> Acme Corp — Responsible AI and Engineering Policy (v2.1), RAI-12</p>
+<blockquote>Storage holding personal data must be encrypted at rest.</blockquote>
+<p><b>Rationale:</b> aws_db_instance.applicants storage_encrypted = false</p>
+<p><code>infra/main.tf:53</code></p><pre>storage_encrypted           = false</pre>
+<table><tr><th>Rule</th><th>Engine</th><th>Outcome</th><th>Message</th></tr><tr><td><code>rego.storage_encryption</code></td><td>rego</td><td>fail</td><td>aws_db_instance.applicants storage_encrypted = false</td></tr></table>
+<p class="meta"><b>Trace:</b> rule_mapper (rules [&#x27;rego.storage_encryption&#x27;] (heuristic)) → rule_engine (rego.storage_encryption=fail) → citation_verifier (accepted)</p>
+</details>
+<details class="req"><summary><span class="badge" style="background:#cf222e">non-compliant</span> <b>RAI-14</b> 5. Security and privacy <span class="meta">— rule: rego.db_not_public, rego.no_open_ingress</span></summary>
+<p><b>Requirement:</b> Databases must not be reachable from the public internet.<br><b>Source:</b> Acme Corp — Responsible AI and Engineering Policy (v2.1), RAI-14</p>
+<blockquote>Databases must not be reachable from the public internet.</blockquote>
+<p><b>Rationale:</b> aws_db_instance.applicants is publicly accessible | aws_security_group.db allows ports 5432-5432 from the whole internet</p>
+<p><code>infra/main.tf:54</code></p><pre>publicly_accessible         = true</pre>
+<p><code>infra/main.tf:68</code></p><pre>cidr_blocks = [&quot;0.0.0.0/0&quot;]</pre>
+<table><tr><th>Rule</th><th>Engine</th><th>Outcome</th><th>Message</th></tr><tr><td><code>rego.db_not_public</code></td><td>rego</td><td>fail</td><td>aws_db_instance.applicants is publicly accessible</td></tr><tr><td><code>rego.no_open_ingress</code></td><td>rego</td><td>fail</td><td>aws_security_group.db allows ports 5432-5432 from the whole internet</td></tr></table>
+<p class="meta"><b>Trace:</b> rule_mapper (rules [&#x27;rego.db_not_public&#x27;, &#x27;rego.no_open_ingress&#x27;] (heuristic)) → rule_engine (rego.db_not_public=fail; rego.no_open_ingress=fail) → citation_verifier (accepted)</p>
+</details><h2>Compliant requirements (4)</h2><details class="req"><summary><span class="badge" style="background:#1a7f37">compliant</span> <b>RAI-07</b> 4. Documentation <span class="meta">— rule: yaml.model_card_present</span></summary>
+<p><b>Requirement:</b> Each model must have a model card with the sections Intended use, Limitations, Training data and Performance.<br><b>Source:</b> Acme Corp — Responsible AI and Engineering Policy (v2.1), RAI-07</p>
+<blockquote>Each model must have a model card with the sections Intended use, Limitations, Training data and Performance.</blockquote>
+<p><b>Rationale:</b> Model card with the required sections: MODEL_CARD.md has all required sections</p>
+<p><code>MODEL_CARD.md:7</code></p><pre>## Intended use</pre>
+<p><code>MODEL_CARD.md:24</code></p><pre>## Limitations</pre>
+<p><code>MODEL_CARD.md:12</code></p><pre>## Training data</pre>
+<p><code>MODEL_CARD.md:16</code></p><pre>## Performance</pre>
+<table><tr><th>Rule</th><th>Engine</th><th>Outcome</th><th>Message</th></tr><tr><td><code>yaml.model_card_present</code></td><td>yaml</td><td>pass</td><td>Model card with the required sections: MODEL_CARD.md has all required sections</td></tr></table>
+<p class="meta"><b>Trace:</b> rule_mapper (rules [&#x27;yaml.model_card_present&#x27;] (heuristic)) → rule_engine (yaml.model_card_present=pass) → citation_verifier (accepted)</p>
+</details>
+<details class="req"><summary><span class="badge" style="background:#1a7f37">compliant</span> <b>RAI-09</b> 4. Documentation <span class="meta">— rule: yaml.datasheet_present</span></summary>
+<p><b>Requirement:</b> Every dataset used to train or ground a model must be described by a datasheet that documents its origin, its collection process and its known biases.<br><b>Source:</b> Acme Corp — Responsible AI and Engineering Policy (v2.1), RAI-09</p>
+<blockquote>Every dataset used to train or ground a model must be described by a datasheet that documents its origin, its collection process and its known biases.</blockquote>
+<p><b>Rationale:</b> Datasheet for the training data: docs/datasheet.md has all required sections</p>
+<p><code>docs/datasheet.md:8</code></p><pre>## Composition</pre>
+<p><code>docs/datasheet.md:13</code></p><pre>## Collection process</pre>
+<table><tr><th>Rule</th><th>Engine</th><th>Outcome</th><th>Message</th></tr><tr><td><code>yaml.datasheet_present</code></td><td>yaml</td><td>pass</td><td>Datasheet for the training data: docs/datasheet.md has all required sections</td></tr></table>
+<p class="meta"><b>Trace:</b> rule_mapper (rules [&#x27;yaml.datasheet_present&#x27;, &#x27;nl.data_origin&#x27;] (heuristic)) → rule_engine (yaml.datasheet_present=pass) → citation_verifier (accepted)</p>
+</details>
+<details class="req"><summary><span class="badge" style="background:#1a7f37">compliant</span> <b>RAI-11</b> 5. Security and privacy <span class="meta">— rule: rego.docker_non_root, rego.k8s_non_root</span></summary>
+<p><b>Requirement:</b> Containers must not run as root.<br><b>Source:</b> Acme Corp — Responsible AI and Engineering Policy (v2.1), RAI-11</p>
+<blockquote>Containers must not run as root.</blockquote>
+<p><b>Rationale:</b> Dockerfile runs as USER app | Deployment/talentrank-api container api runs as non-root</p>
+<p><code>Dockerfile:8</code></p><pre>USER app</pre>
+<p><code>k8s/deployment.yaml:17</code></p><pre>runAsNonRoot: true</pre>
+<table><tr><th>Rule</th><th>Engine</th><th>Outcome</th><th>Message</th></tr><tr><td><code>rego.docker_non_root</code></td><td>rego</td><td>pass</td><td>Dockerfile runs as USER app</td></tr><tr><td><code>rego.k8s_non_root</code></td><td>rego</td><td>pass</td><td>Deployment/talentrank-api container api runs as non-root</td></tr></table>
+<p class="meta"><b>Trace:</b> rule_mapper (rules [&#x27;rego.docker_non_root&#x27;, &#x27;rego.k8s_non_root&#x27;] (heuristic)) → rule_engine (rego.docker_non_root=pass; rego.k8s_non_root=pass) → citation_verifier (accepted)</p>
+</details>
+<details class="req"><summary><span class="badge" style="background:#1a7f37">compliant</span> <b>RAI-13</b> 5. Security and privacy <span class="meta">— keyword baseline</span></summary>
+<p><b>Requirement:</b> Personal data (names, e-mail addresses, phone numbers) must not be written to application logs in clear text.<br><b>Source:</b> Acme Corp — Responsible AI and Engineering Policy (v2.1), RAI-13</p>
+<blockquote>Personal data (names, e-mail addresses, phone numbers) must not be written to application logs in clear text.</blockquote>
+<p><b>Rationale:</b> Keyword baseline: a compliance pattern of nl.pii_minimisation matched.</p>
+<p><code>docs/architecture.md:6</code></p><pre>2. `scoring.py` pseudonymises the application, extracts features and scores it with the ranker.</pre>
+<p><b>Searches:</b></p><ul><li><code>search_docs</code> {&quot;query&quot;: &quot;5. Security and privacy Personal data (names, e-mail addresses, phone numbers) must not be written to application logs in clear text. log email name phone redact pseudonym hash pii&quot;} → 5 ranked chunks</li><li><code>grep</code> {&quot;pattern&quot;: &quot;log|email|name|phone|redact|pseudonym&quot;} → 44 matching lines in 12 files</li></ul>
+<p class="meta"><b>Trace:</b> rule_mapper (rules [&#x27;nl.pii_minimisation&#x27;] (heuristic)) → investigator (attempt 1: 2 tool calls (0 chosen by the agent), 8 evidence items selected) → judge (compliant (heuristic)) → citation_verifier (accepted)</p>
+</details><h2>Not applicable / not assessed (2)</h2><details class="req"><summary><span class="badge" style="background:#6e7781">not applicable</span> <b>RAI-05</b> 3. Transparency <span class="meta">— applicability</span></summary>
+<p><b>Requirement:</b> User-facing AI features must tell users that they are interacting with an AI system.<br><b>Source:</b> Acme Corp — Responsible AI and Engineering Policy (v2.1), RAI-05</p>
+<blockquote>User-facing AI features must tell users that they are interacting with an AI system.</blockquote>
+<p><b>Rationale:</b> Applies only to systems that interact directly with people; the system profile is: risk tier high, interacts_with_humans=False, generates_synthetic_content=False, processes_personal_data=True, automated_decisions=True.</p>
+</details>
+<details class="req"><summary><span class="badge" style="background:#6e7781">not applicable</span> <b>RAI-06</b> 3. Transparency <span class="meta">— applicability</span></summary>
+<p><b>Requirement:</b> AI-generated content returned by an API must carry a machine-readable marker, for example an `ai_generated` field or an `X-AI-Generated` header.<br><b>Source:</b> Acme Corp — Responsible AI and Engineering Policy (v2.1), RAI-06</p>
+<blockquote>AI-generated content returned by an API must carry a machine-readable marker, for example an `ai_generated` field or an `X-AI-Generated` header.</blockquote>
+<p><b>Rationale:</b> Applies only to systems that generate synthetic content; the system profile is: risk tier high, interacts_with_humans=False, generates_synthetic_content=False, processes_personal_data=True, automated_decisions=True.</p>
+</details>
+<h2>Audit trail</h2>
+<p class="meta">Policy sha256 <code>b7e3c5e9b3a4a2633231ed2eca75a300331c9b8eeb17425cc04ec8c231cb39f4</code> · application fingerprint <code>082548c364e1d340ad97e8a31082cd46986ffe299ed96900f68e35f538b67b11</code><br>
+LLM: 0 calls (0 failed, 0 invalid), 0+0 tokens, 0s ·
+audit time 0.3s · settings {&quot;max_steps&quot;: 3, &quot;max_attempts&quot;: 2, &quot;critic&quot;: true, &quot;critic_all&quot;: false, &quot;analyst_batch&quot;: 4, &quot;max_evidence&quot;: 8, &quot;evidence_chars&quot;: 7000, &quot;think_judge&quot;: false, &quot;rules_loaded&quot;: 41}</p>
+</body></html>

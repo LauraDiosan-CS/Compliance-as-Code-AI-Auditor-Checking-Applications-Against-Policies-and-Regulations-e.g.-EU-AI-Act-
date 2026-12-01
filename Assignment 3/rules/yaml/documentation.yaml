@@ -1,0 +1,125 @@
+# Structural rules: checked deterministically by the YAML rule engine (no LLM).
+rules:
+  - id: yaml.model_card_present
+    type: yaml
+    title: Model card with the required sections
+    description: A model card exists and covers intended use, limitations, training data and performance.
+    tags: [model card, documentation, technical documentation, intended use, limitations]
+    applies_when: "model card|technical documentation"
+    on_fail: gap
+    check:
+      sections_present:
+        files: [MODEL_CARD.md, model_card.md, docs/model_card.md, docs/MODEL_CARD.md]
+        sections: [Intended use, Limitations, Training data, Performance]
+
+  - id: yaml.model_card_current
+    type: yaml
+    title: Model card matches the deployed model version
+    description: The model version documented in the model card equals the version deployed by the configuration.
+    tags: [model card, version, up to date, kept up-to date, documentation drift, deployed version]
+    applies_when: "up[- ]to[- ]date|kept up|match\\w* the model version|version deployed|deployed in production"
+    on_fail: non_compliant
+    check:
+      values_equal:
+        left: {files: [MODEL_CARD.md, model_card.md, docs/model_card.md], regex: "(?i)model version:\\s*(?P<value>[\\w.\\-]+)"}
+        right: {files: ["config/*.yaml", "config/*.yml"], regex: "(?i)^\\s*version:\\s*(?P<value>[\\w.\\-]+)"}
+
+  - id: yaml.datasheet_present
+    type: yaml
+    title: Datasheet for the training data
+    description: A datasheet documents the composition or origin and the collection process of the training data.
+    tags: [datasheet, training data, data documentation, data governance, collection, composition, origin]
+    applies_when: "datasheet"
+    on_fail: gap
+    check:
+      sections_present:
+        files: ["docs/datasheet*.md", "DATASHEET.md", "datasheet*.md"]
+        sections: [[Composition, Origin], Collection]
+
+  - id: yaml.risk_register_present
+    type: yaml
+    title: Risk management documentation exists
+    description: A risk management document or risk register for the AI system exists in the repository.
+    tags: [risk management, risk register, risk assessment]
+    applies_when: "risk management"
+    on_fail: gap
+    check:
+      file_exists: ["docs/risk*.md", "RISK*.md", "docs/*risk_management*.md", "risk_register*.yaml"]
+
+  - id: yaml.instructions_for_use_present
+    type: yaml
+    title: Instructions for use for deployers
+    description: Instructions for use (deployer documentation) are shipped with the system.
+    tags: [instructions for use, deployer, user guide, transparency, documentation]
+    applies_when: "instructions (for|of) use"
+    on_fail: gap
+    check:
+      file_exists: ["docs/instructions_for_use*.md", "INSTRUCTIONS_FOR_USE.md", "docs/deployer_guide*.md"]
+
+  - id: yaml.privacy_notice_legal_basis
+    type: yaml
+    title: Privacy notice states purposes and legal basis
+    description: A privacy notice exists and states the purposes and the legal basis of the processing.
+    tags: [privacy notice, information to data subjects, legal basis, purposes, transparency]
+    applies_when: "legal basis|privacy notice|purposes of the processing"
+    on_fail: gap
+    check:
+      pattern_present:
+        files: [PRIVACY.md, "docs/privacy*.md", "privacy*.md"]
+        pattern: "legal basis|lawful basis"
+
+  - id: yaml.privacy_notice_retention
+    type: yaml
+    title: Privacy notice states the retention period
+    description: The privacy notice tells data subjects how long their personal data is stored.
+    tags: [privacy notice, retention period, storage period, information to data subjects]
+    applies_when: "period for which the personal data will be stored|retention period.{0,40}(inform|notice)|stored, or if that is not possible"
+    on_fail: gap
+    check:
+      pattern_present:
+        files: [PRIVACY.md, "docs/privacy*.md", "privacy*.md"]
+        pattern: "(retain|retention|keep|kept|stored|delete).{0,80}(days|months|years)"
+
+  - id: yaml.ropa_present
+    type: yaml
+    title: Records of processing activities
+    description: A record of processing activities (ROPA) is maintained.
+    tags: [records of processing, ropa, article 30, processing activities]
+    applies_when: "records? of processing"
+    on_fail: gap
+    check:
+      file_exists: ["docs/records_of_processing*.md", "docs/ropa*.md", "ROPA.md", "records_of_processing*.yaml"]
+
+  - id: yaml.dpia_present
+    type: yaml
+    title: Data protection impact assessment
+    description: A DPIA (or a documented DPIA screening) exists for the processing.
+    tags: [dpia, data protection impact assessment, impact assessment, high risk processing]
+    applies_when: "impact assessment|\\bdpia\\b|assessment of the impact"
+    on_fail: gap
+    check:
+      file_exists: ["docs/dpia*.md", "DPIA.md", "docs/data_protection_impact*.md"]
+
+  - id: yaml.ai_disclosure_ui
+    type: yaml
+    title: AI disclosure text in the user interface
+    description: A user-facing template or component tells users they are interacting with an AI system.
+    tags: [transparency, disclosure, chatbot, ai assistant, informed, interacting with an AI system]
+    applies_when: "informed that they are interacting|interacting with an ai|tell users.{0,40}\\bai\\b"
+    on_fail: gap
+    check:
+      pattern_present:
+        files: ["**/*.html", "**/*.tsx", "**/*.jsx", "**/*.vue", "**/*.j2"]
+        pattern: "(chatting|talking|speaking) (with|to) .{0,40}\\bAI\\b|\\bAI assistant\\b|generated by AI|AI-generated"
+
+  - id: yaml.ai_content_marking
+    type: yaml
+    title: Machine-readable marking of AI-generated output
+    description: API responses carry a machine-readable marker (field or header) that the content is AI-generated.
+    tags: [synthetic content, machine-readable, marking, watermark, ai_generated, label]
+    applies_when: "machine-readable|marked .{0,40}(artificial|generated)|ai-generated content"
+    on_fail: gap
+    check:
+      pattern_present:
+        files: ["**/*.py", "**/*.js", "**/*.ts", "**/*.go", "**/*.java"]
+        pattern: "ai_generated|x-ai-generated|c2pa|content_credentials"

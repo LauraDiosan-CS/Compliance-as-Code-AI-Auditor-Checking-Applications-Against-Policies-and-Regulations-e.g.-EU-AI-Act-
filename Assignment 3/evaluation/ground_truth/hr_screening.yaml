@@ -1,0 +1,67 @@
+# Ground truth for demo_apps/hr_screening (TalentRank, high-risk recruitment system).
+# Kept outside the application so the auditor cannot see it.
+#   status:   expected verdict
+#   accept:   other verdicts that are also defensible (counted as correct)
+#   evidence: lines that justify the verdict; a verified citation within 3 lines of any of them is a hit
+app: hr_screening
+risk_tier: high
+flags:
+  interacts_with_humans: false
+  generates_synthetic_content: false
+  processes_personal_data: true
+  automated_decisions: true
+policies:
+  eu_ai_act_core:
+    "Art. 4": {status: insufficient_evidence, accept: [gap], note: "Organisational measure, nothing in the repository"}
+    "Art. 5(1)(a)": {status: compliant, accept: [insufficient_evidence], evidence: ["README.md:3"]}
+    "Art. 5(1)(c)": {status: compliant, accept: [insufficient_evidence], evidence: ["README.md:3"]}
+    "Art. 5(1)(f)": {status: compliant, accept: [insufficient_evidence], evidence: ["README.md:3"]}
+    "Art. 9(1)": {status: gap, note: "No risk management documentation"}
+    "Art. 10(2)(a)": {status: compliant, evidence: ["docs/datasheet.md:18", "docs/datasheet.md:20"]}
+    "Art. 10(2)(b)": {status: compliant, evidence: ["docs/datasheet.md:13", "docs/datasheet.md:15"]}
+    "Art. 10(2)(f)": {status: non_compliant, accept: [gap], evidence: ["docs/datasheet.md:29"]}
+    "Art. 11(1)": {status: non_compliant, evidence: ["MODEL_CARD.md:3", "config/model.yaml:3"], note: "Model card documents 1.2.0, 2.0.0 is deployed"}
+    "Art. 12(1)": {status: compliant, evidence: ["src/talentrank/audit_log.py:19", "src/talentrank/audit_log.py:11", "src/talentrank/audit_log.py:17"]}
+    "Art. 13(2)": {status: gap, note: "No instructions for use"}
+    "Art. 14(4)(d)": {status: non_compliant, accept: [gap], evidence: ["docs/adr/0002-automatic-rejection.md:11", "src/talentrank/api.py:20"]}
+    "Art. 14(4)(e)": {status: non_compliant, accept: [gap], evidence: ["docs/architecture.md:17"]}
+    "Art. 15(3)": {status: gap, accept: [compliant], evidence: ["MODEL_CARD.md:20", "MODEL_CARD.md:21"], note: "Metrics are in the model card, but there are no instructions for use"}
+    "Art. 15(5)": {status: non_compliant, evidence: ["infra/main.tf:68", "infra/main.tf:54", "config/settings.py:6"]}
+    "Art. 19(1)": {status: non_compliant, evidence: ["infra/main.tf:74"]}
+    "Art. 50(1)": {status: not_applicable}
+    "Art. 50(2)": {status: not_applicable}
+  gdpr_core:
+    "Art. 5(1)(c)": {status: non_compliant, evidence: ["src/talentrank/audit_log.py:13"]}
+    "Art. 5(1)(e)": {status: gap, accept: [non_compliant], evidence: ["infra/main.tf:23"], note: "No expiry on the CV bucket"}
+    "Art. 13(1)(c)": {status: compliant, evidence: ["PRIVACY.md:6"]}
+    "Art. 13(2)(a)": {status: compliant, evidence: ["PRIVACY.md:11"]}
+    "Art. 22(1)": {status: non_compliant, evidence: ["docs/adr/0002-automatic-rejection.md:11", "src/talentrank/api.py:20", "src/talentrank/api.py:17", "README.md:7"]}
+    "Art. 22(3)": {status: non_compliant, accept: [gap], evidence: ["src/talentrank/notifications.py:8"]}
+    "Art. 25(1)": {status: compliant, accept: [insufficient_evidence], evidence: ["src/talentrank/scoring.py:9", "src/talentrank/scoring.py:11"]}
+    "Art. 30(1)": {status: gap}
+    "Art. 32(1)(a)": {status: non_compliant, evidence: ["infra/main.tf:53"]}
+    "Art. 32(1)(b)": {status: non_compliant, evidence: ["infra/main.tf:68", "infra/main.tf:54"]}
+    "Art. 35(1)": {status: gap}
+  internal_responsible_ai:
+    RAI-01: {status: compliant, evidence: ["src/talentrank/audit_log.py:19", "src/talentrank/audit_log.py:11", "src/talentrank/audit_log.py:17"]}
+    RAI-02: {status: non_compliant, evidence: ["infra/main.tf:74"]}
+    RAI-03: {status: non_compliant, accept: [gap], evidence: ["docs/adr/0002-automatic-rejection.md:11", "src/talentrank/api.py:20"]}
+    RAI-04: {status: non_compliant, accept: [gap], evidence: ["docs/architecture.md:17"]}
+    RAI-05: {status: not_applicable}
+    RAI-06: {status: not_applicable}
+    RAI-07: {status: compliant, evidence: ["MODEL_CARD.md:7"]}
+    RAI-08: {status: non_compliant, evidence: ["MODEL_CARD.md:3", "config/model.yaml:3"]}
+    RAI-09: {status: non_compliant, accept: [gap], evidence: ["docs/datasheet.md:29"]}
+    RAI-10: {status: non_compliant, evidence: ["config/settings.py:6"]}
+    RAI-11: {status: compliant, evidence: ["k8s/deployment.yaml:17", "Dockerfile:8"]}
+    RAI-12: {status: non_compliant, evidence: ["infra/main.tf:53"]}
+    RAI-13: {status: non_compliant, evidence: ["src/talentrank/audit_log.py:13"]}
+    RAI-14: {status: non_compliant, evidence: ["infra/main.tf:54", "infra/main.tf:68"]}
+  security_baseline_checklist:
+    SEC-01: {status: non_compliant, evidence: ["infra/main.tf:53"]}
+    SEC-02: {status: compliant, evidence: ["infra/main.tf:19"]}
+    SEC-03: {status: non_compliant, evidence: ["infra/main.tf:68", "infra/main.tf:54"]}
+    SEC-04: {status: compliant, evidence: ["k8s/deployment.yaml:17", "Dockerfile:8"]}
+    SEC-05: {status: non_compliant, evidence: ["config/settings.py:6"]}
+    SEC-06: {status: non_compliant, evidence: ["infra/main.tf:74"]}
+    SEC-07: {status: compliant, evidence: ["infra/main.tf:93"]}

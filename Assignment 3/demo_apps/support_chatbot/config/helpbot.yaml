@@ -1,0 +1,5 @@
+helpbot:
+  version: helpbot-1.4.0
+  ai_answers_enabled: true   # kill switch: set to false to route every chat to human agents, no redeploy needed
+  llm_gateway_url: https://llm-gateway.acme.example/v1
+  max_turns_before_handover: 8

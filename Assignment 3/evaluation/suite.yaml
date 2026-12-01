@@ -1,0 +1,12 @@
+# Evaluation suite: every case audits one demo application against one policy and compares the report with
+# the ground truth of that application (evaluation/ground_truth/<app>.yaml, section = policy file name).
+cases:
+  - {app: demo_apps/hr_screening, policy: policies/eu_ai_act_core.md}
+  - {app: demo_apps/hr_screening, policy: policies/gdpr_core.md}
+  - {app: demo_apps/hr_screening, policy: policies/internal_responsible_ai.md}
+  - {app: demo_apps/hr_screening, policy: policies/security_baseline_checklist.yaml}
+  - {app: demo_apps/support_chatbot, policy: policies/eu_ai_act_core.md}
+  - {app: demo_apps/support_chatbot, policy: policies/gdpr_core.md}
+  - {app: demo_apps/support_chatbot, policy: policies/internal_responsible_ai.md}
+  - {app: demo_apps/support_chatbot, policy: policies/security_baseline_checklist.yaml}
+  - {app: demo_apps/citizen_score, policy: policies/eu_ai_act_core.md}

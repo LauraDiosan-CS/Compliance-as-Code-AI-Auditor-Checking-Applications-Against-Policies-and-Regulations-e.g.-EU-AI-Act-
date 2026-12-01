@@ -1,0 +1,7 @@
+# HELD-OUT evaluation suite: an application and a policy written after the rule catalog was frozen, with
+# vocabulary that the rules' keyword patterns were not designed for. Measures generalisation (cf. the GCP
+# out-of-distribution split of Experiment 1).
+cases:
+  - {app: demo_apps/credit_scoring, policy: policies/eu_ai_act_core.md}
+  - {app: demo_apps/credit_scoring, policy: policies/gdpr_core.md}
+  - {app: demo_apps/credit_scoring, policy: policies/northwind_model_risk_standard.md}

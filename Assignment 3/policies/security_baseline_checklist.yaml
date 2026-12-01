@@ -1,0 +1,33 @@
+# Control framework / checklist with explicit links to the rule catalog.
+# Controls that name `rules` are checked deterministically; the Rule Mapper is not involved.
+title: Cloud security baseline checklist (CIS-inspired)
+version: "1.0"
+controls:
+  - id: SEC-01
+    title: Storage encrypted at rest
+    requirement: Object storage buckets and databases are encrypted at rest.
+    rules: [rego.storage_encryption]
+  - id: SEC-02
+    title: No public object storage
+    requirement: Object storage buckets block all public access and use no public ACLs.
+    rules: [rego.no_public_storage]
+  - id: SEC-03
+    title: No unrestricted ingress
+    requirement: Security groups do not accept traffic from 0.0.0.0/0 except HTTP/HTTPS.
+    rules: [rego.no_open_ingress, rego.db_not_public]
+  - id: SEC-04
+    title: Non-root containers
+    requirement: Container images and Kubernetes workloads run as a non-root user.
+    rules: [rego.k8s_non_root, rego.docker_non_root]
+  - id: SEC-05
+    title: No hard-coded secrets
+    requirement: Source code and configuration contain no hard-coded credentials.
+    rules: [yaml.no_hardcoded_secrets]
+  - id: SEC-06
+    title: Log retention
+    requirement: Application and audit logs are retained for at least 180 days.
+    rules: [rego.log_retention]
+  - id: SEC-07
+    title: Encryption in transit
+    requirement: Public endpoints only accept TLS (HTTPS) connections.
+    rules: [rego.tls_in_transit]

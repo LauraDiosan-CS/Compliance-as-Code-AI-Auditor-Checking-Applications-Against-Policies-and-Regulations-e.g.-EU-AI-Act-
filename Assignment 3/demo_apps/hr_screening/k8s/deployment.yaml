@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: talentrank-api
+  namespace: talentrank
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: talentrank-api
+  template:
+    metadata:
+      labels:
+        app: talentrank-api
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: api
+          image: registry.acme.example/talentrank-api:2.0.0
+          ports:
+            - containerPort: 8000
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: talentrank-db
+                  key: url
+          resources:
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true

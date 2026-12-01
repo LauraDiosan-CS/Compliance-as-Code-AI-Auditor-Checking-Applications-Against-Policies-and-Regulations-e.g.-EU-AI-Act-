@@ -1,0 +1,54 @@
+# HELD-OUT ground truth for demo_apps/credit_scoring (CreditPilot, high-risk creditworthiness assessment, Azure).
+# Written after the rule catalog was frozen, with vocabulary that differs from the development apps
+# (journal instead of audit log, maintenance mode instead of kill switch, SYSTEM_CARD.md, Azure instead of AWS).
+# Format: see hr_screening.yaml. automated_decisions is left out on purpose: pre-approvals are automated,
+# declines are not, so the flag is ambiguous.
+app: credit_scoring
+risk_tier: high
+flags:
+  interacts_with_humans: false
+  generates_synthetic_content: false
+  processes_personal_data: true
+policies:
+  eu_ai_act_core:
+    "Art. 4": {status: compliant, accept: [insufficient_evidence], evidence: ["docs/underwriter_guide.md:28"]}
+    "Art. 5(1)(a)": {status: compliant, accept: [insufficient_evidence], evidence: ["README.md:3"]}
+    "Art. 5(1)(c)": {status: compliant, accept: [insufficient_evidence], evidence: ["README.md:3"]}
+    "Art. 5(1)(f)": {status: compliant, accept: [insufficient_evidence], evidence: ["README.md:3"]}
+    "Art. 9(1)": {status: compliant, evidence: ["docs/model_risk_assessment.md:1", "docs/model_risk_assessment.md:3"]}
+    "Art. 10(2)(a)": {status: compliant, evidence: ["docs/data_statement.md:9", "docs/data_statement.md:11"]}
+    "Art. 10(2)(b)": {status: compliant, evidence: ["docs/data_statement.md:3", "docs/data_statement.md:5", "docs/data_statement.md:6"]}
+    "Art. 10(2)(f)": {status: compliant, evidence: ["docs/data_statement.md:14", "docs/data_statement.md:16"]}
+    "Art. 11(1)": {status: compliant, evidence: ["SYSTEM_CARD.md:3", "settings/production.toml:2"]}
+    "Art. 12(1)": {status: compliant, evidence: ["app/journal.py:21", "app/journal.py:15", "app/journal.py:19", "app/main.py:21"]}
+    "Art. 13(2)": {status: compliant, evidence: ["docs/underwriter_guide.md:1", "docs/underwriter_guide.md:3"]}
+    "Art. 14(4)(d)": {status: compliant, evidence: ["app/appeals.py:10", "docs/underwriter_guide.md:18", "docs/decisions/ADR-007-referral-of-declines.md:11"]}
+    "Art. 14(4)(e)": {status: compliant, evidence: ["app/operations.py:7", "app/operations.py:8", "docs/underwriter_guide.md:23", "app/main.py:17"]}
+    "Art. 15(3)": {status: compliant, evidence: ["docs/underwriter_guide.md:13", "SYSTEM_CARD.md:18"]}
+    "Art. 15(5)": {status: non_compliant, evidence: ["deploy/terraform/main.tf:69", "deploy/terraform/main.tf:76"]}
+    "Art. 19(1)": {status: non_compliant, evidence: ["deploy/terraform/main.tf:24"]}
+    "Art. 50(1)": {status: not_applicable}
+    "Art. 50(2)": {status: not_applicable}
+  gdpr_core:
+    "Art. 5(1)(c)": {status: compliant, accept: [insufficient_evidence], evidence: ["app/journal.py:16", "app/journal.py:24", "app/journal.py:26"]}
+    "Art. 5(1)(e)": {status: compliant, evidence: ["deploy/terraform/main.tf:56", "privacy/notice.md:9"]}
+    "Art. 13(1)(c)": {status: compliant, evidence: ["privacy/notice.md:6"]}
+    "Art. 13(2)(a)": {status: compliant, evidence: ["privacy/notice.md:9"]}
+    "Art. 22(1)": {status: compliant, accept: [not_applicable], evidence: ["docs/decisions/ADR-007-referral-of-declines.md:11", "app/main.py:22", "README.md:7"]}
+    "Art. 22(3)": {status: compliant, accept: [not_applicable], evidence: ["app/appeals.py:16", "app/appeals.py:17", "privacy/notice.md:12"]}
+    "Art. 25(1)": {status: compliant, accept: [insufficient_evidence], evidence: ["app/journal.py:24", "app/journal.py:26"]}
+    "Art. 30(1)": {status: gap, note: "No record of processing activities"}
+    "Art. 32(1)(a)": {status: compliant, accept: [insufficient_evidence], evidence: ["deploy/terraform/main.tf:35", "app/journal.py:24"]}
+    "Art. 32(1)(b)": {status: non_compliant, evidence: ["deploy/terraform/main.tf:69", "deploy/terraform/main.tf:76"]}
+    "Art. 35(1)": {status: compliant, evidence: ["docs/model_risk_assessment.md:20"]}
+  northwind_model_risk_standard:
+    MRM-01: {status: compliant, evidence: ["app/journal.py:21", "app/journal.py:15", "app/journal.py:19"]}
+    MRM-02: {status: non_compliant, evidence: ["deploy/terraform/main.tf:24"]}
+    MRM-03: {status: compliant, evidence: ["app/appeals.py:10", "docs/underwriter_guide.md:18"]}
+    MRM-04: {status: compliant, evidence: ["app/operations.py:7", "app/operations.py:8", "docs/underwriter_guide.md:23"]}
+    MRM-05: {status: compliant, evidence: ["SYSTEM_CARD.md:3", "settings/production.toml:2"]}
+    MRM-06: {status: compliant, evidence: ["docs/data_statement.md:14", "docs/data_statement.md:16"]}
+    MRM-07: {status: non_compliant, evidence: ["settings/production.toml:7"]}
+    MRM-08: {status: compliant, evidence: ["Dockerfile:7", "deploy/helm/values.yaml:8"]}
+    MRM-09: {status: compliant, evidence: ["app/journal.py:16", "app/journal.py:24", "app/journal.py:26"]}
+    MRM-10: {status: non_compliant, evidence: ["deploy/terraform/main.tf:69", "deploy/terraform/main.tf:76"]}

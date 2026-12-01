@@ -1,0 +1,1289 @@
+{
+  "schema_version": "1.0",
+  "audit_id": "5a9abcca3a18",
+  "created_at": "2026-11-29T13:43:50+00:00",
+  "tool_version": "0.1.0",
+  "policy": {
+    "name": "gdpr_core",
+    "title": "GDPR — core obligations for applications that process personal data",
+    "path": "C:\\Users\\Oana\\Desktop\\AML\\Compliance-as-Code-AI-Auditor-Checking-Applications-Against-Policies-and-Regulations-e.g.-EU-AI-Act-\\policies\\gdpr_core.md",
+    "sha256": "b0c41a59e6e5e7872e3e6f0a1c9ab0ce41e3446aeac6375ebed95d07fa35c319",
+    "format": "markdown",
+    "clauses": 11
+  },
+  "app": {
+    "name": "support_chatbot",
+    "root": "C:\\Users\\Oana\\Desktop\\AML\\Compliance-as-Code-AI-Auditor-Checking-Applications-Against-Policies-and-Regulations-e.g.-EU-AI-Act-\\demo_apps\\support_chatbot",
+    "files": 21,
+    "by_kind": {
+      "docker": 1,
+      "docs": 8,
+      "config": 2,
+      "terraform": 2,
+      "kubernetes": 1,
+      "python": 6,
+      "template": 1
+    },
+    "fingerprint": "d55061359011dcf5791951978ec200d7d4675e1621331afe27d491102327ed1f"
+  },
+  "profile": {
+    "risk_tier": "limited",
+    "risk_basis": "Art. 50: interacts with people or generates synthetic content",
+    "flags": {
+      "interacts_with_humans": true,
+      "generates_synthetic_content": true,
+      "processes_personal_data": true,
+      "automated_decisions": false
+    },
+    "rationale": "Keyword detector over the repository documentation and code: Art. 50: interacts with people or generates synthetic content",
+    "citations": [
+      {
+        "file": "README.md",
+        "start_line": 3,
+        "end_line": 3,
+        "quote": "HelpBot answers customer questions about orders, deliveries and returns in the chat widget of the Acme web shop.",
+        "verified": true,
+        "note": ""
+      },
+      {
+        "file": "README.md",
+        "start_line": 4,
+        "end_line": 4,
+        "quote": "It is backed by a large language model (accessed through the Acme LLM gateway) with retrieval over the FAQ",
+        "verified": true,
+        "note": ""
+      }
+    ],
+    "method": "heuristic",
+    "review_required": false
+  },
+  "halted": false,
+  "halt_reason": "",
+  "results": [
+    {
+      "requirement": {
+        "id": "Art. 5(1)(c)",
+        "clause_id": "Art. 5(1)(c)",
+        "title": "Principles relating to processing of personal data",
+        "text": "Personal data shall be: (c) adequate, relevant and limited to what is necessary in relation to the purposes for which they are processed ('data minimisation');",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 5(1)(c)",
+        "source_quote": "Personal data shall be: (c) adequate, relevant and limited to what is necessary in relation to the purposes for which they are processed ('data minimisation');",
+        "kind": "obligation",
+        "applies_to": [
+          "processes_personal_data"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "minimisation",
+          "necessary",
+          "processed",
+          "personal",
+          "adequate",
+          "relation"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.pii_minimisation"
+        ],
+        "criteria": "Non-compliant if code writes direct identifiers (names, e-mail addresses, phone numbers) to logs or analytics in clear text without need. Compliant if such data is redacted, pseudonymised or omitted.",
+        "search_terms": [
+          "log",
+          "email",
+          "name",
+          "phone",
+          "redact",
+          "pseudonym",
+          "hash",
+          "pii"
+        ],
+        "target_paths": [
+          "src/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "src/helpbot/interaction_log.py",
+          "start_line": 1,
+          "end_line": 24,
+          "text": "\"\"\"Interaction log. Personal data is redacted before anything is written.\"\"\"\nimport json\nimport logging\nimport re\nfrom datetime import datetime, timezone\n\nlogger = logging.getLogger(\"helpbot.interactions\")\nEMAIL_RE = re.compile(r\"[\\w.+-]+@[\\w-]+\\.[\\w.]+\")\nPHONE_RE = re.compile(r\"\\+?\\d[\\d\\s().-]{7,}\\d\")\n\n\ndef redact(text: str) -> str:\n    \"\"\"Remove e-mail addresses and phone numbers before anything is written to the logs.\"\"\"\n    return PHONE_RE.sub(\"[PHONE]\", EMAIL_RE.sub(\"[EMAIL]\", text))\n\n\ndef log_interaction(session_id: str, question: str, answer: str, model_version: str) -> None:\n    logger.info(json.dumps({\n        \"timestamp\": datetime.now(timezone.utc).isoformat(),\n        \"session\": session_id,\n        \"question\": redact(question),\n        \"answer\": redact(answer),\n        \"model_version\": model_version,\n    }))",
+          "tool": "search_docs",
+          "score": 17.559
+        },
+        {
+          "id": "E2",
+          "file": "docs/records_of_processing.md",
+          "start_line": 1,
+          "end_line": 12,
+          "text": "# Records of processing activities — HelpBot\n\n| Field | Entry |\n| --- | --- |\n| Processing activity | Customer support chat with AI assistant (HelpBot) |\n| Controller | Acme Corp, privacy@acme.example |\n| Purposes | Answering customer questions about orders, deliveries and returns; hand-over to human agents |\n| Categories of data subjects | Web shop customers |\n| Categories of personal data | Chat messages, order numbers, session identifiers |\n| Recipients | Acme support agents; LLM gateway provider (processor, EU region) |\n| Retention | Chat transcripts 90 days (S3 lifecycle rule), interaction logs 365 days with personal data redacted |\n| Security measures | Encryption at rest (KMS), TLS in transit, redaction of e-mail addresses and phone numbers in logs |",
+          "tool": "search_docs",
+          "score": 14.934
+        },
+        {
+          "id": "E3",
+          "file": "README.md",
+          "start_line": 1,
+          "end_line": 18,
+          "text": "# HelpBot — customer support assistant\n\nHelpBot answers customer questions about orders, deliveries and returns in the chat widget of the Acme web shop.\nIt is backed by a large language model (accessed through the Acme LLM gateway) with retrieval over the FAQ\ncorpus. When HelpBot cannot help, or when the customer asks for it, the conversation is handed over to a human\nsupport agent.\n\nHelpBot does not take decisions about customers: refunds, returns and account changes are always handled by\nhuman agents.\n\n## Components\n\n- `src/helpbot/server.py` — chat API used by the web shop widget\n- `src/helpbot/llm.py` — calls to the LLM gateway, retrieval over the FAQ corpus\n- `src/helpbot/interaction_log.py` — interaction log with personal data redacted\n- `src/helpbot/templates/chat.html` — chat widget\n- `config/helpbot.yaml` — runtime configuration (including the AI answers switch)\n- `infra/` — AWS infrastructure (Terraform), `k8s/` — Kubernetes deployment",
+          "tool": "search_docs",
+          "score": 7.848
+        },
+        {
+          "id": "E4",
+          "file": "k8s/deployment.yaml",
+          "start_line": 1,
+          "end_line": 32,
+          "text": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: helpbot\n  namespace: support\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: helpbot\n  template:\n    metadata:\n      labels:\n        app: helpbot\n    spec:\n      containers:\n        - name: helpbot\n          image: registry.acme.example/helpbot:1.4.0\n          ports:\n            - containerPort: 8080\n          env:\n            - name: LLM_GATEWAY_API_KEY\n              valueFrom:\n                secretKeyRef:\n                  name: helpbot-llm-gateway\n                  key: api-key\n          securityContext:\n            runAsUser: 0\n          resources:\n            limits:\n              cpu: 500m\n              memory: 512Mi",
+          "tool": "search_docs",
+          "score": 5.075
+        },
+        {
+          "id": "E5",
+          "file": "docs/dpia.md",
+          "start_line": 1,
+          "end_line": 10,
+          "text": "# DPIA screening — HelpBot\n\nDate: 2025-03-02. Reviewed by: Data Protection Officer.\n\n## Screening result\n\nHelpBot processes chat messages and order numbers to answer support questions. It does not take decisions with\nlegal or similarly significant effects, does not profile customers and does not process special categories of\ndata. The processing is not likely to result in a high risk to the rights and freedoms of natural persons, so a\nfull DPIA is not required. The screening is repeated when the purpose or the model provider changes.",
+          "tool": "search_docs",
+          "score": 4.442
+        },
+        {
+          "id": "E6",
+          "file": "README.md",
+          "start_line": 13,
+          "end_line": 17,
+          "text": "- `src/helpbot/server.py` — chat API used by the web shop widget\n- `src/helpbot/llm.py` — calls to the LLM gateway, retrieval over the FAQ corpus\n- `src/helpbot/interaction_log.py` — interaction log with personal data redacted\n- `src/helpbot/templates/chat.html` — chat widget\n- `config/helpbot.yaml` — runtime configuration (including the AI answers switch)",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E7",
+          "file": "docs/records_of_processing.md",
+          "start_line": 9,
+          "end_line": 12,
+          "text": "| Categories of personal data | Chat messages, order numbers, session identifiers |\n| Recipients | Acme support agents; LLM gateway provider (processor, EU region) |\n| Retention | Chat transcripts 90 days (S3 lifecycle rule), interaction logs 365 days with personal data redacted |\n| Security measures | Encryption at rest (KMS), TLS in transit, redaction of e-mail addresses and phone numbers in logs |",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E8",
+          "file": "docs/records_of_processing.md",
+          "start_line": 10,
+          "end_line": 12,
+          "text": "| Recipients | Acme support agents; LLM gateway provider (processor, EU region) |\n| Retention | Chat transcripts 90 days (S3 lifecycle rule), interaction logs 365 days with personal data redacted |\n| Security measures | Encryption at rest (KMS), TLS in transit, redaction of e-mail addresses and phone numbers in logs |",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "Principles relating to processing of personal data Personal data shall be: (c) adequate, relevant and limited to what is necessary in relation to the purposes for which they are processed ('data minimisation'); log email name phone redact pseudonym hash pii"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "log|email|name|phone|redact|pseudonym"
+          },
+          "summary": "30 matching lines in 7 files"
+        }
+      ],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "Keyword baseline: a compliance pattern of nl.pii_minimisation matched.",
+        "citations": [
+          {
+            "file": "src/helpbot/interaction_log.py",
+            "start_line": 12,
+            "end_line": 12,
+            "quote": "def redact(text: str) -> str:",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 0.5,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.pii_minimisation'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 8 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "compliant (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 5(1)(e)",
+        "clause_id": "Art. 5(1)(e)",
+        "title": "Principles relating to processing of personal data",
+        "text": "Personal data shall be: (e) kept in a form which permits identification of data subjects for no longer than is necessary for the purposes for which the personal data are processed ('storage limitation').",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 5(1)(e)",
+        "source_quote": "Personal data shall be: (e) kept in a form which permits identification of data subjects for no longer than is necessary for the purposes for which the personal data are processed ('storage limitation').",
+        "kind": "obligation",
+        "applies_to": [
+          "processes_personal_data"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "identification",
+          "limitation",
+          "necessary",
+          "processed",
+          "personal",
+          "subjects"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "rego.data_lifecycle",
+          "nl.storage_limitation"
+        ],
+        "criteria": "Compliant if a retention period is defined and enforced technically (lifecycle/expiry rules, TTLs, scheduled deletion). A gap if personal data has no enforced deletion.",
+        "search_terms": [
+          "lifecycle",
+          "expiration",
+          "retention",
+          "ttl",
+          "delete",
+          "purge",
+          "identification",
+          "limitation"
+        ],
+        "target_paths": [
+          "infra/",
+          "src/",
+          "config/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "rego.data_lifecycle",
+          "engine": "rego",
+          "outcome": "pass",
+          "message": "aws_s3_bucket.transcripts (personal data) expires objects through a lifecycle rule",
+          "citations": [
+            {
+              "file": "infra/main.tf",
+              "start_line": 23,
+              "end_line": 23,
+              "quote": "data_classification = \"personal\"",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "gap"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "aws_s3_bucket.transcripts (personal data) expires objects through a lifecycle rule",
+        "citations": [
+          {
+            "file": "infra/main.tf",
+            "start_line": 23,
+            "end_line": 23,
+            "quote": "data_classification = \"personal\"",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['rego.data_lifecycle', 'nl.storage_limitation'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "rego.data_lifecycle=pass",
+          "llm_calls": 0,
+          "seconds": 0.07
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 13(1)(c)",
+        "clause_id": "Art. 13(1)(c)",
+        "title": "Information to be provided where personal data are collected from the data subject",
+        "text": "Where personal data relating to a data subject are collected from the data subject, the controller shall, at the time when personal data are obtained, provide the data subject with the following information: (c) the purposes of the processing for which the personal data are intended as well as the legal basis for the processing.",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 13(1)(c)",
+        "source_quote": "Where personal data relating to a data subject are collected from the data subject, the controller shall, at the time when personal data are obtained, provide the data subject with the following information: (c) the purposes of the processing for which the personal data are intended as well as the legal basis for the processing.",
+        "kind": "obligation",
+        "applies_to": [
+          "processes_personal_data"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "information",
+          "processing",
+          "collected",
+          "personal",
+          "relating",
+          "obtained"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "yaml.privacy_notice_legal_basis"
+        ],
+        "criteria": "Where personal data relating to a data subject are collected from the data subject, the controller shall, at the time when personal data are obtained, provide the data subject with the following information: (c) the purposes of the processing for which the personal data are intended as well as the legal basis for the processing.",
+        "search_terms": [
+          "information",
+          "processing",
+          "collected",
+          "personal",
+          "relating",
+          "obtained"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "yaml.privacy_notice_legal_basis",
+          "engine": "yaml",
+          "outcome": "pass",
+          "message": "Privacy notice states purposes and legal basis: 1 matching line(s)",
+          "citations": [
+            {
+              "file": "PRIVACY.md",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "Legal basis: performance of the sales contract (Art. 6(1)(b) GDPR) and our legitimate interest in efficient",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "gap"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "Privacy notice states purposes and legal basis: 1 matching line(s)",
+        "citations": [
+          {
+            "file": "PRIVACY.md",
+            "start_line": 6,
+            "end_line": 6,
+            "quote": "Legal basis: performance of the sales contract (Art. 6(1)(b) GDPR) and our legitimate interest in efficient",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['yaml.privacy_notice_legal_basis'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "yaml.privacy_notice_legal_basis=pass",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 13(2)(a)",
+        "clause_id": "Art. 13(2)(a)",
+        "title": "Information to be provided where personal data are collected from the data subject",
+        "text": "The controller shall, at the time when personal data are obtained, provide the data subject with the following further information: (a) the period for which the personal data will be stored, or if that is not possible, the criteria used to determine that period.",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 13(2)(a)",
+        "source_quote": "The controller shall, at the time when personal data are obtained, provide the data subject with the following further information: (a) the period for which the personal data will be stored, or if that is not possible, the criteria used to determine that period.",
+        "kind": "obligation",
+        "applies_to": [
+          "processes_personal_data"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "information",
+          "determine",
+          "personal",
+          "obtained",
+          "possible",
+          "criteria"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "yaml.privacy_notice_retention"
+        ],
+        "criteria": "The controller shall, at the time when personal data are obtained, provide the data subject with the following further information: (a) the period for which the personal data will be stored, or if that is not possible, the criteria used to determine that period.",
+        "search_terms": [
+          "information",
+          "determine",
+          "personal",
+          "obtained",
+          "possible",
+          "criteria"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "yaml.privacy_notice_retention",
+          "engine": "yaml",
+          "outcome": "pass",
+          "message": "Privacy notice states the retention period: 1 matching line(s)",
+          "citations": [
+            {
+              "file": "PRIVACY.md",
+              "start_line": 9,
+              "end_line": 9,
+              "quote": "Retention: chat transcripts are kept for 90 days and then deleted automatically.",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "gap"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "Privacy notice states the retention period: 1 matching line(s)",
+        "citations": [
+          {
+            "file": "PRIVACY.md",
+            "start_line": 9,
+            "end_line": 9,
+            "quote": "Retention: chat transcripts are kept for 90 days and then deleted automatically.",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['yaml.privacy_notice_retention'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "yaml.privacy_notice_retention=pass",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 22(1)",
+        "clause_id": "Art. 22(1)",
+        "title": "Automated individual decision-making, including profiling",
+        "text": "The data subject shall have the right not to be subject to a decision based solely on automated processing, including profiling, which produces legal effects concerning him or her or similarly significantly affects him or her.",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 22(1)",
+        "source_quote": "The data subject shall have the right not to be subject to a decision based solely on automated processing, including profiling, which produces legal effects concerning him or her or similarly significantly affects him or her.",
+        "kind": "obligation",
+        "applies_to": [
+          "processes_personal_data",
+          "automated_decisions"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "significantly",
+          "processing",
+          "concerning",
+          "automated",
+          "profiling",
+          "similarly"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_applicable",
+        "rationale": "Applies only to systems that take solely automated decisions about people; the system profile is: risk tier limited, interacts_with_humans=True, generates_synthetic_content=True, processes_personal_data=True, automated_decisions=False.",
+        "citations": [],
+        "confidence": null,
+        "method": "applicability",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    },
+    {
+      "requirement": {
+        "id": "Art. 22(3)",
+        "clause_id": "Art. 22(3)",
+        "title": "Automated individual decision-making, including profiling",
+        "text": "Where automated decision-making is allowed, the data controller shall implement suitable measures to safeguard the data subject's rights and freedoms and legitimate interests, at least the right to obtain human intervention on the part of the controller, to express his or her point of view and to contest the decision.",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 22(3)",
+        "source_quote": "Where automated decision-making is allowed, the data controller shall implement suitable measures to safeguard the data subject's rights and freedoms and legitimate interests, at least the right to obtain human intervention on the part of the controller, to express his or her point of view and to contest the decision.",
+        "kind": "obligation",
+        "applies_to": [
+          "processes_personal_data",
+          "automated_decisions"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "decision-making",
+          "intervention",
+          "legitimate",
+          "automated",
+          "implement",
+          "safeguard"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_applicable",
+        "rationale": "Applies only to systems that take solely automated decisions about people; the system profile is: risk tier limited, interacts_with_humans=True, generates_synthetic_content=True, processes_personal_data=True, automated_decisions=False.",
+        "citations": [],
+        "confidence": null,
+        "method": "applicability",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    },
+    {
+      "requirement": {
+        "id": "Art. 25(1)",
+        "clause_id": "Art. 25(1)",
+        "title": "Data protection by design and by default",
+        "text": "The controller shall, both at the time of the determination of the means for processing and at the time of the processing itself, implement appropriate technical and organisational measures, such as pseudonymisation, which are designed to implement data-protection principles, such as data minimisation, in an effective manner.",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 25(1)",
+        "source_quote": "The controller shall, both at the time of the determination of the means for processing and at the time of the processing itself, implement appropriate technical and organisational measures, such as pseudonymisation, which are designed to implement data-protection principles, such as data minimisation, in an effective manner.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "pseudonymisation",
+          "data-protection",
+          "organisational",
+          "determination",
+          "minimisation",
+          "processing"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.pii_minimisation"
+        ],
+        "criteria": "Non-compliant if code writes direct identifiers (names, e-mail addresses, phone numbers) to logs or analytics in clear text without need. Compliant if such data is redacted, pseudonymised or omitted.",
+        "search_terms": [
+          "log",
+          "email",
+          "name",
+          "phone",
+          "redact",
+          "pseudonym",
+          "hash",
+          "pii"
+        ],
+        "target_paths": [
+          "src/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "src/helpbot/interaction_log.py",
+          "start_line": 1,
+          "end_line": 24,
+          "text": "\"\"\"Interaction log. Personal data is redacted before anything is written.\"\"\"\nimport json\nimport logging\nimport re\nfrom datetime import datetime, timezone\n\nlogger = logging.getLogger(\"helpbot.interactions\")\nEMAIL_RE = re.compile(r\"[\\w.+-]+@[\\w-]+\\.[\\w.]+\")\nPHONE_RE = re.compile(r\"\\+?\\d[\\d\\s().-]{7,}\\d\")\n\n\ndef redact(text: str) -> str:\n    \"\"\"Remove e-mail addresses and phone numbers before anything is written to the logs.\"\"\"\n    return PHONE_RE.sub(\"[PHONE]\", EMAIL_RE.sub(\"[EMAIL]\", text))\n\n\ndef log_interaction(session_id: str, question: str, answer: str, model_version: str) -> None:\n    logger.info(json.dumps({\n        \"timestamp\": datetime.now(timezone.utc).isoformat(),\n        \"session\": session_id,\n        \"question\": redact(question),\n        \"answer\": redact(answer),\n        \"model_version\": model_version,\n    }))",
+          "tool": "search_docs",
+          "score": 16.144
+        },
+        {
+          "id": "E2",
+          "file": "docs/records_of_processing.md",
+          "start_line": 1,
+          "end_line": 12,
+          "text": "# Records of processing activities — HelpBot\n\n| Field | Entry |\n| --- | --- |\n| Processing activity | Customer support chat with AI assistant (HelpBot) |\n| Controller | Acme Corp, privacy@acme.example |\n| Purposes | Answering customer questions about orders, deliveries and returns; hand-over to human agents |\n| Categories of data subjects | Web shop customers |\n| Categories of personal data | Chat messages, order numbers, session identifiers |\n| Recipients | Acme support agents; LLM gateway provider (processor, EU region) |\n| Retention | Chat transcripts 90 days (S3 lifecycle rule), interaction logs 365 days with personal data redacted |\n| Security measures | Encryption at rest (KMS), TLS in transit, redaction of e-mail addresses and phone numbers in logs |",
+          "tool": "search_docs",
+          "score": 14.554
+        },
+        {
+          "id": "E3",
+          "file": "docs/dpia.md",
+          "start_line": 1,
+          "end_line": 10,
+          "text": "# DPIA screening — HelpBot\n\nDate: 2025-03-02. Reviewed by: Data Protection Officer.\n\n## Screening result\n\nHelpBot processes chat messages and order numbers to answer support questions. It does not take decisions with\nlegal or similarly significant effects, does not profile customers and does not process special categories of\ndata. The processing is not likely to result in a high risk to the rights and freedoms of natural persons, so a\nfull DPIA is not required. The screening is repeated when the purpose or the model provider changes.",
+          "tool": "search_docs",
+          "score": 6.585
+        },
+        {
+          "id": "E4",
+          "file": "README.md",
+          "start_line": 1,
+          "end_line": 18,
+          "text": "# HelpBot — customer support assistant\n\nHelpBot answers customer questions about orders, deliveries and returns in the chat widget of the Acme web shop.\nIt is backed by a large language model (accessed through the Acme LLM gateway) with retrieval over the FAQ\ncorpus. When HelpBot cannot help, or when the customer asks for it, the conversation is handed over to a human\nsupport agent.\n\nHelpBot does not take decisions about customers: refunds, returns and account changes are always handled by\nhuman agents.\n\n## Components\n\n- `src/helpbot/server.py` — chat API used by the web shop widget\n- `src/helpbot/llm.py` — calls to the LLM gateway, retrieval over the FAQ corpus\n- `src/helpbot/interaction_log.py` — interaction log with personal data redacted\n- `src/helpbot/templates/chat.html` — chat widget\n- `config/helpbot.yaml` — runtime configuration (including the AI answers switch)\n- `infra/` — AWS infrastructure (Terraform), `k8s/` — Kubernetes deployment",
+          "tool": "search_docs",
+          "score": 5.942
+        },
+        {
+          "id": "E5",
+          "file": "PRIVACY.md",
+          "start_line": 1,
+          "end_line": 11,
+          "text": "# Privacy notice for the HelpBot chat\n\nAcme Corp (the controller) processes the messages you send in the chat and your order number to answer your\nquestion about orders, deliveries and returns.\n\nLegal basis: performance of the sales contract (Art. 6(1)(b) GDPR) and our legitimate interest in efficient\ncustomer support (Art. 6(1)(f) GDPR).\n\nRetention: chat transcripts are kept for 90 days and then deleted automatically.\n\nYou are chatting with an AI assistant; you can ask for a human agent at any time. Contact: privacy@acme.example",
+          "tool": "search_docs",
+          "score": 5.494
+        },
+        {
+          "id": "E6",
+          "file": "README.md",
+          "start_line": 13,
+          "end_line": 17,
+          "text": "- `src/helpbot/server.py` — chat API used by the web shop widget\n- `src/helpbot/llm.py` — calls to the LLM gateway, retrieval over the FAQ corpus\n- `src/helpbot/interaction_log.py` — interaction log with personal data redacted\n- `src/helpbot/templates/chat.html` — chat widget\n- `config/helpbot.yaml` — runtime configuration (including the AI answers switch)",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E7",
+          "file": "docs/records_of_processing.md",
+          "start_line": 9,
+          "end_line": 12,
+          "text": "| Categories of personal data | Chat messages, order numbers, session identifiers |\n| Recipients | Acme support agents; LLM gateway provider (processor, EU region) |\n| Retention | Chat transcripts 90 days (S3 lifecycle rule), interaction logs 365 days with personal data redacted |\n| Security measures | Encryption at rest (KMS), TLS in transit, redaction of e-mail addresses and phone numbers in logs |",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E8",
+          "file": "docs/records_of_processing.md",
+          "start_line": 10,
+          "end_line": 12,
+          "text": "| Recipients | Acme support agents; LLM gateway provider (processor, EU region) |\n| Retention | Chat transcripts 90 days (S3 lifecycle rule), interaction logs 365 days with personal data redacted |\n| Security measures | Encryption at rest (KMS), TLS in transit, redaction of e-mail addresses and phone numbers in logs |",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "Data protection by design and by default The controller shall, both at the time of the determination of the means for processing and at the time of the processing itself, implement appropriate technical and organisational measures, such as pseudonymisation, which are designed to implement data-protection principles, such as data minimisation, in an effective manner. log email name phone redact pseudonym hash pii"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "log|email|name|phone|redact|pseudonym"
+          },
+          "summary": "30 matching lines in 7 files"
+        }
+      ],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "Keyword baseline: a compliance pattern of nl.pii_minimisation matched.",
+        "citations": [
+          {
+            "file": "src/helpbot/interaction_log.py",
+            "start_line": 12,
+            "end_line": 12,
+            "quote": "def redact(text: str) -> str:",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 0.5,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.pii_minimisation'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 8 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "compliant (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 30(1)",
+        "clause_id": "Art. 30(1)",
+        "title": "Records of processing activities",
+        "text": "Each controller shall maintain a record of processing activities under its responsibility.",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 30(1)",
+        "source_quote": "Each controller shall maintain a record of processing activities under its responsibility.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "responsibility",
+          "processing",
+          "activities",
+          "maintain",
+          "record"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "yaml.ropa_present"
+        ],
+        "criteria": "Each controller shall maintain a record of processing activities under its responsibility.",
+        "search_terms": [
+          "responsibility",
+          "processing",
+          "activities",
+          "maintain",
+          "record"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "yaml.ropa_present",
+          "engine": "yaml",
+          "outcome": "pass",
+          "message": "Records of processing activities: found docs/records_of_processing.md",
+          "citations": [
+            {
+              "file": "docs/records_of_processing.md",
+              "start_line": 1,
+              "end_line": 1,
+              "quote": "# Records of processing activities — HelpBot",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "gap"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "Records of processing activities: found docs/records_of_processing.md",
+        "citations": [
+          {
+            "file": "docs/records_of_processing.md",
+            "start_line": 1,
+            "end_line": 1,
+            "quote": "# Records of processing activities — HelpBot",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['yaml.ropa_present'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "yaml.ropa_present=pass",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 32(1)(a)",
+        "clause_id": "Art. 32(1)(a)",
+        "title": "Security of processing",
+        "text": "The controller and the processor shall implement appropriate technical and organisational measures to ensure a level of security appropriate to the risk, including inter alia as appropriate: (a) the pseudonymisation and encryption of personal data;",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 32(1)(a)",
+        "source_quote": "The controller and the processor shall implement appropriate technical and organisational measures to ensure a level of security appropriate to the risk, including inter alia as appropriate: (a) the pseudonymisation and encryption of personal data;",
+        "kind": "obligation",
+        "applies_to": [
+          "processes_personal_data"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "pseudonymisation",
+          "organisational",
+          "encryption",
+          "implement",
+          "technical",
+          "security"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "rego.storage_encryption",
+          "nl.pseudonymisation"
+        ],
+        "criteria": "Compliant if code pseudonymises or minimises personal data before processing (e.g. hashing identifiers before model scoring).",
+        "search_terms": [
+          "pseudonymise",
+          "hash",
+          "sha256",
+          "anonymise",
+          "tokenise",
+          "session id",
+          "pseudonymisation",
+          "organisational"
+        ],
+        "target_paths": [
+          "src/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "rego.storage_encryption",
+          "engine": "rego",
+          "outcome": "pass",
+          "message": "aws_s3_bucket.transcripts has server-side encryption",
+          "citations": [
+            {
+              "file": "infra/main.tf",
+              "start_line": 19,
+              "end_line": 19,
+              "quote": "resource \"aws_s3_bucket\" \"transcripts\" {",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "aws_s3_bucket.transcripts has server-side encryption",
+        "citations": [
+          {
+            "file": "infra/main.tf",
+            "start_line": 19,
+            "end_line": 19,
+            "quote": "resource \"aws_s3_bucket\" \"transcripts\" {",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['rego.storage_encryption', 'nl.pseudonymisation'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "rego.storage_encryption=pass",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 32(1)(b)",
+        "clause_id": "Art. 32(1)(b)",
+        "title": "Security of processing",
+        "text": "The controller and the processor shall implement appropriate technical and organisational measures to ensure a level of security appropriate to the risk, including inter alia as appropriate: (b) the ability to ensure the ongoing confidentiality, integrity, availability and resilience of processing systems and services.",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 32(1)(b)",
+        "source_quote": "The controller and the processor shall implement appropriate technical and organisational measures to ensure a level of security appropriate to the risk, including inter alia as appropriate: (b) the ability to ensure the ongoing confidentiality, integrity, availability and resilience of processing systems and services.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "confidentiality",
+          "organisational",
+          "availability",
+          "resilience",
+          "processing",
+          "implement"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "rego.db_not_public",
+          "rego.no_open_ingress"
+        ],
+        "criteria": "The controller and the processor shall implement appropriate technical and organisational measures to ensure a level of security appropriate to the risk, including inter alia as appropriate: (b) the ability to ensure the ongoing confidentiality, integrity, availability and resilience of processing systems and services.",
+        "search_terms": [
+          "confidentiality",
+          "organisational",
+          "availability",
+          "resilience",
+          "processing",
+          "implement"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "rego.db_not_public",
+          "engine": "rego",
+          "outcome": "inconclusive",
+          "message": "Databases are not publicly accessible: no matching resources to check",
+          "citations": [],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        },
+        {
+          "rule_id": "rego.no_open_ingress",
+          "engine": "rego",
+          "outcome": "pass",
+          "message": "aws_security_group.lb has no unrestricted non-web ingress",
+          "citations": [
+            {
+              "file": "infra/main.tf",
+              "start_line": 64,
+              "end_line": 64,
+              "quote": "resource \"aws_security_group\" \"lb\" {",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "aws_security_group.lb has no unrestricted non-web ingress",
+        "citations": [
+          {
+            "file": "infra/main.tf",
+            "start_line": 64,
+            "end_line": 64,
+            "quote": "resource \"aws_security_group\" \"lb\" {",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['rego.db_not_public', 'rego.no_open_ingress'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "rego.db_not_public=inconclusive; rego.no_open_ingress=pass",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 35(1)",
+        "clause_id": "Art. 35(1)",
+        "title": "Data protection impact assessment",
+        "text": "Where a type of processing in particular using new technologies, and taking into account the nature, scope, context and purposes of the processing, is likely to result in a high risk to the rights and freedoms of natural persons, the controller shall, prior to the processing, carry out an assessment of the impact of the envisaged processing operations on the protection of personal data.",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 35(1)",
+        "source_quote": "Where a type of processing in particular using new technologies, and taking into account the nature, scope, context and purposes of the processing, is likely to result in a high risk to the rights and freedoms of natural persons, the controller shall, prior to the processing, carry out an assessment of the impact of the envisaged processing operations on the protection of personal data.",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk",
+          "processes_personal_data"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "technologies",
+          "processing",
+          "assessment",
+          "operations",
+          "protection",
+          "envisaged"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_applicable",
+        "rationale": "Applies only to high-risk AI systems; the system profile is: risk tier limited, interacts_with_humans=True, generates_synthetic_content=True, processes_personal_data=True, automated_decisions=False.",
+        "citations": [],
+        "confidence": null,
+        "method": "applicability",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    }
+  ],
+  "summary": {
+    "compliant": 8,
+    "non_compliant": 0,
+    "gap": 0,
+    "insufficient_evidence": 0,
+    "not_applicable": 3,
+    "not_assessed": 0,
+    "requirements": 11,
+    "findings": 0,
+    "review_required": 0
+  },
+  "usage": {
+    "backend": "none",
+    "model": "",
+    "calls": 0,
+    "failed_calls": 0,
+    "invalid_replies": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "seconds": 0.0,
+    "calls_by_agent": {},
+    "fallbacks_by_agent": {}
+  },
+  "settings": {
+    "max_steps": 3,
+    "max_attempts": 2,
+    "critic": true,
+    "critic_all": false,
+    "analyst_batch": 4,
+    "max_evidence": 8,
+    "evidence_chars": 7000,
+    "think_judge": false,
+    "rules_loaded": 41,
+    "opa": "C:\\Users\\Oana\\Desktop\\AML\\Compliance-as-Code-AI-Auditor-Checking-Applications-Against-Policies-and-Regulations-e.g.-EU-AI-Act-\\tools\\opa.exe"
+  },
+  "seconds": 0.21,
+  "trace": [
+    {
+      "step": "policy_analyst",
+      "detail": "11 clauses -> 11 requirements",
+      "llm_calls": 0,
+      "seconds": 0.0
+    },
+    {
+      "step": "risk_classifier",
+      "detail": "limited (Art. 50: interacts with people or generates synthetic content) via heuristic",
+      "llm_calls": 0,
+      "seconds": 0.0
+    }
+  ],
+  "warnings": []
+}
