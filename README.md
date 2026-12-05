@@ -178,4 +178,4 @@ The held-out application is `credit_scoring`: 39 clauses across EU AI Act, GDPR 
 - **The Critic can reduce accuracy:** it changed correct verdicts into incorrect ones on held-out examples.
 
 ## More informations
-More informations regarding this project can be found at [Assignment 1](documentation/Assignment%201.md), [Assignment 2](documentation/Assignment%202.md) and [Assignment 3](Assignment%203/README.md).
+More informations regarding this project can be found at [Assignment 1](documentation/Assignment%201.md), [Assignment 2](documentation/Assignment%202.md) and [Assignment 3](documentation/Assignment%203.md) (code and usage: [Assignment 3/README.md](Assignment%203/README.md)).

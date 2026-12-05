@@ -178,7 +178,7 @@ Agent and Ollama and runs the experiment (upload it to Kaggle, choose a GPU, tur
 locally with Ollama (default model `qwen3:4b-instruct`) in VS Code or Jupyter, writing everything to `notebooks/exp3/`.
 It is generated from the repository; after changing any of those files, regenerate it with
 `python notebooks/build_experiment3_notebook.py` (it checks that the bundle reproduces the files exactly).
-Results: [`evaluation/results/`](evaluation/results) and [`documentation/Assignment 3.md`](documentation/Assignment%203.md).
+Results: [`evaluation/results/`](evaluation/results) and [`documentation/Assignment 3.md`](../documentation/Assignment%203.md).
 
 ## Repository layout
 
