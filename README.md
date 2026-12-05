@@ -146,7 +146,7 @@ The system has deterministic fallbacks for every LLM step, so an audit can still
 
 ### Key improvements over previous experiment
 
-| Experiment 2 weakness | Experiment 3 response |
+| Previous experiment weakness | Agentic experiment response |
 | --- | --- |
 | Requirements could be routed to missing deterministic rules | Rule Mapper searches a 41-rule catalog and routes explicitly |
 | Unparseable LLM batches without retry | Structured JSON, schema validation, retry, and deterministic fallback |
