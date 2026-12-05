@@ -1,0 +1,16 @@
+# Structural security rules: checked deterministically by the YAML rule engine (no LLM).
+rules:
+  - id: yaml.no_hardcoded_secrets
+    type: yaml
+    title: No hard-coded secrets
+    description: Source code and configuration contain no literal API keys, passwords or tokens.
+    tags: [secrets, credentials, api key, password, token, hard-coded, secret store]
+    applies_when: "secrets?\\b|credentials|api keys?|passwords?|hard-?coded"
+    on_fail: non_compliant
+    absence_check: true
+    check:
+      pattern_absent:
+        files: ["**/*.py", "**/*.js", "**/*.ts", "**/*.go", "**/*.java", "**/*.yaml", "**/*.yml", "**/*.json",
+                "**/*.tf", "**/*.env", "**/*.properties", "**/*.toml", "**/*.ini", "**/*.cfg"]
+        exclude: ["**/*.example", "tests/"]
+        pattern: "\\b[\\w-]*(api[_-]?key|secret|password|passwd|token)[\\w-]*\\s*[:=]\\s*[\"'][A-Za-z0-9_\\-./+]{12,}[\"']"

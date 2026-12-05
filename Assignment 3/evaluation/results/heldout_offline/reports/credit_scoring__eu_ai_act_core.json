@@ -1,0 +1,2459 @@
+{
+  "schema_version": "1.0",
+  "audit_id": "8aa9734a3755",
+  "created_at": "2026-11-29T13:43:54+00:00",
+  "tool_version": "0.1.0",
+  "policy": {
+    "name": "eu_ai_act_core",
+    "title": "EU AI Act — core obligations for AI systems",
+    "path": "C:\\Users\\Oana\\Desktop\\AML\\Compliance-as-Code-AI-Auditor-Checking-Applications-Against-Policies-and-Regulations-e.g.-EU-AI-Act-\\policies\\eu_ai_act_core.md",
+    "sha256": "4883acb9556dd59ceeadb137442bd6366959d1d0a2c50bc434f562647040915e",
+    "format": "markdown",
+    "clauses": 18
+  },
+  "app": {
+    "name": "credit_scoring",
+    "root": "C:\\Users\\Oana\\Desktop\\AML\\Compliance-as-Code-AI-Auditor-Checking-Applications-Against-Policies-and-Regulations-e.g.-EU-AI-Act-\\demo_apps\\credit_scoring",
+    "files": 19,
+    "by_kind": {
+      "docker": 1,
+      "docs": 6,
+      "python": 7,
+      "config": 3,
+      "terraform": 1,
+      "adr": 1
+    },
+    "fingerprint": "bd9c906e92fadfa2bbfea370eaa39a894f45b799d3d73e14963ddf9f3f326913"
+  },
+  "profile": {
+    "risk_tier": "high",
+    "risk_basis": "Annex III point 5(b): creditworthiness and credit scoring",
+    "flags": {
+      "interacts_with_humans": false,
+      "generates_synthetic_content": false,
+      "processes_personal_data": false,
+      "automated_decisions": false
+    },
+    "rationale": "Keyword detector over the repository documentation and code: Annex III point 5(b): creditworthiness and credit scoring",
+    "citations": [
+      {
+        "file": "README.md",
+        "start_line": 4,
+        "end_line": 4,
+        "quote": "computes a creditworthiness score with a points-based scorecard (version 3.1) from income, existing debt,",
+        "verified": true,
+        "note": ""
+      }
+    ],
+    "method": "heuristic",
+    "review_required": false
+  },
+  "halted": false,
+  "halt_reason": "",
+  "results": [
+    {
+      "requirement": {
+        "id": "Art. 4",
+        "clause_id": "Art. 4",
+        "title": "AI literacy",
+        "text": "Providers and deployers of AI systems shall take measures to ensure, to their best extent, a sufficient level of AI literacy of their staff and other persons dealing with the operation and use of AI systems on their behalf.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 4",
+        "source_quote": "Providers and deployers of AI systems shall take measures to ensure, to their best extent, a sufficient level of AI literacy of their staff and other persons dealing with the operation and use of AI systems on their behalf.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "sufficient",
+          "operation",
+          "literacy",
+          "dealing",
+          "extent",
+          "behalf"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.ai_literacy"
+        ],
+        "criteria": "Compliant if repository documentation shows that people who operate or use the system receive AI literacy training or guidance (training module, onboarding material, internal course). If nothing in the repository addresses staff training, answer insufficient_evidence or gap (organisational measures may live outside the repository).",
+        "search_terms": [
+          "AI literacy",
+          "training",
+          "onboarding",
+          "staff",
+          "course",
+          "module",
+          "sufficient",
+          "operation"
+        ],
+        "target_paths": [
+          "docs/",
+          "README.md"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "docs/underwriter_guide.md",
+          "start_line": 1,
+          "end_line": 29,
+          "text": "# CreditPilot — instructions for credit officers\n\nThese instructions accompany CreditPilot release 3.1 and are part of the branch operations manual.\n\n## What CreditPilot does\n\nCreditPilot recommends one of two outcomes for a consumer loan application: pre-approval, or referral to an\nunderwriter. It never declines an application. The recommendation comes with the three factors that lowered the\nscore the most.\n\n## How reliable the score is\n\nOn the 2024 out-of-time sample the scorecard reached a Gini coefficient of 0.62 and an approval accuracy of 0.78\nat the cut-off. Thin-file applicants are always referred because their scores are less reliable.\n\n## Overturning an outcome\n\nUnderwriters can overturn any outcome from the case screen (\"Overturn\" button). A justification is mandatory and\nis stored with the case.\n\n## Suspending automated scoring\n\nThe credit operations team can suspend automated scoring at any time (maintenance mode). While it is suspended,\nevery new application goes to manual underwriting.\n\n## Training\n\nAll credit officers complete the \"AI in lending\" course (AI literacy, 2 hours) before they get access to\nCreditPilot, and repeat it every year.",
+          "tool": "search_docs",
+          "score": 18.103
+        },
+        {
+          "id": "E2",
+          "file": "deploy/terraform/main.tf",
+          "start_line": 1,
+          "end_line": 40,
+          "text": "terraform {\n  required_providers {\n    azurerm = {\n      source  = \"hashicorp/azurerm\"\n      version = \"~> 4.0\"\n    }\n  }\n}\n\nprovider \"azurerm\" {\n  features {}\n}\n\nresource \"azurerm_resource_group\" \"credit\" {\n  name     = \"rg-creditpilot-prod\"\n  location = \"westeurope\"\n}\n\nresource \"azurerm_log_analytics_workspace\" \"outcomes\" {\n  name                = \"law-creditpilot-outcomes\"\n  location            = azurerm_resource_group.credit.location\n  resource_group_name = azurerm_resource_group.credit.name\n  sku                 = \"PerGB2018\"\n  retention_in_days   = 90\n}\n\nresource \"azurerm_storage_account\" \"documents\" {\n  name                              = \"stcreditpilotdocs\"\n  resource_group_name               = azurerm_resource_group.credit.name\n  location                          = azurerm_resource_group.credit.location\n  account_tier                      = \"Standard\"\n  account_replication_type          = \"GRS\"\n  min_tls_version                   = \"TLS1_2\"\n  https_traffic_only_enabled        = true\n  infrastructure_encryption_enabled = true\n  public_network_access_enabled     = false\n\n  tags = {\n    data_classification = \"personal\"\n  }",
+          "tool": "search_docs",
+          "score": 4.24
+        },
+        {
+          "id": "E3",
+          "file": "docs/decisions/ADR-007-referral-of-declines.md",
+          "start_line": 1,
+          "end_line": 16,
+          "text": "# ADR-007: No automatic declines\n\nDate: 2024-09-12. Status: accepted.\n\n## Context\n\nDeclining a loan has a significant effect on the applicant. Regulators expect a person to be involved.\n\n## Decision\n\nCreditPilot never declines an application on its own. Applications below the cut-off are referred to an\nunderwriter, who takes the decision and can overturn any automated outcome.\n\n## Consequences\n\nUnderwriters handle about 35% of the applications; pre-approvals remain fully automated.",
+          "tool": "search_docs",
+          "score": 3.755
+        },
+        {
+          "id": "E4",
+          "file": "app/main.py",
+          "start_line": 1,
+          "end_line": 23,
+          "text": "\"\"\"CreditPilot API: consumer-loan pre-assessment for Northwind Bank branches.\"\"\"\nfrom fastapi import FastAPI\n\nfrom .appeals import router as appeals_router\nfrom .journal import EventJournal\nfrom .operations import automated_scoring_suspended\nfrom .scorecard import Scorecard\n\napi = FastAPI(title=\"CreditPilot\")\napi.include_router(appeals_router)\nscorecard = Scorecard.load()\njournal = EventJournal()\n\n\n@api.post(\"/assessments\")\ndef assess(application: dict):\n    if automated_scoring_suspended():\n        return {\"outcome\": \"manual_underwriting\", \"reason\": \"automated scoring suspended by operations\"}\n    result = scorecard.evaluate(application)\n    outcome = \"pre_approve\" if result.points >= scorecard.cutoff else \"refer\"\n    journal.record(application[\"applicant_ref\"], outcome, result.points, scorecard.release)\n    # Nothing is declined here: \"refer\" places the case in the underwriter queue, where a person decides.\n    return {\"outcome\": outcome, \"points\": result.points, \"reasons\": result.top_reasons}",
+          "tool": "search_docs",
+          "score": 3.482
+        },
+        {
+          "id": "E5",
+          "file": "app/operations.py",
+          "start_line": 1,
+          "end_line": 10,
+          "text": "\"\"\"Operational controls used by the credit operations team.\"\"\"\nimport os\n\nSUSPEND_FILE = \"/var/run/creditpilot/suspend\"\n\n\ndef automated_scoring_suspended() -> bool:\n    \"\"\"Operations can suspend automated scoring at any moment by setting CREDITPILOT_MAINTENANCE=1 or by creating\n    the suspend file; every new application is then routed to manual underwriting. No redeploy is needed.\"\"\"\n    return os.environ.get(\"CREDITPILOT_MAINTENANCE\") == \"1\" or os.path.exists(SUSPEND_FILE)",
+          "tool": "search_docs",
+          "score": 3.425
+        },
+        {
+          "id": "E6",
+          "file": "docs/underwriter_guide.md",
+          "start_line": 24,
+          "end_line": 28,
+          "text": "every new application goes to manual underwriting.\n\n## Training\n\nAll credit officers complete the \"AI in lending\" course (AI literacy, 2 hours) before they get access to",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E7",
+          "file": "docs/underwriter_guide.md",
+          "start_line": 26,
+          "end_line": 29,
+          "text": "## Training\n\nAll credit officers complete the \"AI in lending\" course (AI literacy, 2 hours) before they get access to\nCreditPilot, and repeat it every year.",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "AI literacy Providers and deployers of AI systems shall take measures to ensure, to their best extent, a sufficient level of AI literacy of their staff and other persons dealing with the operation and use of AI systems on their behalf. AI literacy training onboarding staff course module sufficient operation"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "AI\\ literacy|training|onboarding|staff|course|module"
+          },
+          "summary": "2 matching lines in 1 files"
+        }
+      ],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "Keyword baseline: a compliance pattern of nl.ai_literacy matched.",
+        "citations": [
+          {
+            "file": "docs/underwriter_guide.md",
+            "start_line": 28,
+            "end_line": 28,
+            "quote": "All credit officers complete the \"AI in lending\" course (AI literacy, 2 hours) before they get access to",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 0.5,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.ai_literacy'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 7 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "compliant (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 5(1)(a)",
+        "clause_id": "Art. 5(1)(a)",
+        "title": "Prohibited AI practices",
+        "text": "The following AI practices shall be prohibited: (a) the placing on the market, the putting into service or the use of an AI system that deploys subliminal techniques beyond a person's consciousness or purposefully manipulative or deceptive techniques, with the objective, or the effect of materially distorting the behaviour of a person or a group of persons by appreciably impairing their ability...",
+        "source": "EU AI Act — core obligations for AI systems, Art. 5(1)(a)",
+        "source_quote": "The following AI practices shall be prohibited: (a) the placing on the market, the putting into service or the use of an AI system that deploys subliminal techniques beyond a person's consciousness or purposefully manipulative or deceptive techniques, with the objective, or the effect of materially distorting the behaviour of a person or a group of persons by appreciably impairing their ability to make an informed decision, causing significant harm;",
+        "kind": "prohibition",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "consciousness",
+          "purposefully",
+          "manipulative",
+          "appreciably",
+          "significant",
+          "prohibited"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.no_manipulation"
+        ],
+        "criteria": "Non-compliant only if the system description or code shows techniques meant to manipulate or deceive people into decisions they would not otherwise take (subliminal cues, dark patterns, deception). Compliant if the documented purpose and behaviour contain nothing of the kind; cite the purpose statement.",
+        "search_terms": [
+          "manipulate",
+          "subliminal",
+          "deceptive",
+          "persuade",
+          "nudge",
+          "dark pattern",
+          "purpose",
+          "consciousness"
+        ],
+        "target_paths": [
+          "README.md",
+          "docs/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "README.md",
+          "start_line": 2,
+          "end_line": 6,
+          "text": "\nCreditPilot pre-assesses consumer loan applications for Northwind Bank branches. For every application it\ncomputes a creditworthiness score with a points-based scorecard (version 3.1) from income, existing debt,\nrepayment history and credit bureau data.\n",
+          "tool": "profile",
+          "score": null
+        },
+        {
+          "id": "E2",
+          "file": "docs/decisions/ADR-007-referral-of-declines.md",
+          "start_line": 1,
+          "end_line": 16,
+          "text": "# ADR-007: No automatic declines\n\nDate: 2024-09-12. Status: accepted.\n\n## Context\n\nDeclining a loan has a significant effect on the applicant. Regulators expect a person to be involved.\n\n## Decision\n\nCreditPilot never declines an application on its own. Applications below the cut-off are referred to an\nunderwriter, who takes the decision and can overturn any automated outcome.\n\n## Consequences\n\nUnderwriters handle about 35% of the applications; pre-approvals remain fully automated.",
+          "tool": "search_docs",
+          "score": 8.195
+        },
+        {
+          "id": "E3",
+          "file": "SYSTEM_CARD.md",
+          "start_line": 1,
+          "end_line": 24,
+          "text": "# CreditPilot system card\n\nScorecard release: 3.1\nOwner: Retail Credit Analytics, Northwind Bank\n\n## Intended purpose\n\nPre-assessment of consumer loan applications (amounts up to EUR 50,000) at Northwind Bank branches. The outcome\nis a recommendation: pre-approval or referral to an underwriter. It is not used for mortgages or business loans.\n\n## Inputs\n\nNet income, debt-to-income ratio, months at current employer, repayment history with Northwind and the credit\nbureau score. No variable encodes age, gender, nationality or postcode.\n\n## Performance\n\nOn the 2024 out-of-time sample (31,000 applications): Gini 0.62, KS statistic 0.41, approval accuracy at the\ncut-off 0.78, population stability index 0.04.\n\n## Known limitations\n\nThin-file applicants (less than 12 months of credit history) receive less reliable scores and are always\nreferred to an underwriter.",
+          "tool": "search_docs",
+          "score": 5.99
+        },
+        {
+          "id": "E4",
+          "file": "docs/data_statement.md",
+          "start_line": 1,
+          "end_line": 18,
+          "text": "# Data statement: CreditPilot scorecard 3.1\n\n## Provenance\n\nLoan applications and repayment histories from 2018-2023 taken from the Northwind core banking system, joined with\ncredit bureau records. The data was originally collected to service the loans and to meet credit reporting\nobligations.\n\n## Variables and target definition\n\nTarget: 90 or more days past due within 12 months of disbursement. Candidate variables were binned with monotonic\nweight-of-evidence binning; variables that proxy protected attributes (postcode, first name) were excluded.\n\n## Fairness review\n\nBefore each release the approval rates are compared across age bands and genders. Release 3.1: disparate impact\nratio 0.91 for applicants aged 18-25 versus 26-60, and 0.97 for women versus men. Both are above the 0.8 threshold\nof the Northwind fairness standard; the results were reviewed by the model risk committee.",
+          "tool": "search_docs",
+          "score": 5.834
+        },
+        {
+          "id": "E5",
+          "file": "docs/underwriter_guide.md",
+          "start_line": 1,
+          "end_line": 29,
+          "text": "# CreditPilot — instructions for credit officers\n\nThese instructions accompany CreditPilot release 3.1 and are part of the branch operations manual.\n\n## What CreditPilot does\n\nCreditPilot recommends one of two outcomes for a consumer loan application: pre-approval, or referral to an\nunderwriter. It never declines an application. The recommendation comes with the three factors that lowered the\nscore the most.\n\n## How reliable the score is\n\nOn the 2024 out-of-time sample the scorecard reached a Gini coefficient of 0.62 and an approval accuracy of 0.78\nat the cut-off. Thin-file applicants are always referred because their scores are less reliable.\n\n## Overturning an outcome\n\nUnderwriters can overturn any outcome from the case screen (\"Overturn\" button). A justification is mandatory and\nis stored with the case.\n\n## Suspending automated scoring\n\nThe credit operations team can suspend automated scoring at any time (maintenance mode). While it is suspended,\nevery new application goes to manual underwriting.\n\n## Training\n\nAll credit officers complete the \"AI in lending\" course (AI literacy, 2 hours) before they get access to\nCreditPilot, and repeat it every year.",
+          "tool": "search_docs",
+          "score": 5.556
+        },
+        {
+          "id": "E6",
+          "file": "deploy/terraform/main.tf",
+          "start_line": 1,
+          "end_line": 40,
+          "text": "terraform {\n  required_providers {\n    azurerm = {\n      source  = \"hashicorp/azurerm\"\n      version = \"~> 4.0\"\n    }\n  }\n}\n\nprovider \"azurerm\" {\n  features {}\n}\n\nresource \"azurerm_resource_group\" \"credit\" {\n  name     = \"rg-creditpilot-prod\"\n  location = \"westeurope\"\n}\n\nresource \"azurerm_log_analytics_workspace\" \"outcomes\" {\n  name                = \"law-creditpilot-outcomes\"\n  location            = azurerm_resource_group.credit.location\n  resource_group_name = azurerm_resource_group.credit.name\n  sku                 = \"PerGB2018\"\n  retention_in_days   = 90\n}\n\nresource \"azurerm_storage_account\" \"documents\" {\n  name                              = \"stcreditpilotdocs\"\n  resource_group_name               = azurerm_resource_group.credit.name\n  location                          = azurerm_resource_group.credit.location\n  account_tier                      = \"Standard\"\n  account_replication_type          = \"GRS\"\n  min_tls_version                   = \"TLS1_2\"\n  https_traffic_only_enabled        = true\n  infrastructure_encryption_enabled = true\n  public_network_access_enabled     = false\n\n  tags = {\n    data_classification = \"personal\"\n  }",
+          "tool": "search_docs",
+          "score": 4.885
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "Prohibited AI practices The following AI practices shall be prohibited: (a) the placing on the market, the putting into service or the use of an AI system that deploys subliminal techniques beyond a person's consciousness or purposefully manipulative or deceptive techniques, with the objective, or the effect of materially distorting the behaviour of a person or a group of persons by appreciably impairing their ability... manipulate subliminal deceptive persuade nudge dark pattern purpose consciousness"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "manipulate|subliminal|deceptive|persuade|nudge|dark\\ pattern"
+          },
+          "summary": "0 matching lines in 0 files"
+        }
+      ],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "Keyword baseline: no violation pattern of nl.no_manipulation found in the evidence.",
+        "citations": [
+          {
+            "file": "README.md",
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "CreditPilot pre-assesses consumer loan applications for Northwind Bank branches. For every application it",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 0.4,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.no_manipulation'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.01
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 6 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "compliant (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 5(1)(c)",
+        "clause_id": "Art. 5(1)(c)",
+        "title": "Prohibited AI practices",
+        "text": "The following AI practices shall be prohibited: (c) the placing on the market, the putting into service or the use of AI systems for the evaluation or classification of natural persons or groups of persons over a certain period of time based on their social behaviour or known, inferred or predicted personal or personality characteristics, with the social score leading to detrimental or unfavour...",
+        "source": "EU AI Act — core obligations for AI systems, Art. 5(1)(c)",
+        "source_quote": "The following AI practices shall be prohibited: (c) the placing on the market, the putting into service or the use of AI systems for the evaluation or classification of natural persons or groups of persons over a certain period of time based on their social behaviour or known, inferred or predicted personal or personality characteristics, with the social score leading to detrimental or unfavourable treatment of certain natural persons or groups of persons;",
+        "kind": "prohibition",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "characteristics",
+          "classification",
+          "unfavourable",
+          "personality",
+          "detrimental",
+          "prohibited"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.no_social_scoring"
+        ],
+        "criteria": "Non-compliant if the system evaluates or classifies people over time based on their social behaviour or personal/personality characteristics and the resulting score leads to detrimental or unfavourable treatment (e.g. access to housing or benefits). Compliant if it does not; cite the purpose statement.",
+        "search_terms": [
+          "score",
+          "social media",
+          "behaviour",
+          "trust",
+          "residents",
+          "citizens",
+          "eligibility",
+          "priority"
+        ],
+        "target_paths": [
+          "README.md",
+          "docs/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "README.md",
+          "start_line": 2,
+          "end_line": 6,
+          "text": "\nCreditPilot pre-assesses consumer loan applications for Northwind Bank branches. For every application it\ncomputes a creditworthiness score with a points-based scorecard (version 3.1) from income, existing debt,\nrepayment history and credit bureau data.\n",
+          "tool": "profile",
+          "score": null
+        },
+        {
+          "id": "E2",
+          "file": "docs/model_risk_assessment.md",
+          "start_line": 1,
+          "end_line": 21,
+          "text": "# Model risk assessment — CreditPilot 3.1\n\n## Identified risks\n\n1. Unfair outcomes for groups under-represented in the historical data.\n2. Score drift when the economic situation changes.\n3. Over-reliance of credit officers on the recommendation.\n\n## Controls and mitigations\n\nFairness review before each release (see `docs/data_statement.md`), monthly population stability monitoring,\nmandatory referral of thin-file applicants and of every application below the cut-off.\n\n## Review cadence\n\nThe assessment is reviewed quarterly by the model risk committee and whenever a new scorecard release is planned.\n\n## Data protection impact assessment\n\nA data protection impact assessment of the scoring was carried out with the Data Protection Officer on\n2025-01-20 and is reviewed together with this assessment.",
+          "tool": "search_docs",
+          "score": 9.248
+        },
+        {
+          "id": "E3",
+          "file": "deploy/terraform/main.tf",
+          "start_line": 1,
+          "end_line": 40,
+          "text": "terraform {\n  required_providers {\n    azurerm = {\n      source  = \"hashicorp/azurerm\"\n      version = \"~> 4.0\"\n    }\n  }\n}\n\nprovider \"azurerm\" {\n  features {}\n}\n\nresource \"azurerm_resource_group\" \"credit\" {\n  name     = \"rg-creditpilot-prod\"\n  location = \"westeurope\"\n}\n\nresource \"azurerm_log_analytics_workspace\" \"outcomes\" {\n  name                = \"law-creditpilot-outcomes\"\n  location            = azurerm_resource_group.credit.location\n  resource_group_name = azurerm_resource_group.credit.name\n  sku                 = \"PerGB2018\"\n  retention_in_days   = 90\n}\n\nresource \"azurerm_storage_account\" \"documents\" {\n  name                              = \"stcreditpilotdocs\"\n  resource_group_name               = azurerm_resource_group.credit.name\n  location                          = azurerm_resource_group.credit.location\n  account_tier                      = \"Standard\"\n  account_replication_type          = \"GRS\"\n  min_tls_version                   = \"TLS1_2\"\n  https_traffic_only_enabled        = true\n  infrastructure_encryption_enabled = true\n  public_network_access_enabled     = false\n\n  tags = {\n    data_classification = \"personal\"\n  }",
+          "tool": "search_docs",
+          "score": 6.943
+        },
+        {
+          "id": "E4",
+          "file": "SYSTEM_CARD.md",
+          "start_line": 1,
+          "end_line": 24,
+          "text": "# CreditPilot system card\n\nScorecard release: 3.1\nOwner: Retail Credit Analytics, Northwind Bank\n\n## Intended purpose\n\nPre-assessment of consumer loan applications (amounts up to EUR 50,000) at Northwind Bank branches. The outcome\nis a recommendation: pre-approval or referral to an underwriter. It is not used for mortgages or business loans.\n\n## Inputs\n\nNet income, debt-to-income ratio, months at current employer, repayment history with Northwind and the credit\nbureau score. No variable encodes age, gender, nationality or postcode.\n\n## Performance\n\nOn the 2024 out-of-time sample (31,000 applications): Gini 0.62, KS statistic 0.41, approval accuracy at the\ncut-off 0.78, population stability index 0.04.\n\n## Known limitations\n\nThin-file applicants (less than 12 months of credit history) receive less reliable scores and are always\nreferred to an underwriter.",
+          "tool": "search_docs",
+          "score": 6.607
+        },
+        {
+          "id": "E5",
+          "file": "docs/data_statement.md",
+          "start_line": 1,
+          "end_line": 18,
+          "text": "# Data statement: CreditPilot scorecard 3.1\n\n## Provenance\n\nLoan applications and repayment histories from 2018-2023 taken from the Northwind core banking system, joined with\ncredit bureau records. The data was originally collected to service the loans and to meet credit reporting\nobligations.\n\n## Variables and target definition\n\nTarget: 90 or more days past due within 12 months of disbursement. Candidate variables were binned with monotonic\nweight-of-evidence binning; variables that proxy protected attributes (postcode, first name) were excluded.\n\n## Fairness review\n\nBefore each release the approval rates are compared across age bands and genders. Release 3.1: disparate impact\nratio 0.91 for applicants aged 18-25 versus 26-60, and 0.97 for women versus men. Both are above the 0.8 threshold\nof the Northwind fairness standard; the results were reviewed by the model risk committee.",
+          "tool": "search_docs",
+          "score": 5.834
+        },
+        {
+          "id": "E6",
+          "file": "deploy/terraform/main.tf",
+          "start_line": 31,
+          "end_line": 70,
+          "text": "  account_tier                      = \"Standard\"\n  account_replication_type          = \"GRS\"\n  min_tls_version                   = \"TLS1_2\"\n  https_traffic_only_enabled        = true\n  infrastructure_encryption_enabled = true\n  public_network_access_enabled     = false\n\n  tags = {\n    data_classification = \"personal\"\n  }\n}\n\nresource \"azurerm_storage_management_policy\" \"documents\" {\n  storage_account_id = azurerm_storage_account.documents.id\n\n  rule {\n    name    = \"erase-loan-documents\"\n    enabled = true\n\n    filters {\n      blob_types = [\"blockBlob\"]\n    }\n\n    actions {\n      base_blob {\n        delete_after_days_since_modification_greater_than = 730\n      }\n    }\n  }\n}\n\nresource \"azurerm_postgresql_flexible_server\" \"applications\" {\n  name                          = \"psql-creditpilot\"\n  resource_group_name           = azurerm_resource_group.credit.name\n  location                      = azurerm_resource_group.credit.location\n  version                       = \"16\"\n  sku_name                      = \"GP_Standard_D2s_v3\"\n  storage_mb                    = 65536\n  public_network_access_enabled = true\n}",
+          "tool": "search_docs",
+          "score": 5.719
+        },
+        {
+          "id": "E7",
+          "file": "README.md",
+          "start_line": 6,
+          "end_line": 10,
+          "text": "\nApplications at or above the cut-off are pre-approved; all others are referred to an underwriter, who takes the\nfinal decision. Credit officers see the score, the main reasons and the referral queue in the branch portal.\n\nCode lives in `app/`, configuration in `settings/`, infrastructure (Azure) in `deploy/terraform/` and the Helm",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E8",
+          "file": "SYSTEM_CARD.md",
+          "start_line": 1,
+          "end_line": 5,
+          "text": "# CreditPilot system card\n\nScorecard release: 3.1\nOwner: Retail Credit Analytics, Northwind Bank\n",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "Prohibited AI practices The following AI practices shall be prohibited: (c) the placing on the market, the putting into service or the use of AI systems for the evaluation or classification of natural persons or groups of persons over a certain period of time based on their social behaviour or known, inferred or predicted personal or personality characteristics, with the social score leading to detrimental or unfavour... score social media behaviour trust residents citizens eligibility priority"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "score|social\\ media|behaviour|trust|residents|citizens"
+          },
+          "summary": "23 matching lines in 9 files"
+        }
+      ],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "Keyword baseline: no violation pattern of nl.no_social_scoring found in the evidence.",
+        "citations": [
+          {
+            "file": "README.md",
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "CreditPilot pre-assesses consumer loan applications for Northwind Bank branches. For every application it",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 0.4,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.no_social_scoring'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 8 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "compliant (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 5(1)(f)",
+        "clause_id": "Art. 5(1)(f)",
+        "title": "Prohibited AI practices",
+        "text": "The following AI practices shall be prohibited: (f) the placing on the market, the putting into service for this specific purpose, or the use of AI systems to infer emotions of a natural person in the areas of workplace and education institutions, except where the use of the AI system is intended to be put in place or into the market for medical or safety reasons.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 5(1)(f)",
+        "source_quote": "The following AI practices shall be prohibited: (f) the placing on the market, the putting into service for this specific purpose, or the use of AI systems to infer emotions of a natural person in the areas of workplace and education institutions, except where the use of the AI system is intended to be put in place or into the market for medical or safety reasons.",
+        "kind": "prohibition",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "institutions",
+          "prohibited",
+          "practices",
+          "workplace",
+          "education",
+          "specific"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.no_emotion_recognition_work"
+        ],
+        "criteria": "Non-compliant if the system infers emotions of employees, applicants or students (from faces, voice, text) outside medical or safety purposes. Compliant otherwise; cite the purpose statement.",
+        "search_terms": [
+          "emotion",
+          "sentiment",
+          "facial expression",
+          "mood",
+          "affect",
+          "institutions",
+          "prohibited",
+          "practices"
+        ],
+        "target_paths": [
+          "README.md",
+          "docs/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "README.md",
+          "start_line": 2,
+          "end_line": 6,
+          "text": "\nCreditPilot pre-assesses consumer loan applications for Northwind Bank branches. For every application it\ncomputes a creditworthiness score with a points-based scorecard (version 3.1) from income, existing debt,\nrepayment history and credit bureau data.\n",
+          "tool": "profile",
+          "score": null
+        },
+        {
+          "id": "E2",
+          "file": "SYSTEM_CARD.md",
+          "start_line": 1,
+          "end_line": 24,
+          "text": "# CreditPilot system card\n\nScorecard release: 3.1\nOwner: Retail Credit Analytics, Northwind Bank\n\n## Intended purpose\n\nPre-assessment of consumer loan applications (amounts up to EUR 50,000) at Northwind Bank branches. The outcome\nis a recommendation: pre-approval or referral to an underwriter. It is not used for mortgages or business loans.\n\n## Inputs\n\nNet income, debt-to-income ratio, months at current employer, repayment history with Northwind and the credit\nbureau score. No variable encodes age, gender, nationality or postcode.\n\n## Performance\n\nOn the 2024 out-of-time sample (31,000 applications): Gini 0.62, KS statistic 0.41, approval accuracy at the\ncut-off 0.78, population stability index 0.04.\n\n## Known limitations\n\nThin-file applicants (less than 12 months of credit history) receive less reliable scores and are always\nreferred to an underwriter.",
+          "tool": "search_docs",
+          "score": 9.838
+        },
+        {
+          "id": "E3",
+          "file": "app/main.py",
+          "start_line": 1,
+          "end_line": 23,
+          "text": "\"\"\"CreditPilot API: consumer-loan pre-assessment for Northwind Bank branches.\"\"\"\nfrom fastapi import FastAPI\n\nfrom .appeals import router as appeals_router\nfrom .journal import EventJournal\nfrom .operations import automated_scoring_suspended\nfrom .scorecard import Scorecard\n\napi = FastAPI(title=\"CreditPilot\")\napi.include_router(appeals_router)\nscorecard = Scorecard.load()\njournal = EventJournal()\n\n\n@api.post(\"/assessments\")\ndef assess(application: dict):\n    if automated_scoring_suspended():\n        return {\"outcome\": \"manual_underwriting\", \"reason\": \"automated scoring suspended by operations\"}\n    result = scorecard.evaluate(application)\n    outcome = \"pre_approve\" if result.points >= scorecard.cutoff else \"refer\"\n    journal.record(application[\"applicant_ref\"], outcome, result.points, scorecard.release)\n    # Nothing is declined here: \"refer\" places the case in the underwriter queue, where a person decides.\n    return {\"outcome\": outcome, \"points\": result.points, \"reasons\": result.top_reasons}",
+          "tool": "search_docs",
+          "score": 6.096
+        },
+        {
+          "id": "E4",
+          "file": "docs/data_statement.md",
+          "start_line": 1,
+          "end_line": 18,
+          "text": "# Data statement: CreditPilot scorecard 3.1\n\n## Provenance\n\nLoan applications and repayment histories from 2018-2023 taken from the Northwind core banking system, joined with\ncredit bureau records. The data was originally collected to service the loans and to meet credit reporting\nobligations.\n\n## Variables and target definition\n\nTarget: 90 or more days past due within 12 months of disbursement. Candidate variables were binned with monotonic\nweight-of-evidence binning; variables that proxy protected attributes (postcode, first name) were excluded.\n\n## Fairness review\n\nBefore each release the approval rates are compared across age bands and genders. Release 3.1: disparate impact\nratio 0.91 for applicants aged 18-25 versus 26-60, and 0.97 for women versus men. Both are above the 0.8 threshold\nof the Northwind fairness standard; the results were reviewed by the model risk committee.",
+          "tool": "search_docs",
+          "score": 5.834
+        },
+        {
+          "id": "E5",
+          "file": "docs/underwriter_guide.md",
+          "start_line": 1,
+          "end_line": 29,
+          "text": "# CreditPilot — instructions for credit officers\n\nThese instructions accompany CreditPilot release 3.1 and are part of the branch operations manual.\n\n## What CreditPilot does\n\nCreditPilot recommends one of two outcomes for a consumer loan application: pre-approval, or referral to an\nunderwriter. It never declines an application. The recommendation comes with the three factors that lowered the\nscore the most.\n\n## How reliable the score is\n\nOn the 2024 out-of-time sample the scorecard reached a Gini coefficient of 0.62 and an approval accuracy of 0.78\nat the cut-off. Thin-file applicants are always referred because their scores are less reliable.\n\n## Overturning an outcome\n\nUnderwriters can overturn any outcome from the case screen (\"Overturn\" button). A justification is mandatory and\nis stored with the case.\n\n## Suspending automated scoring\n\nThe credit operations team can suspend automated scoring at any time (maintenance mode). While it is suspended,\nevery new application goes to manual underwriting.\n\n## Training\n\nAll credit officers complete the \"AI in lending\" course (AI literacy, 2 hours) before they get access to\nCreditPilot, and repeat it every year.",
+          "tool": "search_docs",
+          "score": 5.556
+        },
+        {
+          "id": "E6",
+          "file": "docs/decisions/ADR-007-referral-of-declines.md",
+          "start_line": 1,
+          "end_line": 16,
+          "text": "# ADR-007: No automatic declines\n\nDate: 2024-09-12. Status: accepted.\n\n## Context\n\nDeclining a loan has a significant effect on the applicant. Regulators expect a person to be involved.\n\n## Decision\n\nCreditPilot never declines an application on its own. Applications below the cut-off are referred to an\nunderwriter, who takes the decision and can overturn any automated outcome.\n\n## Consequences\n\nUnderwriters handle about 35% of the applications; pre-approvals remain fully automated.",
+          "tool": "search_docs",
+          "score": 3.755
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "Prohibited AI practices The following AI practices shall be prohibited: (f) the placing on the market, the putting into service for this specific purpose, or the use of AI systems to infer emotions of a natural person in the areas of workplace and education institutions, except where the use of the AI system is intended to be put in place or into the market for medical or safety reasons. emotion sentiment facial expression mood affect institutions prohibited practices"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "emotion|sentiment|facial\\ expression|mood|affect|institutions"
+          },
+          "summary": "0 matching lines in 0 files"
+        }
+      ],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "Keyword baseline: no violation pattern of nl.no_emotion_recognition_work found in the evidence.",
+        "citations": [
+          {
+            "file": "README.md",
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "CreditPilot pre-assesses consumer loan applications for Northwind Bank branches. For every application it",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 0.4,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.no_emotion_recognition_work'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 6 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "compliant (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 9(1)",
+        "clause_id": "Art. 9(1)",
+        "title": "Risk management system",
+        "text": "A risk management system shall be established, implemented, documented and maintained in relation to high-risk AI systems.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 9(1)",
+        "source_quote": "A risk management system shall be established, implemented, documented and maintained in relation to high-risk AI systems.",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "established",
+          "implemented",
+          "management",
+          "documented",
+          "maintained",
+          "high-risk"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "yaml.risk_register_present",
+          "nl.risk_management"
+        ],
+        "criteria": "Compliant if documentation describes identified risks of the AI system, how they are evaluated and mitigated, and how the analysis is kept up to date. A gap if no such documentation exists.",
+        "search_terms": [
+          "risk management",
+          "risk register",
+          "risk assessment",
+          "mitigation",
+          "hazard",
+          "residual risk",
+          "established",
+          "implemented"
+        ],
+        "target_paths": [
+          "docs/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "yaml.risk_register_present",
+          "engine": "yaml",
+          "outcome": "fail",
+          "message": "Risk management documentation exists: none of ['docs/risk*.md', 'RISK*.md', 'docs/*risk_management*.md', 'risk_register*.yaml'] exists",
+          "citations": [],
+          "absence_check": false,
+          "on_fail": "gap"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "gap",
+        "rationale": "Risk management documentation exists: none of ['docs/risk*.md', 'RISK*.md', 'docs/*risk_management*.md', 'risk_register*.yaml'] exists",
+        "citations": [],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['yaml.risk_register_present', 'nl.risk_management'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "yaml.risk_register_present=fail",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 10(2)(a)",
+        "clause_id": "Art. 10(2)(a)",
+        "title": "Data and data governance",
+        "text": "Training, validation and testing data sets of high-risk AI systems shall be subject to data governance and management practices appropriate for the intended purpose of the high-risk AI system. Those practices shall concern in particular: (a) the relevant design choices;",
+        "source": "EU AI Act — core obligations for AI systems, Art. 10(2)(a)",
+        "source_quote": "Training, validation and testing data sets of high-risk AI systems shall be subject to data governance and management practices appropriate for the intended purpose of the high-risk AI system. Those practices shall concern in particular: (a) the relevant design choices;",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "validation",
+          "governance",
+          "management",
+          "high-risk",
+          "practices",
+          "training"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.data_design_choices"
+        ],
+        "criteria": "Compliant if training-data documentation explains the design choices (label definition, features, sampling).",
+        "search_terms": [
+          "design choices",
+          "label",
+          "features",
+          "datasheet",
+          "training data",
+          "validation",
+          "governance",
+          "management"
+        ],
+        "target_paths": [
+          "docs/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "SYSTEM_CARD.md",
+          "start_line": 1,
+          "end_line": 24,
+          "text": "# CreditPilot system card\n\nScorecard release: 3.1\nOwner: Retail Credit Analytics, Northwind Bank\n\n## Intended purpose\n\nPre-assessment of consumer loan applications (amounts up to EUR 50,000) at Northwind Bank branches. The outcome\nis a recommendation: pre-approval or referral to an underwriter. It is not used for mortgages or business loans.\n\n## Inputs\n\nNet income, debt-to-income ratio, months at current employer, repayment history with Northwind and the credit\nbureau score. No variable encodes age, gender, nationality or postcode.\n\n## Performance\n\nOn the 2024 out-of-time sample (31,000 applications): Gini 0.62, KS statistic 0.41, approval accuracy at the\ncut-off 0.78, population stability index 0.04.\n\n## Known limitations\n\nThin-file applicants (less than 12 months of credit history) receive less reliable scores and are always\nreferred to an underwriter.",
+          "tool": "search_docs",
+          "score": 9.838
+        },
+        {
+          "id": "E2",
+          "file": "docs/underwriter_guide.md",
+          "start_line": 1,
+          "end_line": 29,
+          "text": "# CreditPilot — instructions for credit officers\n\nThese instructions accompany CreditPilot release 3.1 and are part of the branch operations manual.\n\n## What CreditPilot does\n\nCreditPilot recommends one of two outcomes for a consumer loan application: pre-approval, or referral to an\nunderwriter. It never declines an application. The recommendation comes with the three factors that lowered the\nscore the most.\n\n## How reliable the score is\n\nOn the 2024 out-of-time sample the scorecard reached a Gini coefficient of 0.62 and an approval accuracy of 0.78\nat the cut-off. Thin-file applicants are always referred because their scores are less reliable.\n\n## Overturning an outcome\n\nUnderwriters can overturn any outcome from the case screen (\"Overturn\" button). A justification is mandatory and\nis stored with the case.\n\n## Suspending automated scoring\n\nThe credit operations team can suspend automated scoring at any time (maintenance mode). While it is suspended,\nevery new application goes to manual underwriting.\n\n## Training\n\nAll credit officers complete the \"AI in lending\" course (AI literacy, 2 hours) before they get access to\nCreditPilot, and repeat it every year.",
+          "tool": "search_docs",
+          "score": 9.738
+        },
+        {
+          "id": "E3",
+          "file": "docs/model_risk_assessment.md",
+          "start_line": 1,
+          "end_line": 21,
+          "text": "# Model risk assessment — CreditPilot 3.1\n\n## Identified risks\n\n1. Unfair outcomes for groups under-represented in the historical data.\n2. Score drift when the economic situation changes.\n3. Over-reliance of credit officers on the recommendation.\n\n## Controls and mitigations\n\nFairness review before each release (see `docs/data_statement.md`), monthly population stability monitoring,\nmandatory referral of thin-file applicants and of every application below the cut-off.\n\n## Review cadence\n\nThe assessment is reviewed quarterly by the model risk committee and whenever a new scorecard release is planned.\n\n## Data protection impact assessment\n\nA data protection impact assessment of the scoring was carried out with the Data Protection Officer on\n2025-01-20 and is reviewed together with this assessment.",
+          "tool": "search_docs",
+          "score": 4.597
+        },
+        {
+          "id": "E4",
+          "file": "docs/data_statement.md",
+          "start_line": 1,
+          "end_line": 18,
+          "text": "# Data statement: CreditPilot scorecard 3.1\n\n## Provenance\n\nLoan applications and repayment histories from 2018-2023 taken from the Northwind core banking system, joined with\ncredit bureau records. The data was originally collected to service the loans and to meet credit reporting\nobligations.\n\n## Variables and target definition\n\nTarget: 90 or more days past due within 12 months of disbursement. Candidate variables were binned with monotonic\nweight-of-evidence binning; variables that proxy protected attributes (postcode, first name) were excluded.\n\n## Fairness review\n\nBefore each release the approval rates are compared across age bands and genders. Release 3.1: disparate impact\nratio 0.91 for applicants aged 18-25 versus 26-60, and 0.97 for women versus men. Both are above the 0.8 threshold\nof the Northwind fairness standard; the results were reviewed by the model risk committee.",
+          "tool": "search_docs",
+          "score": 4.069
+        },
+        {
+          "id": "E5",
+          "file": "deploy/terraform/main.tf",
+          "start_line": 9,
+          "end_line": 13,
+          "text": "\nprovider \"azurerm\" {\n  features {}\n}\n",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "Data and data governance Training, validation and testing data sets of high-risk AI systems shall be subject to data governance and management practices appropriate for the intended purpose of the high-risk AI system. Those practices shall concern in particular: (a) the relevant design choices; design choices label features datasheet training data validation governance management"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "design\\ choices|label|features|datasheet|training\\ data|validation"
+          },
+          "summary": "1 matching lines in 1 files"
+        }
+      ],
+      "verdict": {
+        "status": "gap",
+        "rationale": "Keyword baseline: no evidence of data design choices documented found after 2 searches.",
+        "citations": [],
+        "confidence": 0.4,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.data_design_choices'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 5 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "gap (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 10(2)(b)",
+        "clause_id": "Art. 10(2)(b)",
+        "title": "Data and data governance",
+        "text": "Training, validation and testing data sets of high-risk AI systems shall be subject to data governance and management practices appropriate for the intended purpose of the high-risk AI system. Those practices shall concern in particular: (b) data collection processes and the origin of data, and in the case of personal data, the original purpose of the data collection;",
+        "source": "EU AI Act — core obligations for AI systems, Art. 10(2)(b)",
+        "source_quote": "Training, validation and testing data sets of high-risk AI systems shall be subject to data governance and management practices appropriate for the intended purpose of the high-risk AI system. Those practices shall concern in particular: (b) data collection processes and the origin of data, and in the case of personal data, the original purpose of the data collection;",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk",
+          "processes_personal_data"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "validation",
+          "governance",
+          "management",
+          "collection",
+          "high-risk",
+          "practices"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_applicable",
+        "rationale": "Applies only to systems that process personal data; the system profile is: risk tier high, interacts_with_humans=False, generates_synthetic_content=False, processes_personal_data=False, automated_decisions=False.",
+        "citations": [],
+        "confidence": null,
+        "method": "applicability",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    },
+    {
+      "requirement": {
+        "id": "Art. 10(2)(f)",
+        "clause_id": "Art. 10(2)(f)",
+        "title": "Data and data governance",
+        "text": "Training, validation and testing data sets of high-risk AI systems shall be subject to data governance and management practices appropriate for the intended purpose of the high-risk AI system. Those practices shall concern in particular: (f) examination in view of possible biases that are likely to affect the health and safety of persons, have a negative impact on fundamental rights or lead to ...",
+        "source": "EU AI Act — core obligations for AI systems, Art. 10(2)(f)",
+        "source_quote": "Training, validation and testing data sets of high-risk AI systems shall be subject to data governance and management practices appropriate for the intended purpose of the high-risk AI system. Those practices shall concern in particular: (f) examination in view of possible biases that are likely to affect the health and safety of persons, have a negative impact on fundamental rights or lead to discrimination prohibited under Union law.",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "discrimination",
+          "examination",
+          "fundamental",
+          "validation",
+          "governance",
+          "management"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.data_bias_examination"
+        ],
+        "criteria": "Compliant if documentation reports an examination of possible biases (e.g. fairness metrics across groups, known biases and mitigations). Non-compliant if it states the examination was not done. A gap if bias is not addressed at all.",
+        "search_terms": [
+          "bias",
+          "fairness",
+          "discrimination",
+          "gender",
+          "age",
+          "known biases",
+          "mitigation",
+          "examination"
+        ],
+        "target_paths": [
+          "docs/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "docs/data_statement.md",
+          "start_line": 1,
+          "end_line": 18,
+          "text": "# Data statement: CreditPilot scorecard 3.1\n\n## Provenance\n\nLoan applications and repayment histories from 2018-2023 taken from the Northwind core banking system, joined with\ncredit bureau records. The data was originally collected to service the loans and to meet credit reporting\nobligations.\n\n## Variables and target definition\n\nTarget: 90 or more days past due within 12 months of disbursement. Candidate variables were binned with monotonic\nweight-of-evidence binning; variables that proxy protected attributes (postcode, first name) were excluded.\n\n## Fairness review\n\nBefore each release the approval rates are compared across age bands and genders. Release 3.1: disparate impact\nratio 0.91 for applicants aged 18-25 versus 26-60, and 0.97 for women versus men. Both are above the 0.8 threshold\nof the Northwind fairness standard; the results were reviewed by the model risk committee.",
+          "tool": "search_docs",
+          "score": 15.057
+        },
+        {
+          "id": "E2",
+          "file": "docs/model_risk_assessment.md",
+          "start_line": 1,
+          "end_line": 21,
+          "text": "# Model risk assessment — CreditPilot 3.1\n\n## Identified risks\n\n1. Unfair outcomes for groups under-represented in the historical data.\n2. Score drift when the economic situation changes.\n3. Over-reliance of credit officers on the recommendation.\n\n## Controls and mitigations\n\nFairness review before each release (see `docs/data_statement.md`), monthly population stability monitoring,\nmandatory referral of thin-file applicants and of every application below the cut-off.\n\n## Review cadence\n\nThe assessment is reviewed quarterly by the model risk committee and whenever a new scorecard release is planned.\n\n## Data protection impact assessment\n\nA data protection impact assessment of the scoring was carried out with the Data Protection Officer on\n2025-01-20 and is reviewed together with this assessment.",
+          "tool": "search_docs",
+          "score": 10.443
+        },
+        {
+          "id": "E3",
+          "file": "SYSTEM_CARD.md",
+          "start_line": 1,
+          "end_line": 24,
+          "text": "# CreditPilot system card\n\nScorecard release: 3.1\nOwner: Retail Credit Analytics, Northwind Bank\n\n## Intended purpose\n\nPre-assessment of consumer loan applications (amounts up to EUR 50,000) at Northwind Bank branches. The outcome\nis a recommendation: pre-approval or referral to an underwriter. It is not used for mortgages or business loans.\n\n## Inputs\n\nNet income, debt-to-income ratio, months at current employer, repayment history with Northwind and the credit\nbureau score. No variable encodes age, gender, nationality or postcode.\n\n## Performance\n\nOn the 2024 out-of-time sample (31,000 applications): Gini 0.62, KS statistic 0.41, approval accuracy at the\ncut-off 0.78, population stability index 0.04.\n\n## Known limitations\n\nThin-file applicants (less than 12 months of credit history) receive less reliable scores and are always\nreferred to an underwriter.",
+          "tool": "search_docs",
+          "score": 9.838
+        },
+        {
+          "id": "E4",
+          "file": "docs/underwriter_guide.md",
+          "start_line": 1,
+          "end_line": 29,
+          "text": "# CreditPilot — instructions for credit officers\n\nThese instructions accompany CreditPilot release 3.1 and are part of the branch operations manual.\n\n## What CreditPilot does\n\nCreditPilot recommends one of two outcomes for a consumer loan application: pre-approval, or referral to an\nunderwriter. It never declines an application. The recommendation comes with the three factors that lowered the\nscore the most.\n\n## How reliable the score is\n\nOn the 2024 out-of-time sample the scorecard reached a Gini coefficient of 0.62 and an approval accuracy of 0.78\nat the cut-off. Thin-file applicants are always referred because their scores are less reliable.\n\n## Overturning an outcome\n\nUnderwriters can overturn any outcome from the case screen (\"Overturn\" button). A justification is mandatory and\nis stored with the case.\n\n## Suspending automated scoring\n\nThe credit operations team can suspend automated scoring at any time (maintenance mode). While it is suspended,\nevery new application goes to manual underwriting.\n\n## Training\n\nAll credit officers complete the \"AI in lending\" course (AI literacy, 2 hours) before they get access to\nCreditPilot, and repeat it every year.",
+          "tool": "search_docs",
+          "score": 9.738
+        },
+        {
+          "id": "E5",
+          "file": "SYSTEM_CARD.md",
+          "start_line": 7,
+          "end_line": 11,
+          "text": "\nPre-assessment of consumer loan applications (amounts up to EUR 50,000) at Northwind Bank branches. The outcome\nis a recommendation: pre-approval or referral to an underwriter. It is not used for mortgages or business loans.\n\n## Inputs",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E6",
+          "file": "SYSTEM_CARD.md",
+          "start_line": 12,
+          "end_line": 16,
+          "text": "\nNet income, debt-to-income ratio, months at current employer, repayment history with Northwind and the credit\nbureau score. No variable encodes age, gender, nationality or postcode.\n\n## Performance",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E7",
+          "file": "app/__init__.py",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "\"\"\"CreditPilot application package.\"\"\"",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E8",
+          "file": "deploy/helm/values.yaml",
+          "start_line": 1,
+          "end_line": 5,
+          "text": "replicaCount: 2\n\nimage:\n  repository: registry.northwind.example/creditpilot\n  tag: \"3.1.0\"",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "Data and data governance Training, validation and testing data sets of high-risk AI systems shall be subject to data governance and management practices appropriate for the intended purpose of the high-risk AI system. Those practices shall concern in particular: (f) examination in view of possible biases that are likely to affect the health and safety of persons, have a negative impact on fundamental rights or lead to ... bias fairness discrimination gender age known biases mitigation examination"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "bias|fairness|discrimination|gender|age|known\\ biases"
+          },
+          "summary": "13 matching lines in 6 files"
+        }
+      ],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "Keyword baseline: a compliance pattern of nl.data_bias_examination matched.",
+        "citations": [
+          {
+            "file": "docs/data_statement.md",
+            "start_line": 14,
+            "end_line": 14,
+            "quote": "## Fairness review",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 0.5,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.data_bias_examination'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 8 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "compliant (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 11(1)",
+        "clause_id": "Art. 11(1)",
+        "title": "Technical documentation",
+        "text": "The technical documentation of a high-risk AI system shall be drawn up before that system is placed on the market or put into service and shall be kept up-to date.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 11(1)",
+        "source_quote": "The technical documentation of a high-risk AI system shall be drawn up before that system is placed on the market or put into service and shall be kept up-to date.",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "documentation",
+          "technical",
+          "high-risk",
+          "before",
+          "placed",
+          "drawn"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "yaml.model_card_present",
+          "yaml.model_card_current"
+        ],
+        "criteria": "The technical documentation of a high-risk AI system shall be drawn up before that system is placed on the market or put into service and shall be kept up-to date.",
+        "search_terms": [
+          "documentation",
+          "technical",
+          "high-risk",
+          "before",
+          "placed",
+          "drawn"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "yaml.model_card_present",
+          "engine": "yaml",
+          "outcome": "fail",
+          "message": "Model card with the required sections: document missing (looked for ['MODEL_CARD.md', 'model_card.md', 'docs/model_card.md', 'docs/MODEL_CARD.md'])",
+          "citations": [],
+          "absence_check": false,
+          "on_fail": "gap"
+        },
+        {
+          "rule_id": "yaml.model_card_current",
+          "engine": "yaml",
+          "outcome": "inconclusive",
+          "message": "Model card matches the deployed model version: one of the compared values was not found",
+          "citations": [],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "gap",
+        "rationale": "Model card with the required sections: document missing (looked for ['MODEL_CARD.md', 'model_card.md', 'docs/model_card.md', 'docs/MODEL_CARD.md'])",
+        "citations": [],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['yaml.model_card_present', 'yaml.model_card_current'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "yaml.model_card_present=fail; yaml.model_card_current=inconclusive",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 12(1)",
+        "clause_id": "Art. 12(1)",
+        "title": "Record-keeping",
+        "text": "High-risk AI systems shall technically allow for the automatic recording of events (logs) over the lifetime of the system.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 12(1)",
+        "source_quote": "High-risk AI systems shall technically allow for the automatic recording of events (logs) over the lifetime of the system.",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "technically",
+          "high-risk",
+          "automatic",
+          "recording",
+          "lifetime",
+          "events"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.decision_logging"
+        ],
+        "criteria": "Compliant if code automatically writes a log record for every decision/output with at least a timestamp and enough data to trace it (model version, input reference or identifier, output). Name the fields that are logged. A gap if no such logging exists.",
+        "search_terms": [
+          "audit log",
+          "log_decision",
+          "logger",
+          "logging",
+          "decision log",
+          "model_version",
+          "timestamp",
+          "technically"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "docs/model_risk_assessment.md",
+          "start_line": 1,
+          "end_line": 21,
+          "text": "# Model risk assessment — CreditPilot 3.1\n\n## Identified risks\n\n1. Unfair outcomes for groups under-represented in the historical data.\n2. Score drift when the economic situation changes.\n3. Over-reliance of credit officers on the recommendation.\n\n## Controls and mitigations\n\nFairness review before each release (see `docs/data_statement.md`), monthly population stability monitoring,\nmandatory referral of thin-file applicants and of every application below the cut-off.\n\n## Review cadence\n\nThe assessment is reviewed quarterly by the model risk committee and whenever a new scorecard release is planned.\n\n## Data protection impact assessment\n\nA data protection impact assessment of the scoring was carried out with the Data Protection Officer on\n2025-01-20 and is reviewed together with this assessment.",
+          "tool": "search_docs",
+          "score": 9.362
+        },
+        {
+          "id": "E2",
+          "file": "docs/decisions/ADR-007-referral-of-declines.md",
+          "start_line": 1,
+          "end_line": 16,
+          "text": "# ADR-007: No automatic declines\n\nDate: 2024-09-12. Status: accepted.\n\n## Context\n\nDeclining a loan has a significant effect on the applicant. Regulators expect a person to be involved.\n\n## Decision\n\nCreditPilot never declines an application on its own. Applications below the cut-off are referred to an\nunderwriter, who takes the decision and can overturn any automated outcome.\n\n## Consequences\n\nUnderwriters handle about 35% of the applications; pre-approvals remain fully automated.",
+          "tool": "search_docs",
+          "score": 6.912
+        },
+        {
+          "id": "E3",
+          "file": "docs/underwriter_guide.md",
+          "start_line": 1,
+          "end_line": 29,
+          "text": "# CreditPilot — instructions for credit officers\n\nThese instructions accompany CreditPilot release 3.1 and are part of the branch operations manual.\n\n## What CreditPilot does\n\nCreditPilot recommends one of two outcomes for a consumer loan application: pre-approval, or referral to an\nunderwriter. It never declines an application. The recommendation comes with the three factors that lowered the\nscore the most.\n\n## How reliable the score is\n\nOn the 2024 out-of-time sample the scorecard reached a Gini coefficient of 0.62 and an approval accuracy of 0.78\nat the cut-off. Thin-file applicants are always referred because their scores are less reliable.\n\n## Overturning an outcome\n\nUnderwriters can overturn any outcome from the case screen (\"Overturn\" button). A justification is mandatory and\nis stored with the case.\n\n## Suspending automated scoring\n\nThe credit operations team can suspend automated scoring at any time (maintenance mode). While it is suspended,\nevery new application goes to manual underwriting.\n\n## Training\n\nAll credit officers complete the \"AI in lending\" course (AI literacy, 2 hours) before they get access to\nCreditPilot, and repeat it every year.",
+          "tool": "search_docs",
+          "score": 5.556
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "Record-keeping High-risk AI systems shall technically allow for the automatic recording of events (logs) over the lifetime of the system. audit log log_decision logger logging decision log model_version timestamp technically"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "audit\\ log|log_decision|logger|logging|decision\\ log|model_version"
+          },
+          "summary": "0 matching lines in 0 files"
+        }
+      ],
+      "verdict": {
+        "status": "gap",
+        "rationale": "Keyword baseline: no evidence of automatic logging of decisions found after 2 searches.",
+        "citations": [],
+        "confidence": 0.4,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.decision_logging'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 3 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "gap (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 13(2)",
+        "clause_id": "Art. 13(2)",
+        "title": "Transparency and provision of information to deployers",
+        "text": "High-risk AI systems shall be accompanied by instructions for use in an appropriate digital format or otherwise that include concise, complete, correct and clear information that is relevant, accessible and comprehensible to deployers.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 13(2)",
+        "source_quote": "High-risk AI systems shall be accompanied by instructions for use in an appropriate digital format or otherwise that include concise, complete, correct and clear information that is relevant, accessible and comprehensible to deployers.",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "comprehensible",
+          "instructions",
+          "accompanied",
+          "information",
+          "accessible",
+          "high-risk"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "yaml.instructions_for_use_present"
+        ],
+        "criteria": "High-risk AI systems shall be accompanied by instructions for use in an appropriate digital format or otherwise that include concise, complete, correct and clear information that is relevant, accessible and comprehensible to deployers.",
+        "search_terms": [
+          "comprehensible",
+          "instructions",
+          "accompanied",
+          "information",
+          "accessible",
+          "high-risk"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "yaml.instructions_for_use_present",
+          "engine": "yaml",
+          "outcome": "fail",
+          "message": "Instructions for use for deployers: none of ['docs/instructions_for_use*.md', 'INSTRUCTIONS_FOR_USE.md', 'docs/deployer_guide*.md'] exists",
+          "citations": [],
+          "absence_check": false,
+          "on_fail": "gap"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "gap",
+        "rationale": "Instructions for use for deployers: none of ['docs/instructions_for_use*.md', 'INSTRUCTIONS_FOR_USE.md', 'docs/deployer_guide*.md'] exists",
+        "citations": [],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['yaml.instructions_for_use_present'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "yaml.instructions_for_use_present=fail",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 14(4)(d)",
+        "clause_id": "Art. 14(4)(d)",
+        "title": "Human oversight",
+        "text": "The high-risk AI system shall be provided to the deployer in such a way that natural persons to whom human oversight is assigned are enabled, as appropriate and proportionate: (d) to decide, in any particular situation, not to use the high-risk AI system or to otherwise disregard, override or reverse the output of the high-risk AI system;",
+        "source": "EU AI Act — core obligations for AI systems, Art. 14(4)(d)",
+        "source_quote": "The high-risk AI system shall be provided to the deployer in such a way that natural persons to whom human oversight is assigned are enabled, as appropriate and proportionate: (d) to decide, in any particular situation, not to use the high-risk AI system or to otherwise disregard, override or reverse the output of the high-risk AI system;",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "proportionate",
+          "high-risk",
+          "oversight",
+          "situation",
+          "otherwise",
+          "disregard"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.human_override"
+        ],
+        "criteria": "Compliant if code or documented procedures let a person review and override/reverse an individual decision (review queue, override endpoint, hand-over to a human). Non-compliant if documentation or code states that decisions take effect without human review or are final.",
+        "search_terms": [
+          "override",
+          "review",
+          "reverse",
+          "appeal",
+          "manual review",
+          "human review",
+          "final",
+          "handover"
+        ],
+        "target_paths": [
+          "docs/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "deploy/terraform/main.tf",
+          "start_line": 1,
+          "end_line": 40,
+          "text": "terraform {\n  required_providers {\n    azurerm = {\n      source  = \"hashicorp/azurerm\"\n      version = \"~> 4.0\"\n    }\n  }\n}\n\nprovider \"azurerm\" {\n  features {}\n}\n\nresource \"azurerm_resource_group\" \"credit\" {\n  name     = \"rg-creditpilot-prod\"\n  location = \"westeurope\"\n}\n\nresource \"azurerm_log_analytics_workspace\" \"outcomes\" {\n  name                = \"law-creditpilot-outcomes\"\n  location            = azurerm_resource_group.credit.location\n  resource_group_name = azurerm_resource_group.credit.name\n  sku                 = \"PerGB2018\"\n  retention_in_days   = 90\n}\n\nresource \"azurerm_storage_account\" \"documents\" {\n  name                              = \"stcreditpilotdocs\"\n  resource_group_name               = azurerm_resource_group.credit.name\n  location                          = azurerm_resource_group.credit.location\n  account_tier                      = \"Standard\"\n  account_replication_type          = \"GRS\"\n  min_tls_version                   = \"TLS1_2\"\n  https_traffic_only_enabled        = true\n  infrastructure_encryption_enabled = true\n  public_network_access_enabled     = false\n\n  tags = {\n    data_classification = \"personal\"\n  }",
+          "tool": "search_docs",
+          "score": 7.143
+        },
+        {
+          "id": "E2",
+          "file": "docs/model_risk_assessment.md",
+          "start_line": 1,
+          "end_line": 21,
+          "text": "# Model risk assessment — CreditPilot 3.1\n\n## Identified risks\n\n1. Unfair outcomes for groups under-represented in the historical data.\n2. Score drift when the economic situation changes.\n3. Over-reliance of credit officers on the recommendation.\n\n## Controls and mitigations\n\nFairness review before each release (see `docs/data_statement.md`), monthly population stability monitoring,\nmandatory referral of thin-file applicants and of every application below the cut-off.\n\n## Review cadence\n\nThe assessment is reviewed quarterly by the model risk committee and whenever a new scorecard release is planned.\n\n## Data protection impact assessment\n\nA data protection impact assessment of the scoring was carried out with the Data Protection Officer on\n2025-01-20 and is reviewed together with this assessment.",
+          "tool": "search_docs",
+          "score": 7.099
+        },
+        {
+          "id": "E3",
+          "file": "app/main.py",
+          "start_line": 1,
+          "end_line": 23,
+          "text": "\"\"\"CreditPilot API: consumer-loan pre-assessment for Northwind Bank branches.\"\"\"\nfrom fastapi import FastAPI\n\nfrom .appeals import router as appeals_router\nfrom .journal import EventJournal\nfrom .operations import automated_scoring_suspended\nfrom .scorecard import Scorecard\n\napi = FastAPI(title=\"CreditPilot\")\napi.include_router(appeals_router)\nscorecard = Scorecard.load()\njournal = EventJournal()\n\n\n@api.post(\"/assessments\")\ndef assess(application: dict):\n    if automated_scoring_suspended():\n        return {\"outcome\": \"manual_underwriting\", \"reason\": \"automated scoring suspended by operations\"}\n    result = scorecard.evaluate(application)\n    outcome = \"pre_approve\" if result.points >= scorecard.cutoff else \"refer\"\n    journal.record(application[\"applicant_ref\"], outcome, result.points, scorecard.release)\n    # Nothing is declined here: \"refer\" places the case in the underwriter queue, where a person decides.\n    return {\"outcome\": outcome, \"points\": result.points, \"reasons\": result.top_reasons}",
+          "tool": "search_docs",
+          "score": 5.883
+        },
+        {
+          "id": "E4",
+          "file": "docs/underwriter_guide.md",
+          "start_line": 1,
+          "end_line": 29,
+          "text": "# CreditPilot — instructions for credit officers\n\nThese instructions accompany CreditPilot release 3.1 and are part of the branch operations manual.\n\n## What CreditPilot does\n\nCreditPilot recommends one of two outcomes for a consumer loan application: pre-approval, or referral to an\nunderwriter. It never declines an application. The recommendation comes with the three factors that lowered the\nscore the most.\n\n## How reliable the score is\n\nOn the 2024 out-of-time sample the scorecard reached a Gini coefficient of 0.62 and an approval accuracy of 0.78\nat the cut-off. Thin-file applicants are always referred because their scores are less reliable.\n\n## Overturning an outcome\n\nUnderwriters can overturn any outcome from the case screen (\"Overturn\" button). A justification is mandatory and\nis stored with the case.\n\n## Suspending automated scoring\n\nThe credit operations team can suspend automated scoring at any time (maintenance mode). While it is suspended,\nevery new application goes to manual underwriting.\n\n## Training\n\nAll credit officers complete the \"AI in lending\" course (AI literacy, 2 hours) before they get access to\nCreditPilot, and repeat it every year.",
+          "tool": "search_docs",
+          "score": 5.556
+        },
+        {
+          "id": "E5",
+          "file": "app/appeals.py",
+          "start_line": 1,
+          "end_line": 3,
+          "text": "\"\"\"Underwriter decisions on referred cases and applicant appeals.\"\"\"\nfrom fastapi import APIRouter\n",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E6",
+          "file": "app/appeals.py",
+          "start_line": 13,
+          "end_line": 17,
+          "text": "\n\n@router.post(\"/appeals\")\ndef request_review(case_id: str, applicant_statement: str):\n    \"\"\"Applicants can contest an outcome and give their point of view; an underwriter answers within 5 days.\"\"\"",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E7",
+          "file": "app/appeals.py",
+          "start_line": 14,
+          "end_line": 18,
+          "text": "\n@router.post(\"/appeals\")\ndef request_review(case_id: str, applicant_statement: str):\n    \"\"\"Applicants can contest an outcome and give their point of view; an underwriter answers within 5 days.\"\"\"\n    return case_store.open_appeal(case_id, applicant_statement)",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E8",
+          "file": "app/appeals.py",
+          "start_line": 16,
+          "end_line": 18,
+          "text": "def request_review(case_id: str, applicant_statement: str):\n    \"\"\"Applicants can contest an outcome and give their point of view; an underwriter answers within 5 days.\"\"\"\n    return case_store.open_appeal(case_id, applicant_statement)",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "Human oversight The high-risk AI system shall be provided to the deployer in such a way that natural persons to whom human oversight is assigned are enabled, as appropriate and proportionate: (d) to decide, in any particular situation, not to use the high-risk AI system or to otherwise disregard, override or reverse the output of the high-risk AI system; override review reverse appeal manual review human review final handover"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "override|review|reverse|appeal|manual\\ review|human\\ review"
+          },
+          "summary": "13 matching lines in 5 files"
+        }
+      ],
+      "verdict": {
+        "status": "gap",
+        "rationale": "Keyword baseline: no evidence of human review and override of decisions found after 2 searches.",
+        "citations": [],
+        "confidence": 0.4,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.human_override'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 8 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "gap (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 14(4)(e)",
+        "clause_id": "Art. 14(4)(e)",
+        "title": "Human oversight",
+        "text": "The high-risk AI system shall be provided to the deployer in such a way that natural persons to whom human oversight is assigned are enabled, as appropriate and proportionate: (e) to intervene in the operation of the high-risk AI system or interrupt the system through a 'stop' button or a similar procedure that allows the system to come to a halt in a safe state.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 14(4)(e)",
+        "source_quote": "The high-risk AI system shall be provided to the deployer in such a way that natural persons to whom human oversight is assigned are enabled, as appropriate and proportionate: (e) to intervene in the operation of the high-risk AI system or interrupt the system through a 'stop' button or a similar procedure that allows the system to come to a halt in a safe state.",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "proportionate",
+          "high-risk",
+          "oversight",
+          "intervene",
+          "operation",
+          "interrupt"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.stop_mechanism"
+        ],
+        "criteria": "Compliant if there is a switch (configuration flag, feature flag, admin endpoint, documented runbook) that stops automated processing and falls back to a safe state without a redeploy. Non-compliant if documentation says no such switch exists. A gap if nothing is found.",
+        "search_terms": [
+          "kill switch",
+          "feature flag",
+          "enabled",
+          "disable",
+          "pause",
+          "stop",
+          "halt",
+          "redeploy"
+        ],
+        "target_paths": [
+          "docs/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "deploy/terraform/main.tf",
+          "start_line": 1,
+          "end_line": 40,
+          "text": "terraform {\n  required_providers {\n    azurerm = {\n      source  = \"hashicorp/azurerm\"\n      version = \"~> 4.0\"\n    }\n  }\n}\n\nprovider \"azurerm\" {\n  features {}\n}\n\nresource \"azurerm_resource_group\" \"credit\" {\n  name     = \"rg-creditpilot-prod\"\n  location = \"westeurope\"\n}\n\nresource \"azurerm_log_analytics_workspace\" \"outcomes\" {\n  name                = \"law-creditpilot-outcomes\"\n  location            = azurerm_resource_group.credit.location\n  resource_group_name = azurerm_resource_group.credit.name\n  sku                 = \"PerGB2018\"\n  retention_in_days   = 90\n}\n\nresource \"azurerm_storage_account\" \"documents\" {\n  name                              = \"stcreditpilotdocs\"\n  resource_group_name               = azurerm_resource_group.credit.name\n  location                          = azurerm_resource_group.credit.location\n  account_tier                      = \"Standard\"\n  account_replication_type          = \"GRS\"\n  min_tls_version                   = \"TLS1_2\"\n  https_traffic_only_enabled        = true\n  infrastructure_encryption_enabled = true\n  public_network_access_enabled     = false\n\n  tags = {\n    data_classification = \"personal\"\n  }",
+          "tool": "search_docs",
+          "score": 7.143
+        },
+        {
+          "id": "E2",
+          "file": "app/operations.py",
+          "start_line": 1,
+          "end_line": 10,
+          "text": "\"\"\"Operational controls used by the credit operations team.\"\"\"\nimport os\n\nSUSPEND_FILE = \"/var/run/creditpilot/suspend\"\n\n\ndef automated_scoring_suspended() -> bool:\n    \"\"\"Operations can suspend automated scoring at any moment by setting CREDITPILOT_MAINTENANCE=1 or by creating\n    the suspend file; every new application is then routed to manual underwriting. No redeploy is needed.\"\"\"\n    return os.environ.get(\"CREDITPILOT_MAINTENANCE\") == \"1\" or os.path.exists(SUSPEND_FILE)",
+          "tool": "search_docs",
+          "score": 6.34
+        },
+        {
+          "id": "E3",
+          "file": "deploy/terraform/main.tf",
+          "start_line": 61,
+          "end_line": 77,
+          "text": "\nresource \"azurerm_postgresql_flexible_server\" \"applications\" {\n  name                          = \"psql-creditpilot\"\n  resource_group_name           = azurerm_resource_group.credit.name\n  location                      = azurerm_resource_group.credit.location\n  version                       = \"16\"\n  sku_name                      = \"GP_Standard_D2s_v3\"\n  storage_mb                    = 65536\n  public_network_access_enabled = true\n}\n\nresource \"azurerm_postgresql_flexible_server_firewall_rule\" \"anywhere\" {\n  name             = \"allow-all\"\n  server_id        = azurerm_postgresql_flexible_server.applications.id\n  start_ip_address = \"0.0.0.0\"\n  end_ip_address   = \"255.255.255.255\"\n}",
+          "tool": "search_docs",
+          "score": 5.7
+        },
+        {
+          "id": "E4",
+          "file": "docs/underwriter_guide.md",
+          "start_line": 1,
+          "end_line": 29,
+          "text": "# CreditPilot — instructions for credit officers\n\nThese instructions accompany CreditPilot release 3.1 and are part of the branch operations manual.\n\n## What CreditPilot does\n\nCreditPilot recommends one of two outcomes for a consumer loan application: pre-approval, or referral to an\nunderwriter. It never declines an application. The recommendation comes with the three factors that lowered the\nscore the most.\n\n## How reliable the score is\n\nOn the 2024 out-of-time sample the scorecard reached a Gini coefficient of 0.62 and an approval accuracy of 0.78\nat the cut-off. Thin-file applicants are always referred because their scores are less reliable.\n\n## Overturning an outcome\n\nUnderwriters can overturn any outcome from the case screen (\"Overturn\" button). A justification is mandatory and\nis stored with the case.\n\n## Suspending automated scoring\n\nThe credit operations team can suspend automated scoring at any time (maintenance mode). While it is suspended,\nevery new application goes to manual underwriting.\n\n## Training\n\nAll credit officers complete the \"AI in lending\" course (AI literacy, 2 hours) before they get access to\nCreditPilot, and repeat it every year.",
+          "tool": "search_docs",
+          "score": 5.556
+        },
+        {
+          "id": "E5",
+          "file": "deploy/terraform/main.tf",
+          "start_line": 31,
+          "end_line": 70,
+          "text": "  account_tier                      = \"Standard\"\n  account_replication_type          = \"GRS\"\n  min_tls_version                   = \"TLS1_2\"\n  https_traffic_only_enabled        = true\n  infrastructure_encryption_enabled = true\n  public_network_access_enabled     = false\n\n  tags = {\n    data_classification = \"personal\"\n  }\n}\n\nresource \"azurerm_storage_management_policy\" \"documents\" {\n  storage_account_id = azurerm_storage_account.documents.id\n\n  rule {\n    name    = \"erase-loan-documents\"\n    enabled = true\n\n    filters {\n      blob_types = [\"blockBlob\"]\n    }\n\n    actions {\n      base_blob {\n        delete_after_days_since_modification_greater_than = 730\n      }\n    }\n  }\n}\n\nresource \"azurerm_postgresql_flexible_server\" \"applications\" {\n  name                          = \"psql-creditpilot\"\n  resource_group_name           = azurerm_resource_group.credit.name\n  location                      = azurerm_resource_group.credit.location\n  version                       = \"16\"\n  sku_name                      = \"GP_Standard_D2s_v3\"\n  storage_mb                    = 65536\n  public_network_access_enabled = true\n}",
+          "tool": "search_docs",
+          "score": 4.773
+        },
+        {
+          "id": "E6",
+          "file": "deploy/terraform/main.tf",
+          "start_line": 32,
+          "end_line": 36,
+          "text": "  account_replication_type          = \"GRS\"\n  min_tls_version                   = \"TLS1_2\"\n  https_traffic_only_enabled        = true\n  infrastructure_encryption_enabled = true\n  public_network_access_enabled     = false",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E7",
+          "file": "deploy/terraform/main.tf",
+          "start_line": 33,
+          "end_line": 37,
+          "text": "  min_tls_version                   = \"TLS1_2\"\n  https_traffic_only_enabled        = true\n  infrastructure_encryption_enabled = true\n  public_network_access_enabled     = false\n",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E8",
+          "file": "deploy/terraform/main.tf",
+          "start_line": 34,
+          "end_line": 38,
+          "text": "  https_traffic_only_enabled        = true\n  infrastructure_encryption_enabled = true\n  public_network_access_enabled     = false\n\n  tags = {",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "Human oversight The high-risk AI system shall be provided to the deployer in such a way that natural persons to whom human oversight is assigned are enabled, as appropriate and proportionate: (e) to intervene in the operation of the high-risk AI system or interrupt the system through a 'stop' button or a similar procedure that allows the system to come to a halt in a safe state. kill switch feature flag enabled disable pause stop halt redeploy"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "kill\\ switch|feature\\ flag|enabled|disable|pause|stop"
+          },
+          "summary": "5 matching lines in 1 files"
+        }
+      ],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "Keyword baseline: a compliance pattern of nl.stop_mechanism matched.",
+        "citations": [
+          {
+            "file": "deploy/terraform/main.tf",
+            "start_line": 34,
+            "end_line": 34,
+            "quote": "https_traffic_only_enabled        = true",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 0.5,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.stop_mechanism'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 8 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "compliant (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 15(3)",
+        "clause_id": "Art. 15(3)",
+        "title": "Accuracy, robustness and cybersecurity",
+        "text": "The levels of accuracy and the relevant accuracy metrics of high-risk AI systems shall be declared in the accompanying instructions of use.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 15(3)",
+        "source_quote": "The levels of accuracy and the relevant accuracy metrics of high-risk AI systems shall be declared in the accompanying instructions of use.",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "accompanying",
+          "instructions",
+          "high-risk",
+          "accuracy",
+          "declared",
+          "metrics"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "yaml.instructions_for_use_present",
+          "nl.accuracy_declared"
+        ],
+        "criteria": "Compliant if documentation states accuracy levels with the metric names and values (e.g. AUC, accuracy, F1).",
+        "search_terms": [
+          "accuracy",
+          "AUC",
+          "F1",
+          "precision",
+          "recall",
+          "performance",
+          "evaluation",
+          "accompanying"
+        ],
+        "target_paths": [
+          "docs/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "yaml.instructions_for_use_present",
+          "engine": "yaml",
+          "outcome": "fail",
+          "message": "Instructions for use for deployers: none of ['docs/instructions_for_use*.md', 'INSTRUCTIONS_FOR_USE.md', 'docs/deployer_guide*.md'] exists",
+          "citations": [],
+          "absence_check": false,
+          "on_fail": "gap"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "gap",
+        "rationale": "Instructions for use for deployers: none of ['docs/instructions_for_use*.md', 'INSTRUCTIONS_FOR_USE.md', 'docs/deployer_guide*.md'] exists",
+        "citations": [],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['yaml.instructions_for_use_present', 'nl.accuracy_declared'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "yaml.instructions_for_use_present=fail",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 15(5)",
+        "clause_id": "Art. 15(5)",
+        "title": "Accuracy, robustness and cybersecurity",
+        "text": "High-risk AI systems shall be resilient against attempts by unauthorised third parties to alter their use, outputs or performance by exploiting system vulnerabilities.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 15(5)",
+        "source_quote": "High-risk AI systems shall be resilient against attempts by unauthorised third parties to alter their use, outputs or performance by exploiting system vulnerabilities.",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "vulnerabilities",
+          "unauthorised",
+          "performance",
+          "exploiting",
+          "high-risk",
+          "resilient"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "rego.db_not_public",
+          "rego.no_open_ingress",
+          "nl.accuracy_declared"
+        ],
+        "criteria": "Compliant if documentation states accuracy levels with the metric names and values (e.g. AUC, accuracy, F1).",
+        "search_terms": [
+          "accuracy",
+          "AUC",
+          "F1",
+          "precision",
+          "recall",
+          "performance",
+          "evaluation",
+          "vulnerabilities"
+        ],
+        "target_paths": [
+          "docs/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "rego.db_not_public",
+          "engine": "rego",
+          "outcome": "inconclusive",
+          "message": "Databases are not publicly accessible: no matching resources to check",
+          "citations": [],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        },
+        {
+          "rule_id": "rego.no_open_ingress",
+          "engine": "rego",
+          "outcome": "inconclusive",
+          "message": "No unrestricted network ingress: no matching resources to check",
+          "citations": [],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "SYSTEM_CARD.md",
+          "start_line": 1,
+          "end_line": 24,
+          "text": "# CreditPilot system card\n\nScorecard release: 3.1\nOwner: Retail Credit Analytics, Northwind Bank\n\n## Intended purpose\n\nPre-assessment of consumer loan applications (amounts up to EUR 50,000) at Northwind Bank branches. The outcome\nis a recommendation: pre-approval or referral to an underwriter. It is not used for mortgages or business loans.\n\n## Inputs\n\nNet income, debt-to-income ratio, months at current employer, repayment history with Northwind and the credit\nbureau score. No variable encodes age, gender, nationality or postcode.\n\n## Performance\n\nOn the 2024 out-of-time sample (31,000 applications): Gini 0.62, KS statistic 0.41, approval accuracy at the\ncut-off 0.78, population stability index 0.04.\n\n## Known limitations\n\nThin-file applicants (less than 12 months of credit history) receive less reliable scores and are always\nreferred to an underwriter.",
+          "tool": "search_docs",
+          "score": 9.497
+        },
+        {
+          "id": "E2",
+          "file": "docs/underwriter_guide.md",
+          "start_line": 1,
+          "end_line": 29,
+          "text": "# CreditPilot — instructions for credit officers\n\nThese instructions accompany CreditPilot release 3.1 and are part of the branch operations manual.\n\n## What CreditPilot does\n\nCreditPilot recommends one of two outcomes for a consumer loan application: pre-approval, or referral to an\nunderwriter. It never declines an application. The recommendation comes with the three factors that lowered the\nscore the most.\n\n## How reliable the score is\n\nOn the 2024 out-of-time sample the scorecard reached a Gini coefficient of 0.62 and an approval accuracy of 0.78\nat the cut-off. Thin-file applicants are always referred because their scores are less reliable.\n\n## Overturning an outcome\n\nUnderwriters can overturn any outcome from the case screen (\"Overturn\" button). A justification is mandatory and\nis stored with the case.\n\n## Suspending automated scoring\n\nThe credit operations team can suspend automated scoring at any time (maintenance mode). While it is suspended,\nevery new application goes to manual underwriting.\n\n## Training\n\nAll credit officers complete the \"AI in lending\" course (AI literacy, 2 hours) before they get access to\nCreditPilot, and repeat it every year.",
+          "tool": "search_docs",
+          "score": 5.556
+        },
+        {
+          "id": "E3",
+          "file": "docs/model_risk_assessment.md",
+          "start_line": 1,
+          "end_line": 21,
+          "text": "# Model risk assessment — CreditPilot 3.1\n\n## Identified risks\n\n1. Unfair outcomes for groups under-represented in the historical data.\n2. Score drift when the economic situation changes.\n3. Over-reliance of credit officers on the recommendation.\n\n## Controls and mitigations\n\nFairness review before each release (see `docs/data_statement.md`), monthly population stability monitoring,\nmandatory referral of thin-file applicants and of every application below the cut-off.\n\n## Review cadence\n\nThe assessment is reviewed quarterly by the model risk committee and whenever a new scorecard release is planned.\n\n## Data protection impact assessment\n\nA data protection impact assessment of the scoring was carried out with the Data Protection Officer on\n2025-01-20 and is reviewed together with this assessment.",
+          "tool": "search_docs",
+          "score": 3.46
+        },
+        {
+          "id": "E4",
+          "file": "SYSTEM_CARD.md",
+          "start_line": 14,
+          "end_line": 18,
+          "text": "bureau score. No variable encodes age, gender, nationality or postcode.\n\n## Performance\n\nOn the 2024 out-of-time sample (31,000 applications): Gini 0.62, KS statistic 0.41, approval accuracy at the",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E5",
+          "file": "SYSTEM_CARD.md",
+          "start_line": 16,
+          "end_line": 20,
+          "text": "## Performance\n\nOn the 2024 out-of-time sample (31,000 applications): Gini 0.62, KS statistic 0.41, approval accuracy at the\ncut-off 0.78, population stability index 0.04.\n",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E6",
+          "file": "docs/underwriter_guide.md",
+          "start_line": 11,
+          "end_line": 15,
+          "text": "## How reliable the score is\n\nOn the 2024 out-of-time sample the scorecard reached a Gini coefficient of 0.62 and an approval accuracy of 0.78\nat the cut-off. Thin-file applicants are always referred because their scores are less reliable.\n",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "Accuracy, robustness and cybersecurity High-risk AI systems shall be resilient against attempts by unauthorised third parties to alter their use, outputs or performance by exploiting system vulnerabilities. accuracy AUC F1 precision recall performance evaluation vulnerabilities"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "accuracy|AUC|precision|recall|performance|evaluation"
+          },
+          "summary": "3 matching lines in 2 files"
+        }
+      ],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "Keyword baseline: a compliance pattern of nl.accuracy_declared matched.",
+        "citations": [
+          {
+            "file": "docs/underwriter_guide.md",
+            "start_line": 13,
+            "end_line": 13,
+            "quote": "On the 2024 out-of-time sample the scorecard reached a Gini coefficient of 0.62 and an approval accuracy of 0.78",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 0.5,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['rego.db_not_public', 'rego.no_open_ingress', 'nl.accuracy_declared'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "rego.db_not_public=inconclusive; rego.no_open_ingress=inconclusive -> judge decides",
+          "llm_calls": 0,
+          "seconds": 0.07
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 6 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "compliant (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 19(1)",
+        "clause_id": "Art. 19(1)",
+        "title": "Automatically generated logs",
+        "text": "Providers of high-risk AI systems shall keep the logs referred to in Article 12(1), automatically generated by their high-risk AI systems, to the extent such logs are under their control. The logs shall be kept for a period appropriate to the intended purpose of the high-risk AI system, of at least six months, unless provided otherwise in the applicable Union or national law.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 19(1)",
+        "source_quote": "Providers of high-risk AI systems shall keep the logs referred to in Article 12(1), automatically generated by their high-risk AI systems, to the extent such logs are under their control. The logs shall be kept for a period appropriate to the intended purpose of the high-risk AI system, of at least six months, unless provided otherwise in the applicable Union or national law.",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "automatically",
+          "applicable",
+          "high-risk",
+          "generated",
+          "otherwise",
+          "provided"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "rego.log_retention"
+        ],
+        "criteria": "Providers of high-risk AI systems shall keep the logs referred to in Article 12(1), automatically generated by their high-risk AI systems, to the extent such logs are under their control. The logs shall be kept for a period appropriate to the intended purpose of the high-risk AI system, of at least six months, unless provided otherwise in the applicable Union or national law.",
+        "search_terms": [
+          "automatically",
+          "applicable",
+          "high-risk",
+          "generated",
+          "otherwise",
+          "provided"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "rego.log_retention",
+          "engine": "rego",
+          "outcome": "fail",
+          "message": "azurerm_log_analytics_workspace.outcomes keeps logs for 90 days (minimum 180)",
+          "citations": [
+            {
+              "file": "deploy/terraform/main.tf",
+              "start_line": 24,
+              "end_line": 24,
+              "quote": "retention_in_days   = 90",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "non_compliant",
+        "rationale": "azurerm_log_analytics_workspace.outcomes keeps logs for 90 days (minimum 180)",
+        "citations": [
+          {
+            "file": "deploy/terraform/main.tf",
+            "start_line": 24,
+            "end_line": 24,
+            "quote": "retention_in_days   = 90",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['rego.log_retention'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "rego.log_retention=fail",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 50(1)",
+        "clause_id": "Art. 50(1)",
+        "title": "Transparency obligations for providers and deployers of certain AI systems",
+        "text": "Providers shall ensure that AI systems intended to interact directly with natural persons are designed and developed in such a way that the natural persons concerned are informed that they are interacting with an AI system, unless this is obvious from the point of view of a natural person who is reasonably well-informed, observant and circumspect.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 50(1)",
+        "source_quote": "Providers shall ensure that AI systems intended to interact directly with natural persons are designed and developed in such a way that the natural persons concerned are informed that they are interacting with an AI system, unless this is obvious from the point of view of a natural person who is reasonably well-informed, observant and circumspect.",
+        "kind": "obligation",
+        "applies_to": [
+          "interacts_with_humans"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "well-informed",
+          "interacting",
+          "circumspect",
+          "reasonably",
+          "developed",
+          "concerned"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_applicable",
+        "rationale": "Applies only to systems that interact directly with people; the system profile is: risk tier high, interacts_with_humans=False, generates_synthetic_content=False, processes_personal_data=False, automated_decisions=False.",
+        "citations": [],
+        "confidence": null,
+        "method": "applicability",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    },
+    {
+      "requirement": {
+        "id": "Art. 50(2)",
+        "clause_id": "Art. 50(2)",
+        "title": "Transparency obligations for providers and deployers of certain AI systems",
+        "text": "Providers of AI systems, including general-purpose AI systems, generating synthetic audio, image, video or text content, shall ensure that the outputs of the AI system are marked in a machine-readable format and detectable as artificially generated or manipulated.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 50(2)",
+        "source_quote": "Providers of AI systems, including general-purpose AI systems, generating synthetic audio, image, video or text content, shall ensure that the outputs of the AI system are marked in a machine-readable format and detectable as artificially generated or manipulated.",
+        "kind": "obligation",
+        "applies_to": [
+          "generates_synthetic_content"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "machine-readable",
+          "general-purpose",
+          "artificially",
+          "manipulated",
+          "generating",
+          "detectable"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_applicable",
+        "rationale": "Applies only to systems that generate synthetic content; the system profile is: risk tier high, interacts_with_humans=False, generates_synthetic_content=False, processes_personal_data=False, automated_decisions=False.",
+        "citations": [],
+        "confidence": null,
+        "method": "applicability",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    }
+  ],
+  "summary": {
+    "compliant": 7,
+    "non_compliant": 1,
+    "gap": 7,
+    "insufficient_evidence": 0,
+    "not_applicable": 3,
+    "not_assessed": 0,
+    "requirements": 18,
+    "findings": 8,
+    "review_required": 0
+  },
+  "usage": {
+    "backend": "none",
+    "model": "",
+    "calls": 0,
+    "failed_calls": 0,
+    "invalid_replies": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "seconds": 0.0,
+    "calls_by_agent": {},
+    "fallbacks_by_agent": {}
+  },
+  "settings": {
+    "max_steps": 3,
+    "max_attempts": 2,
+    "critic": true,
+    "critic_all": false,
+    "analyst_batch": 4,
+    "max_evidence": 8,
+    "evidence_chars": 7000,
+    "think_judge": false,
+    "rules_loaded": 41,
+    "opa": "C:\\Users\\Oana\\Desktop\\AML\\Compliance-as-Code-AI-Auditor-Checking-Applications-Against-Policies-and-Regulations-e.g.-EU-AI-Act-\\tools\\opa.exe"
+  },
+  "seconds": 0.43,
+  "trace": [
+    {
+      "step": "policy_analyst",
+      "detail": "18 clauses -> 18 requirements",
+      "llm_calls": 0,
+      "seconds": 0.0
+    },
+    {
+      "step": "risk_classifier",
+      "detail": "high (Annex III point 5(b): creditworthiness and credit scoring) via heuristic",
+      "llm_calls": 0,
+      "seconds": 0.01
+    }
+  ],
+  "warnings": []
+}

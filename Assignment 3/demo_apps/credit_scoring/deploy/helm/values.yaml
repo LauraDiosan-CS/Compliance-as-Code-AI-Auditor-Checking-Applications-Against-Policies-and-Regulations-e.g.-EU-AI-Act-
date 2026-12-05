@@ -1,0 +1,14 @@
+replicaCount: 2
+
+image:
+  repository: registry.northwind.example/creditpilot
+  tag: "3.1.0"
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+
+env:
+  CREDITPILOT_MAINTENANCE: "0"
+
+envFromSecret: creditpilot-secrets

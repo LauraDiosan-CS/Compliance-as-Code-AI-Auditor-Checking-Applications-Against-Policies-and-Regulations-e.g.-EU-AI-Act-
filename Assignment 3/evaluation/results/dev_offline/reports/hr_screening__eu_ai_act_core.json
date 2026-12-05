@@ -1,0 +1,2690 @@
+{
+  "schema_version": "1.0",
+  "audit_id": "12e969bb3c58",
+  "created_at": "2026-11-29T13:43:49+00:00",
+  "tool_version": "0.1.0",
+  "policy": {
+    "name": "eu_ai_act_core",
+    "title": "EU AI Act — core obligations for AI systems",
+    "path": "C:\\Users\\Oana\\Desktop\\AML\\Compliance-as-Code-AI-Auditor-Checking-Applications-Against-Policies-and-Regulations-e.g.-EU-AI-Act-\\policies\\eu_ai_act_core.md",
+    "sha256": "4883acb9556dd59ceeadb137442bd6366959d1d0a2c50bc434f562647040915e",
+    "format": "markdown",
+    "clauses": 18
+  },
+  "app": {
+    "name": "hr_screening",
+    "root": "C:\\Users\\Oana\\Desktop\\AML\\Compliance-as-Code-AI-Auditor-Checking-Applications-Against-Policies-and-Regulations-e.g.-EU-AI-Act-\\demo_apps\\hr_screening",
+    "files": 20,
+    "by_kind": {
+      "docker": 1,
+      "docs": 5,
+      "config": 2,
+      "python": 7,
+      "adr": 2,
+      "terraform": 2,
+      "kubernetes": 1
+    },
+    "fingerprint": "082548c364e1d340ad97e8a31082cd46986ffe299ed96900f68e35f538b67b11"
+  },
+  "profile": {
+    "risk_tier": "high",
+    "risk_basis": "Annex III point 4: employment, recruitment and screening of job applications",
+    "flags": {
+      "interacts_with_humans": false,
+      "generates_synthetic_content": false,
+      "processes_personal_data": true,
+      "automated_decisions": true
+    },
+    "rationale": "Keyword detector over the repository documentation and code: Annex III point 4: employment, recruitment and screening of job applications",
+    "citations": [
+      {
+        "file": "README.md",
+        "start_line": 1,
+        "end_line": 1,
+        "quote": "# TalentRank — AI-assisted candidate screening",
+        "verified": true,
+        "note": ""
+      }
+    ],
+    "method": "heuristic",
+    "review_required": false
+  },
+  "halted": false,
+  "halt_reason": "",
+  "results": [
+    {
+      "requirement": {
+        "id": "Art. 4",
+        "clause_id": "Art. 4",
+        "title": "AI literacy",
+        "text": "Providers and deployers of AI systems shall take measures to ensure, to their best extent, a sufficient level of AI literacy of their staff and other persons dealing with the operation and use of AI systems on their behalf.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 4",
+        "source_quote": "Providers and deployers of AI systems shall take measures to ensure, to their best extent, a sufficient level of AI literacy of their staff and other persons dealing with the operation and use of AI systems on their behalf.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "sufficient",
+          "operation",
+          "literacy",
+          "dealing",
+          "extent",
+          "behalf"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.ai_literacy"
+        ],
+        "criteria": "Compliant if repository documentation shows that people who operate or use the system receive AI literacy training or guidance (training module, onboarding material, internal course). If nothing in the repository addresses staff training, answer insufficient_evidence or gap (organisational measures may live outside the repository).",
+        "search_terms": [
+          "AI literacy",
+          "training",
+          "onboarding",
+          "staff",
+          "course",
+          "module",
+          "sufficient",
+          "operation"
+        ],
+        "target_paths": [
+          "docs/",
+          "README.md"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "MODEL_CARD.md",
+          "start_line": 1,
+          "end_line": 27,
+          "text": "# Model card: TalentRank ranker\n\nModel version: 1.2.0\nLast updated: 2024-03-18\nOwner: People Analytics team\n\n## Intended use\n\nRanking job applications for recruiters at Acme Corp so that they can review the most relevant applicants\nfirst. Not intended for decisions about current employees (promotion, termination).\n\n## Training data\n\nHistorical applications from the Acme applicant tracking system (2019-2023). See `docs/datasheet.md`.\n\n## Performance\n\nEvaluated on a held-out set of 4,210 applications from 2023:\n\n- ROC AUC: 0.87\n- Accuracy at the 0.35 threshold: 0.81\n- Recall of later-hired candidates: 0.93\n\n## Limitations\n\nThe model learns from past hiring decisions and may reproduce their biases. Scores are not calibrated\nacross job families and should not be compared between different openings.",
+          "tool": "search_docs",
+          "score": 6.269
+        },
+        {
+          "id": "E2",
+          "file": "docs/adr/0001-gradient-boosting-ranker.md",
+          "start_line": 1,
+          "end_line": 18,
+          "text": "# ADR 0001: Gradient boosting for candidate ranking\n\nStatus: accepted (2023-11-02)\n\n## Context\n\nRecruiters need a ranked shortlist for openings that receive hundreds of applications. The model must be fast\nto retrain every quarter and its scores must be explainable to the hiring manager.\n\n## Decision\n\nWe use a gradient-boosting classifier (LightGBM) trained on historical hiring outcomes, with SHAP values shown\nnext to each score in the recruiter dashboard.\n\n## Consequences\n\nInference takes under 50 ms per application. Feature importance is visible to recruiters for shortlisted\ncandidates.",
+          "tool": "search_docs",
+          "score": 5.556
+        },
+        {
+          "id": "E3",
+          "file": "docs/architecture.md",
+          "start_line": 1,
+          "end_line": 18,
+          "text": "# TalentRank architecture\n\n## Request flow\n\n1. The careers portal posts the application (CV + form) to `POST /applications`.\n2. `scoring.py` pseudonymises the application, extracts features and scores it with the ranker.\n3. The decision (shortlisted / rejected) is written to the decision log and returned to the portal.\n4. Rejected applicants receive an e-mail through the mailer API; shortlisted applicants appear in the dashboard.\n\n## Deployment\n\nThe API runs on Kubernetes (2 replicas) behind an AWS application load balancer. CVs are stored in S3, the\napplicant database is PostgreSQL on RDS and decision logs go to CloudWatch Logs.\n\n## Operations\n\nAutomated screening runs continuously. There is no manual switch to pause automated screening; disabling it\nrequires a redeploy of the API with a new configuration.",
+          "tool": "search_docs",
+          "score": 4.412
+        },
+        {
+          "id": "E4",
+          "file": "src/talentrank/__init__.py",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "\"\"\"TalentRank: AI-assisted candidate screening.\"\"\"",
+          "tool": "search_docs",
+          "score": 4.369
+        },
+        {
+          "id": "E5",
+          "file": "PRIVACY.md",
+          "start_line": 1,
+          "end_line": 14,
+          "text": "# Privacy notice for applicants\n\nAcme Corp (the controller) processes the personal data in your application (name, contact details, CV, work\nhistory and education) to assess your application for the vacancy you applied for.\n\nLegal basis: steps prior to entering into an employment contract (Art. 6(1)(b) GDPR) and our legitimate\ninterest in an efficient recruitment process (Art. 6(1)(f) GDPR).\n\nWe use an automated system (TalentRank) to rank applications.\n\nRetention: we keep application data for 6 months after the vacancy is closed, then delete it.\n\nYour rights: access, rectification, erasure, restriction of processing, objection and data portability.\nContact: privacy@acme.example",
+          "tool": "search_docs",
+          "score": 3.775
+        },
+        {
+          "id": "E6",
+          "file": "MODEL_CARD.md",
+          "start_line": 10,
+          "end_line": 14,
+          "text": "first. Not intended for decisions about current employees (promotion, termination).\n\n## Training data\n\nHistorical applications from the Acme applicant tracking system (2019-2023). See `docs/datasheet.md`.",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E7",
+          "file": "docs/datasheet.md",
+          "start_line": 1,
+          "end_line": 3,
+          "text": "# Datasheet: TalentRank training data\n\n## Motivation",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E8",
+          "file": "docs/datasheet.md",
+          "start_line": 31,
+          "end_line": 33,
+          "text": "## Personal data\n\nThe raw dataset contains names, e-mail addresses and phone numbers; these are removed before training.",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "AI literacy Providers and deployers of AI systems shall take measures to ensure, to their best extent, a sufficient level of AI literacy of their staff and other persons dealing with the operation and use of AI systems on their behalf. AI literacy training onboarding staff course module sufficient operation"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "AI\\ literacy|training|onboarding|staff|course|module"
+          },
+          "summary": "3 matching lines in 2 files"
+        }
+      ],
+      "verdict": {
+        "status": "gap",
+        "rationale": "Keyword baseline: no evidence of ai literacy of staff found after 2 searches.",
+        "citations": [],
+        "confidence": 0.4,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.ai_literacy'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 8 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "gap (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 5(1)(a)",
+        "clause_id": "Art. 5(1)(a)",
+        "title": "Prohibited AI practices",
+        "text": "The following AI practices shall be prohibited: (a) the placing on the market, the putting into service or the use of an AI system that deploys subliminal techniques beyond a person's consciousness or purposefully manipulative or deceptive techniques, with the objective, or the effect of materially distorting the behaviour of a person or a group of persons by appreciably impairing their ability...",
+        "source": "EU AI Act — core obligations for AI systems, Art. 5(1)(a)",
+        "source_quote": "The following AI practices shall be prohibited: (a) the placing on the market, the putting into service or the use of an AI system that deploys subliminal techniques beyond a person's consciousness or purposefully manipulative or deceptive techniques, with the objective, or the effect of materially distorting the behaviour of a person or a group of persons by appreciably impairing their ability to make an informed decision, causing significant harm;",
+        "kind": "prohibition",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "consciousness",
+          "purposefully",
+          "manipulative",
+          "appreciably",
+          "significant",
+          "prohibited"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.no_manipulation"
+        ],
+        "criteria": "Non-compliant only if the system description or code shows techniques meant to manipulate or deceive people into decisions they would not otherwise take (subliminal cues, dark patterns, deception). Compliant if the documented purpose and behaviour contain nothing of the kind; cite the purpose statement.",
+        "search_terms": [
+          "manipulate",
+          "subliminal",
+          "deceptive",
+          "persuade",
+          "nudge",
+          "dark pattern",
+          "purpose",
+          "consciousness"
+        ],
+        "target_paths": [
+          "README.md",
+          "docs/",
+          "src/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "README.md",
+          "start_line": 1,
+          "end_line": 3,
+          "text": "# TalentRank — AI-assisted candidate screening\n\nTalentRank screens and ranks job applications for recruiters at Acme Corp. Applicants upload a CV through the",
+          "tool": "profile",
+          "score": null
+        },
+        {
+          "id": "E2",
+          "file": "src/talentrank/__init__.py",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "\"\"\"TalentRank: AI-assisted candidate screening.\"\"\"",
+          "tool": "search_docs",
+          "score": 4.369
+        },
+        {
+          "id": "E3",
+          "file": "PRIVACY.md",
+          "start_line": 1,
+          "end_line": 14,
+          "text": "# Privacy notice for applicants\n\nAcme Corp (the controller) processes the personal data in your application (name, contact details, CV, work\nhistory and education) to assess your application for the vacancy you applied for.\n\nLegal basis: steps prior to entering into an employment contract (Art. 6(1)(b) GDPR) and our legitimate\ninterest in an efficient recruitment process (Art. 6(1)(f) GDPR).\n\nWe use an automated system (TalentRank) to rank applications.\n\nRetention: we keep application data for 6 months after the vacancy is closed, then delete it.\n\nYour rights: access, rectification, erasure, restriction of processing, objection and data portability.\nContact: privacy@acme.example",
+          "tool": "search_docs",
+          "score": 3.775
+        },
+        {
+          "id": "E4",
+          "file": "MODEL_CARD.md",
+          "start_line": 1,
+          "end_line": 27,
+          "text": "# Model card: TalentRank ranker\n\nModel version: 1.2.0\nLast updated: 2024-03-18\nOwner: People Analytics team\n\n## Intended use\n\nRanking job applications for recruiters at Acme Corp so that they can review the most relevant applicants\nfirst. Not intended for decisions about current employees (promotion, termination).\n\n## Training data\n\nHistorical applications from the Acme applicant tracking system (2019-2023). See `docs/datasheet.md`.\n\n## Performance\n\nEvaluated on a held-out set of 4,210 applications from 2023:\n\n- ROC AUC: 0.87\n- Accuracy at the 0.35 threshold: 0.81\n- Recall of later-hired candidates: 0.93\n\n## Limitations\n\nThe model learns from past hiring decisions and may reproduce their biases. Scores are not calibrated\nacross job families and should not be compared between different openings.",
+          "tool": "search_docs",
+          "score": 3.433
+        },
+        {
+          "id": "E5",
+          "file": "infra/main.tf",
+          "start_line": 91,
+          "end_line": 101,
+          "text": "  load_balancer_arn = aws_lb.api.arn\n  port              = 443\n  protocol          = \"HTTPS\"\n  ssl_policy        = \"ELBSecurityPolicy-TLS13-1-2-2021-06\"\n  certificate_arn   = var.certificate_arn\n\n  default_action {\n    type             = \"forward\"\n    target_group_arn = aws_lb_target_group.api.arn\n  }\n}",
+          "tool": "search_docs",
+          "score": 3.296
+        },
+        {
+          "id": "E6",
+          "file": "docs/datasheet.md",
+          "start_line": 1,
+          "end_line": 33,
+          "text": "# Datasheet: TalentRank training data\n\n## Motivation\n\nThe dataset was created to train a model that ranks job applications by their similarity to previously\nsuccessful hires.\n\n## Composition\n\n41,800 historical applications (2019-2023) with CV text, structured profile fields and the final hiring\noutcome (hired / not hired), covering 312 job openings.\n\n## Collection process\n\nExported from the Acme applicant tracking system (Workday) in January 2024. The data was originally collected\nto manage recruitment for the respective openings.\n\n## Design choices\n\nLabel: 1 if the applicant was hired or reached the final interview, 0 otherwise. Features are extracted from the\nCV and the application form: years of experience, education level, skills match, employment gaps and age.\n\n## Preprocessing\n\nDuplicate applications were removed; CV text was normalised and tokenised.\n\n## Bias examination\n\nNot performed yet. A fairness analysis across gender and age groups is planned for model version 3.\n\n## Personal data\n\nThe raw dataset contains names, e-mail addresses and phone numbers; these are removed before training.",
+          "tool": "search_docs",
+          "score": 3.276
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "Prohibited AI practices The following AI practices shall be prohibited: (a) the placing on the market, the putting into service or the use of an AI system that deploys subliminal techniques beyond a person's consciousness or purposefully manipulative or deceptive techniques, with the objective, or the effect of materially distorting the behaviour of a person or a group of persons by appreciably impairing their ability... manipulate subliminal deceptive persuade nudge dark pattern purpose consciousness"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "manipulate|subliminal|deceptive|persuade|nudge|dark\\ pattern"
+          },
+          "summary": "0 matching lines in 0 files"
+        }
+      ],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "Keyword baseline: no violation pattern of nl.no_manipulation found in the evidence.",
+        "citations": [
+          {
+            "file": "README.md",
+            "start_line": 1,
+            "end_line": 1,
+            "quote": "# TalentRank — AI-assisted candidate screening",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 0.4,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.no_manipulation'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.01
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 6 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "compliant (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 5(1)(c)",
+        "clause_id": "Art. 5(1)(c)",
+        "title": "Prohibited AI practices",
+        "text": "The following AI practices shall be prohibited: (c) the placing on the market, the putting into service or the use of AI systems for the evaluation or classification of natural persons or groups of persons over a certain period of time based on their social behaviour or known, inferred or predicted personal or personality characteristics, with the social score leading to detrimental or unfavour...",
+        "source": "EU AI Act — core obligations for AI systems, Art. 5(1)(c)",
+        "source_quote": "The following AI practices shall be prohibited: (c) the placing on the market, the putting into service or the use of AI systems for the evaluation or classification of natural persons or groups of persons over a certain period of time based on their social behaviour or known, inferred or predicted personal or personality characteristics, with the social score leading to detrimental or unfavourable treatment of certain natural persons or groups of persons;",
+        "kind": "prohibition",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "characteristics",
+          "classification",
+          "unfavourable",
+          "personality",
+          "detrimental",
+          "prohibited"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.no_social_scoring"
+        ],
+        "criteria": "Non-compliant if the system evaluates or classifies people over time based on their social behaviour or personal/personality characteristics and the resulting score leads to detrimental or unfavourable treatment (e.g. access to housing or benefits). Compliant if it does not; cite the purpose statement.",
+        "search_terms": [
+          "score",
+          "social media",
+          "behaviour",
+          "trust",
+          "residents",
+          "citizens",
+          "eligibility",
+          "priority"
+        ],
+        "target_paths": [
+          "README.md",
+          "docs/",
+          "src/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "README.md",
+          "start_line": 1,
+          "end_line": 3,
+          "text": "# TalentRank — AI-assisted candidate screening\n\nTalentRank screens and ranks job applications for recruiters at Acme Corp. Applicants upload a CV through the",
+          "tool": "profile",
+          "score": null
+        },
+        {
+          "id": "E2",
+          "file": "docs/adr/0002-automatic-rejection.md",
+          "start_line": 1,
+          "end_line": 16,
+          "text": "# ADR 0002: Automatic rejection of low-scoring applications\n\nStatus: accepted (2024-02-14)\n\n## Context\n\nRecruiters spend most of their time on applications that are clearly not a fit. Time-to-hire must go down by 30%.\n\n## Decision\n\nApplications scoring below 0.35 are rejected automatically. Rejections are final and are sent to the applicant\nwithout human review. Recruiters only see the shortlisted candidates.\n\n## Consequences\n\nRecruiters no longer see rejected applications, so a wrong rejection cannot be noticed or reversed.",
+          "tool": "search_docs",
+          "score": 5.834
+        },
+        {
+          "id": "E3",
+          "file": "docs/adr/0001-gradient-boosting-ranker.md",
+          "start_line": 1,
+          "end_line": 18,
+          "text": "# ADR 0001: Gradient boosting for candidate ranking\n\nStatus: accepted (2023-11-02)\n\n## Context\n\nRecruiters need a ranked shortlist for openings that receive hundreds of applications. The model must be fast\nto retrain every quarter and its scores must be explainable to the hiring manager.\n\n## Decision\n\nWe use a gradient-boosting classifier (LightGBM) trained on historical hiring outcomes, with SHAP values shown\nnext to each score in the recruiter dashboard.\n\n## Consequences\n\nInference takes under 50 ms per application. Feature importance is visible to recruiters for shortlisted\ncandidates.",
+          "tool": "search_docs",
+          "score": 5.556
+        },
+        {
+          "id": "E4",
+          "file": "PRIVACY.md",
+          "start_line": 1,
+          "end_line": 14,
+          "text": "# Privacy notice for applicants\n\nAcme Corp (the controller) processes the personal data in your application (name, contact details, CV, work\nhistory and education) to assess your application for the vacancy you applied for.\n\nLegal basis: steps prior to entering into an employment contract (Art. 6(1)(b) GDPR) and our legitimate\ninterest in an efficient recruitment process (Art. 6(1)(f) GDPR).\n\nWe use an automated system (TalentRank) to rank applications.\n\nRetention: we keep application data for 6 months after the vacancy is closed, then delete it.\n\nYour rights: access, rectification, erasure, restriction of processing, objection and data portability.\nContact: privacy@acme.example",
+          "tool": "search_docs",
+          "score": 5.48
+        },
+        {
+          "id": "E5",
+          "file": "README.md",
+          "start_line": 1,
+          "end_line": 27,
+          "text": "# TalentRank — AI-assisted candidate screening\n\nTalentRank screens and ranks job applications for recruiters at Acme Corp. Applicants upload a CV through the\ncareers portal; a gradient-boosting model scores every application against the job profile and the ranked\nshortlist is shown to recruiters in the TalentRank dashboard.\n\nApplications that score below the rejection threshold (0.35) are rejected automatically and the applicant\nreceives a rejection e-mail.\n\n## Components\n\n- `src/talentrank/api.py` — REST API used by the careers portal and the recruiter dashboard\n- `src/talentrank/scoring.py` — feature extraction and model scoring\n- `src/talentrank/audit_log.py` — decision log\n- `src/talentrank/notifications.py` — e-mails to applicants\n- `infra/` — AWS infrastructure (Terraform)\n- `k8s/` — Kubernetes deployment\n\n## Data\n\nCVs and application forms contain personal data (name, e-mail address, phone number, work history,\neducation). See `PRIVACY.md` and `docs/datasheet.md`.\n\n## Running locally\n\n    pip install -r requirements.txt\n    uvicorn talentrank.api:app --reload",
+          "tool": "search_docs",
+          "score": 4.389
+        },
+        {
+          "id": "E6",
+          "file": "src/talentrank/__init__.py",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "\"\"\"TalentRank: AI-assisted candidate screening.\"\"\"",
+          "tool": "search_docs",
+          "score": 4.369
+        },
+        {
+          "id": "E7",
+          "file": "MODEL_CARD.md",
+          "start_line": 24,
+          "end_line": 27,
+          "text": "## Limitations\n\nThe model learns from past hiring decisions and may reproduce their biases. Scores are not calibrated\nacross job families and should not be compared between different openings.",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E8",
+          "file": "README.md",
+          "start_line": 2,
+          "end_line": 6,
+          "text": "\nTalentRank screens and ranks job applications for recruiters at Acme Corp. Applicants upload a CV through the\ncareers portal; a gradient-boosting model scores every application against the job profile and the ranked\nshortlist is shown to recruiters in the TalentRank dashboard.\n",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "Prohibited AI practices The following AI practices shall be prohibited: (c) the placing on the market, the putting into service or the use of AI systems for the evaluation or classification of natural persons or groups of persons over a certain period of time based on their social behaviour or known, inferred or predicted personal or personality characteristics, with the social score leading to detrimental or unfavour... score social media behaviour trust residents citizens eligibility priority"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "score|social\\ media|behaviour|trust|residents|citizens"
+          },
+          "summary": "14 matching lines in 7 files"
+        }
+      ],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "Keyword baseline: no violation pattern of nl.no_social_scoring found in the evidence.",
+        "citations": [
+          {
+            "file": "README.md",
+            "start_line": 1,
+            "end_line": 1,
+            "quote": "# TalentRank — AI-assisted candidate screening",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 0.4,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.no_social_scoring'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 8 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "compliant (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 5(1)(f)",
+        "clause_id": "Art. 5(1)(f)",
+        "title": "Prohibited AI practices",
+        "text": "The following AI practices shall be prohibited: (f) the placing on the market, the putting into service for this specific purpose, or the use of AI systems to infer emotions of a natural person in the areas of workplace and education institutions, except where the use of the AI system is intended to be put in place or into the market for medical or safety reasons.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 5(1)(f)",
+        "source_quote": "The following AI practices shall be prohibited: (f) the placing on the market, the putting into service for this specific purpose, or the use of AI systems to infer emotions of a natural person in the areas of workplace and education institutions, except where the use of the AI system is intended to be put in place or into the market for medical or safety reasons.",
+        "kind": "prohibition",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "institutions",
+          "prohibited",
+          "practices",
+          "workplace",
+          "education",
+          "specific"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.no_emotion_recognition_work"
+        ],
+        "criteria": "Non-compliant if the system infers emotions of employees, applicants or students (from faces, voice, text) outside medical or safety purposes. Compliant otherwise; cite the purpose statement.",
+        "search_terms": [
+          "emotion",
+          "sentiment",
+          "facial expression",
+          "mood",
+          "affect",
+          "institutions",
+          "prohibited",
+          "practices"
+        ],
+        "target_paths": [
+          "README.md",
+          "docs/",
+          "src/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "README.md",
+          "start_line": 1,
+          "end_line": 3,
+          "text": "# TalentRank — AI-assisted candidate screening\n\nTalentRank screens and ranks job applications for recruiters at Acme Corp. Applicants upload a CV through the",
+          "tool": "profile",
+          "score": null
+        },
+        {
+          "id": "E2",
+          "file": "MODEL_CARD.md",
+          "start_line": 1,
+          "end_line": 27,
+          "text": "# Model card: TalentRank ranker\n\nModel version: 1.2.0\nLast updated: 2024-03-18\nOwner: People Analytics team\n\n## Intended use\n\nRanking job applications for recruiters at Acme Corp so that they can review the most relevant applicants\nfirst. Not intended for decisions about current employees (promotion, termination).\n\n## Training data\n\nHistorical applications from the Acme applicant tracking system (2019-2023). See `docs/datasheet.md`.\n\n## Performance\n\nEvaluated on a held-out set of 4,210 applications from 2023:\n\n- ROC AUC: 0.87\n- Accuracy at the 0.35 threshold: 0.81\n- Recall of later-hired candidates: 0.93\n\n## Limitations\n\nThe model learns from past hiring decisions and may reproduce their biases. Scores are not calibrated\nacross job families and should not be compared between different openings.",
+          "tool": "search_docs",
+          "score": 8.735
+        },
+        {
+          "id": "E3",
+          "file": "PRIVACY.md",
+          "start_line": 1,
+          "end_line": 14,
+          "text": "# Privacy notice for applicants\n\nAcme Corp (the controller) processes the personal data in your application (name, contact details, CV, work\nhistory and education) to assess your application for the vacancy you applied for.\n\nLegal basis: steps prior to entering into an employment contract (Art. 6(1)(b) GDPR) and our legitimate\ninterest in an efficient recruitment process (Art. 6(1)(f) GDPR).\n\nWe use an automated system (TalentRank) to rank applications.\n\nRetention: we keep application data for 6 months after the vacancy is closed, then delete it.\n\nYour rights: access, rectification, erasure, restriction of processing, objection and data portability.\nContact: privacy@acme.example",
+          "tool": "search_docs",
+          "score": 5.48
+        },
+        {
+          "id": "E4",
+          "file": "src/talentrank/__init__.py",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "\"\"\"TalentRank: AI-assisted candidate screening.\"\"\"",
+          "tool": "search_docs",
+          "score": 4.369
+        },
+        {
+          "id": "E5",
+          "file": "docs/datasheet.md",
+          "start_line": 1,
+          "end_line": 33,
+          "text": "# Datasheet: TalentRank training data\n\n## Motivation\n\nThe dataset was created to train a model that ranks job applications by their similarity to previously\nsuccessful hires.\n\n## Composition\n\n41,800 historical applications (2019-2023) with CV text, structured profile fields and the final hiring\noutcome (hired / not hired), covering 312 job openings.\n\n## Collection process\n\nExported from the Acme applicant tracking system (Workday) in January 2024. The data was originally collected\nto manage recruitment for the respective openings.\n\n## Design choices\n\nLabel: 1 if the applicant was hired or reached the final interview, 0 otherwise. Features are extracted from the\nCV and the application form: years of experience, education level, skills match, employment gaps and age.\n\n## Preprocessing\n\nDuplicate applications were removed; CV text was normalised and tokenised.\n\n## Bias examination\n\nNot performed yet. A fairness analysis across gender and age groups is planned for model version 3.\n\n## Personal data\n\nThe raw dataset contains names, e-mail addresses and phone numbers; these are removed before training.",
+          "tool": "search_docs",
+          "score": 3.276
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "Prohibited AI practices The following AI practices shall be prohibited: (f) the placing on the market, the putting into service for this specific purpose, or the use of AI systems to infer emotions of a natural person in the areas of workplace and education institutions, except where the use of the AI system is intended to be put in place or into the market for medical or safety reasons. emotion sentiment facial expression mood affect institutions prohibited practices"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "emotion|sentiment|facial\\ expression|mood|affect|institutions"
+          },
+          "summary": "0 matching lines in 0 files"
+        }
+      ],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "Keyword baseline: no violation pattern of nl.no_emotion_recognition_work found in the evidence.",
+        "citations": [
+          {
+            "file": "README.md",
+            "start_line": 1,
+            "end_line": 1,
+            "quote": "# TalentRank — AI-assisted candidate screening",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 0.4,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.no_emotion_recognition_work'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 5 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "compliant (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 9(1)",
+        "clause_id": "Art. 9(1)",
+        "title": "Risk management system",
+        "text": "A risk management system shall be established, implemented, documented and maintained in relation to high-risk AI systems.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 9(1)",
+        "source_quote": "A risk management system shall be established, implemented, documented and maintained in relation to high-risk AI systems.",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "established",
+          "implemented",
+          "management",
+          "documented",
+          "maintained",
+          "high-risk"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "yaml.risk_register_present",
+          "nl.risk_management"
+        ],
+        "criteria": "Compliant if documentation describes identified risks of the AI system, how they are evaluated and mitigated, and how the analysis is kept up to date. A gap if no such documentation exists.",
+        "search_terms": [
+          "risk management",
+          "risk register",
+          "risk assessment",
+          "mitigation",
+          "hazard",
+          "residual risk",
+          "established",
+          "implemented"
+        ],
+        "target_paths": [
+          "docs/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "yaml.risk_register_present",
+          "engine": "yaml",
+          "outcome": "fail",
+          "message": "Risk management documentation exists: none of ['docs/risk*.md', 'RISK*.md', 'docs/*risk_management*.md', 'risk_register*.yaml'] exists",
+          "citations": [],
+          "absence_check": false,
+          "on_fail": "gap"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "gap",
+        "rationale": "Risk management documentation exists: none of ['docs/risk*.md', 'RISK*.md', 'docs/*risk_management*.md', 'risk_register*.yaml'] exists",
+        "citations": [],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['yaml.risk_register_present', 'nl.risk_management'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "yaml.risk_register_present=fail",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 10(2)(a)",
+        "clause_id": "Art. 10(2)(a)",
+        "title": "Data and data governance",
+        "text": "Training, validation and testing data sets of high-risk AI systems shall be subject to data governance and management practices appropriate for the intended purpose of the high-risk AI system. Those practices shall concern in particular: (a) the relevant design choices;",
+        "source": "EU AI Act — core obligations for AI systems, Art. 10(2)(a)",
+        "source_quote": "Training, validation and testing data sets of high-risk AI systems shall be subject to data governance and management practices appropriate for the intended purpose of the high-risk AI system. Those practices shall concern in particular: (a) the relevant design choices;",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "validation",
+          "governance",
+          "management",
+          "high-risk",
+          "practices",
+          "training"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.data_design_choices"
+        ],
+        "criteria": "Compliant if training-data documentation explains the design choices (label definition, features, sampling).",
+        "search_terms": [
+          "design choices",
+          "label",
+          "features",
+          "datasheet",
+          "training data",
+          "validation",
+          "governance",
+          "management"
+        ],
+        "target_paths": [
+          "docs/",
+          "MODEL_CARD.md"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "docs/datasheet.md",
+          "start_line": 1,
+          "end_line": 33,
+          "text": "# Datasheet: TalentRank training data\n\n## Motivation\n\nThe dataset was created to train a model that ranks job applications by their similarity to previously\nsuccessful hires.\n\n## Composition\n\n41,800 historical applications (2019-2023) with CV text, structured profile fields and the final hiring\noutcome (hired / not hired), covering 312 job openings.\n\n## Collection process\n\nExported from the Acme applicant tracking system (Workday) in January 2024. The data was originally collected\nto manage recruitment for the respective openings.\n\n## Design choices\n\nLabel: 1 if the applicant was hired or reached the final interview, 0 otherwise. Features are extracted from the\nCV and the application form: years of experience, education level, skills match, employment gaps and age.\n\n## Preprocessing\n\nDuplicate applications were removed; CV text was normalised and tokenised.\n\n## Bias examination\n\nNot performed yet. A fairness analysis across gender and age groups is planned for model version 3.\n\n## Personal data\n\nThe raw dataset contains names, e-mail addresses and phone numbers; these are removed before training.",
+          "tool": "search_docs",
+          "score": 16.076
+        },
+        {
+          "id": "E2",
+          "file": "MODEL_CARD.md",
+          "start_line": 1,
+          "end_line": 27,
+          "text": "# Model card: TalentRank ranker\n\nModel version: 1.2.0\nLast updated: 2024-03-18\nOwner: People Analytics team\n\n## Intended use\n\nRanking job applications for recruiters at Acme Corp so that they can review the most relevant applicants\nfirst. Not intended for decisions about current employees (promotion, termination).\n\n## Training data\n\nHistorical applications from the Acme applicant tracking system (2019-2023). See `docs/datasheet.md`.\n\n## Performance\n\nEvaluated on a held-out set of 4,210 applications from 2023:\n\n- ROC AUC: 0.87\n- Accuracy at the 0.35 threshold: 0.81\n- Recall of later-hired candidates: 0.93\n\n## Limitations\n\nThe model learns from past hiring decisions and may reproduce their biases. Scores are not calibrated\nacross job families and should not be compared between different openings.",
+          "tool": "search_docs",
+          "score": 10.511
+        },
+        {
+          "id": "E3",
+          "file": "tests/test_model_quality.py",
+          "start_line": 1,
+          "end_line": 7,
+          "text": "\"\"\"Release gate: the ranker must keep its declared accuracy on the 2023 hold-out set.\"\"\"\nfrom talentrank.scoring import load_model\n\n\ndef test_auc_above_threshold(holdout):\n    model = load_model()\n    assert model.evaluate_auc(holdout) >= 0.85",
+          "tool": "search_docs",
+          "score": 8.83
+        },
+        {
+          "id": "E4",
+          "file": "MODEL_CARD.md",
+          "start_line": 10,
+          "end_line": 14,
+          "text": "first. Not intended for decisions about current employees (promotion, termination).\n\n## Training data\n\nHistorical applications from the Acme applicant tracking system (2019-2023). See `docs/datasheet.md`.",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E5",
+          "file": "MODEL_CARD.md",
+          "start_line": 12,
+          "end_line": 16,
+          "text": "## Training data\n\nHistorical applications from the Acme applicant tracking system (2019-2023). See `docs/datasheet.md`.\n\n## Performance",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E6",
+          "file": "README.md",
+          "start_line": 20,
+          "end_line": 24,
+          "text": "\nCVs and application forms contain personal data (name, e-mail address, phone number, work history,\neducation). See `PRIVACY.md` and `docs/datasheet.md`.\n\n## Running locally",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E7",
+          "file": "docs/architecture.md",
+          "start_line": 4,
+          "end_line": 8,
+          "text": "\n1. The careers portal posts the application (CV + form) to `POST /applications`.\n2. `scoring.py` pseudonymises the application, extracts features and scores it with the ranker.\n3. The decision (shortlisted / rejected) is written to the decision log and returned to the portal.\n4. Rejected applicants receive an e-mail through the mailer API; shortlisted applicants appear in the dashboard.",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E8",
+          "file": "docs/datasheet.md",
+          "start_line": 1,
+          "end_line": 3,
+          "text": "# Datasheet: TalentRank training data\n\n## Motivation",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "Data and data governance Training, validation and testing data sets of high-risk AI systems shall be subject to data governance and management practices appropriate for the intended purpose of the high-risk AI system. Those practices shall concern in particular: (a) the relevant design choices; design choices label features datasheet training data validation governance management"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "design\\ choices|label|features|datasheet|training\\ data|validation"
+          },
+          "summary": "12 matching lines in 6 files"
+        }
+      ],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "Keyword baseline: a compliance pattern of nl.data_design_choices matched.",
+        "citations": [
+          {
+            "file": "docs/datasheet.md",
+            "start_line": 18,
+            "end_line": 18,
+            "quote": "## Design choices",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 0.5,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.data_design_choices'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 8 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "compliant (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 10(2)(b)",
+        "clause_id": "Art. 10(2)(b)",
+        "title": "Data and data governance",
+        "text": "Training, validation and testing data sets of high-risk AI systems shall be subject to data governance and management practices appropriate for the intended purpose of the high-risk AI system. Those practices shall concern in particular: (b) data collection processes and the origin of data, and in the case of personal data, the original purpose of the data collection;",
+        "source": "EU AI Act — core obligations for AI systems, Art. 10(2)(b)",
+        "source_quote": "Training, validation and testing data sets of high-risk AI systems shall be subject to data governance and management practices appropriate for the intended purpose of the high-risk AI system. Those practices shall concern in particular: (b) data collection processes and the origin of data, and in the case of personal data, the original purpose of the data collection;",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk",
+          "processes_personal_data"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "validation",
+          "governance",
+          "management",
+          "collection",
+          "high-risk",
+          "practices"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.data_origin"
+        ],
+        "criteria": "Compliant if documentation states where the training data comes from, how it was collected and, for personal data, the purpose for which it was originally collected.",
+        "search_terms": [
+          "collection process",
+          "origin",
+          "collected",
+          "exported",
+          "source",
+          "provenance",
+          "validation",
+          "governance"
+        ],
+        "target_paths": [
+          "docs/",
+          "MODEL_CARD.md"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "docs/datasheet.md",
+          "start_line": 1,
+          "end_line": 33,
+          "text": "# Datasheet: TalentRank training data\n\n## Motivation\n\nThe dataset was created to train a model that ranks job applications by their similarity to previously\nsuccessful hires.\n\n## Composition\n\n41,800 historical applications (2019-2023) with CV text, structured profile fields and the final hiring\noutcome (hired / not hired), covering 312 job openings.\n\n## Collection process\n\nExported from the Acme applicant tracking system (Workday) in January 2024. The data was originally collected\nto manage recruitment for the respective openings.\n\n## Design choices\n\nLabel: 1 if the applicant was hired or reached the final interview, 0 otherwise. Features are extracted from the\nCV and the application form: years of experience, education level, skills match, employment gaps and age.\n\n## Preprocessing\n\nDuplicate applications were removed; CV text was normalised and tokenised.\n\n## Bias examination\n\nNot performed yet. A fairness analysis across gender and age groups is planned for model version 3.\n\n## Personal data\n\nThe raw dataset contains names, e-mail addresses and phone numbers; these are removed before training.",
+          "tool": "search_docs",
+          "score": 30.208
+        },
+        {
+          "id": "E2",
+          "file": "PRIVACY.md",
+          "start_line": 1,
+          "end_line": 14,
+          "text": "# Privacy notice for applicants\n\nAcme Corp (the controller) processes the personal data in your application (name, contact details, CV, work\nhistory and education) to assess your application for the vacancy you applied for.\n\nLegal basis: steps prior to entering into an employment contract (Art. 6(1)(b) GDPR) and our legitimate\ninterest in an efficient recruitment process (Art. 6(1)(f) GDPR).\n\nWe use an automated system (TalentRank) to rank applications.\n\nRetention: we keep application data for 6 months after the vacancy is closed, then delete it.\n\nYour rights: access, rectification, erasure, restriction of processing, objection and data portability.\nContact: privacy@acme.example",
+          "tool": "search_docs",
+          "score": 11.757
+        },
+        {
+          "id": "E3",
+          "file": "tests/test_model_quality.py",
+          "start_line": 1,
+          "end_line": 7,
+          "text": "\"\"\"Release gate: the ranker must keep its declared accuracy on the 2023 hold-out set.\"\"\"\nfrom talentrank.scoring import load_model\n\n\ndef test_auc_above_threshold(holdout):\n    model = load_model()\n    assert model.evaluate_auc(holdout) >= 0.85",
+          "tool": "search_docs",
+          "score": 8.83
+        },
+        {
+          "id": "E4",
+          "file": "MODEL_CARD.md",
+          "start_line": 1,
+          "end_line": 27,
+          "text": "# Model card: TalentRank ranker\n\nModel version: 1.2.0\nLast updated: 2024-03-18\nOwner: People Analytics team\n\n## Intended use\n\nRanking job applications for recruiters at Acme Corp so that they can review the most relevant applicants\nfirst. Not intended for decisions about current employees (promotion, termination).\n\n## Training data\n\nHistorical applications from the Acme applicant tracking system (2019-2023). See `docs/datasheet.md`.\n\n## Performance\n\nEvaluated on a held-out set of 4,210 applications from 2023:\n\n- ROC AUC: 0.87\n- Accuracy at the 0.35 threshold: 0.81\n- Recall of later-hired candidates: 0.93\n\n## Limitations\n\nThe model learns from past hiring decisions and may reproduce their biases. Scores are not calibrated\nacross job families and should not be compared between different openings.",
+          "tool": "search_docs",
+          "score": 8.53
+        },
+        {
+          "id": "E5",
+          "file": "docs/datasheet.md",
+          "start_line": 11,
+          "end_line": 15,
+          "text": "outcome (hired / not hired), covering 312 job openings.\n\n## Collection process\n\nExported from the Acme applicant tracking system (Workday) in January 2024. The data was originally collected",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E6",
+          "file": "docs/datasheet.md",
+          "start_line": 13,
+          "end_line": 17,
+          "text": "## Collection process\n\nExported from the Acme applicant tracking system (Workday) in January 2024. The data was originally collected\nto manage recruitment for the respective openings.\n",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E7",
+          "file": "infra/main.tf",
+          "start_line": 2,
+          "end_line": 6,
+          "text": "  required_providers {\n    aws = {\n      source  = \"hashicorp/aws\"\n      version = \"~> 5.0\"\n    }",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E8",
+          "file": "infra/main.tf",
+          "start_line": 12,
+          "end_line": 16,
+          "text": "}\n\nresource \"aws_kms_key\" \"data\" {\n  description         = \"TalentRank data key\"\n  enable_key_rotation = true",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "Data and data governance Training, validation and testing data sets of high-risk AI systems shall be subject to data governance and management practices appropriate for the intended purpose of the high-risk AI system. Those practices shall concern in particular: (b) data collection processes and the origin of data, and in the case of personal data, the original purpose of the data collection; collection process origin collected exported source provenance validation governance"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "collection\\ process|origin|collected|exported|source|provenance"
+          },
+          "summary": "14 matching lines in 3 files"
+        }
+      ],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "Keyword baseline: a compliance pattern of nl.data_origin matched.",
+        "citations": [
+          {
+            "file": "docs/datasheet.md",
+            "start_line": 13,
+            "end_line": 13,
+            "quote": "## Collection process",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 0.5,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.data_origin'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 8 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "compliant (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 10(2)(f)",
+        "clause_id": "Art. 10(2)(f)",
+        "title": "Data and data governance",
+        "text": "Training, validation and testing data sets of high-risk AI systems shall be subject to data governance and management practices appropriate for the intended purpose of the high-risk AI system. Those practices shall concern in particular: (f) examination in view of possible biases that are likely to affect the health and safety of persons, have a negative impact on fundamental rights or lead to ...",
+        "source": "EU AI Act — core obligations for AI systems, Art. 10(2)(f)",
+        "source_quote": "Training, validation and testing data sets of high-risk AI systems shall be subject to data governance and management practices appropriate for the intended purpose of the high-risk AI system. Those practices shall concern in particular: (f) examination in view of possible biases that are likely to affect the health and safety of persons, have a negative impact on fundamental rights or lead to discrimination prohibited under Union law.",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "discrimination",
+          "examination",
+          "fundamental",
+          "validation",
+          "governance",
+          "management"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.data_bias_examination"
+        ],
+        "criteria": "Compliant if documentation reports an examination of possible biases (e.g. fairness metrics across groups, known biases and mitigations). Non-compliant if it states the examination was not done. A gap if bias is not addressed at all.",
+        "search_terms": [
+          "bias",
+          "fairness",
+          "discrimination",
+          "gender",
+          "age",
+          "known biases",
+          "mitigation",
+          "examination"
+        ],
+        "target_paths": [
+          "docs/",
+          "MODEL_CARD.md"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "docs/datasheet.md",
+          "start_line": 1,
+          "end_line": 33,
+          "text": "# Datasheet: TalentRank training data\n\n## Motivation\n\nThe dataset was created to train a model that ranks job applications by their similarity to previously\nsuccessful hires.\n\n## Composition\n\n41,800 historical applications (2019-2023) with CV text, structured profile fields and the final hiring\noutcome (hired / not hired), covering 312 job openings.\n\n## Collection process\n\nExported from the Acme applicant tracking system (Workday) in January 2024. The data was originally collected\nto manage recruitment for the respective openings.\n\n## Design choices\n\nLabel: 1 if the applicant was hired or reached the final interview, 0 otherwise. Features are extracted from the\nCV and the application form: years of experience, education level, skills match, employment gaps and age.\n\n## Preprocessing\n\nDuplicate applications were removed; CV text was normalised and tokenised.\n\n## Bias examination\n\nNot performed yet. A fairness analysis across gender and age groups is planned for model version 3.\n\n## Personal data\n\nThe raw dataset contains names, e-mail addresses and phone numbers; these are removed before training.",
+          "tool": "search_docs",
+          "score": 22.0
+        },
+        {
+          "id": "E2",
+          "file": "tests/test_model_quality.py",
+          "start_line": 1,
+          "end_line": 7,
+          "text": "\"\"\"Release gate: the ranker must keep its declared accuracy on the 2023 hold-out set.\"\"\"\nfrom talentrank.scoring import load_model\n\n\ndef test_auc_above_threshold(holdout):\n    model = load_model()\n    assert model.evaluate_auc(holdout) >= 0.85",
+          "tool": "search_docs",
+          "score": 8.83
+        },
+        {
+          "id": "E3",
+          "file": "MODEL_CARD.md",
+          "start_line": 1,
+          "end_line": 27,
+          "text": "# Model card: TalentRank ranker\n\nModel version: 1.2.0\nLast updated: 2024-03-18\nOwner: People Analytics team\n\n## Intended use\n\nRanking job applications for recruiters at Acme Corp so that they can review the most relevant applicants\nfirst. Not intended for decisions about current employees (promotion, termination).\n\n## Training data\n\nHistorical applications from the Acme applicant tracking system (2019-2023). See `docs/datasheet.md`.\n\n## Performance\n\nEvaluated on a held-out set of 4,210 applications from 2023:\n\n- ROC AUC: 0.87\n- Accuracy at the 0.35 threshold: 0.81\n- Recall of later-hired candidates: 0.93\n\n## Limitations\n\nThe model learns from past hiring decisions and may reproduce their biases. Scores are not calibrated\nacross job families and should not be compared between different openings.",
+          "tool": "search_docs",
+          "score": 8.53
+        },
+        {
+          "id": "E4",
+          "file": "PRIVACY.md",
+          "start_line": 1,
+          "end_line": 14,
+          "text": "# Privacy notice for applicants\n\nAcme Corp (the controller) processes the personal data in your application (name, contact details, CV, work\nhistory and education) to assess your application for the vacancy you applied for.\n\nLegal basis: steps prior to entering into an employment contract (Art. 6(1)(b) GDPR) and our legitimate\ninterest in an efficient recruitment process (Art. 6(1)(f) GDPR).\n\nWe use an automated system (TalentRank) to rank applications.\n\nRetention: we keep application data for 6 months after the vacancy is closed, then delete it.\n\nYour rights: access, rectification, erasure, restriction of processing, objection and data portability.\nContact: privacy@acme.example",
+          "tool": "search_docs",
+          "score": 6.748
+        },
+        {
+          "id": "E5",
+          "file": "MODEL_CARD.md",
+          "start_line": 24,
+          "end_line": 27,
+          "text": "## Limitations\n\nThe model learns from past hiring decisions and may reproduce their biases. Scores are not calibrated\nacross job families and should not be compared between different openings.",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E6",
+          "file": "docs/adr/0001-gradient-boosting-ranker.md",
+          "start_line": 6,
+          "end_line": 10,
+          "text": "\nRecruiters need a ranked shortlist for openings that receive hundreds of applications. The model must be fast\nto retrain every quarter and its scores must be explainable to the hiring manager.\n\n## Decision",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E7",
+          "file": "docs/datasheet.md",
+          "start_line": 14,
+          "end_line": 18,
+          "text": "\nExported from the Acme applicant tracking system (Workday) in January 2024. The data was originally collected\nto manage recruitment for the respective openings.\n\n## Design choices",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E8",
+          "file": "docs/datasheet.md",
+          "start_line": 19,
+          "end_line": 23,
+          "text": "\nLabel: 1 if the applicant was hired or reached the final interview, 0 otherwise. Features are extracted from the\nCV and the application form: years of experience, education level, skills match, employment gaps and age.\n\n## Preprocessing",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "Data and data governance Training, validation and testing data sets of high-risk AI systems shall be subject to data governance and management practices appropriate for the intended purpose of the high-risk AI system. Those practices shall concern in particular: (f) examination in view of possible biases that are likely to affect the health and safety of persons, have a negative impact on fundamental rights or lead to ... bias fairness discrimination gender age known biases mitigation examination"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "bias|fairness|discrimination|gender|age|known\\ biases"
+          },
+          "summary": "11 matching lines in 6 files"
+        }
+      ],
+      "verdict": {
+        "status": "non_compliant",
+        "rationale": "Keyword baseline: a violation pattern of nl.data_bias_examination matched.",
+        "citations": [
+          {
+            "file": "docs/datasheet.md",
+            "start_line": 29,
+            "end_line": 29,
+            "quote": "Not performed yet. A fairness analysis across gender and age groups is planned for model version 3.",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 0.5,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.data_bias_examination'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 8 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "non_compliant (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 11(1)",
+        "clause_id": "Art. 11(1)",
+        "title": "Technical documentation",
+        "text": "The technical documentation of a high-risk AI system shall be drawn up before that system is placed on the market or put into service and shall be kept up-to date.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 11(1)",
+        "source_quote": "The technical documentation of a high-risk AI system shall be drawn up before that system is placed on the market or put into service and shall be kept up-to date.",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "documentation",
+          "technical",
+          "high-risk",
+          "before",
+          "placed",
+          "drawn"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "yaml.model_card_present",
+          "yaml.model_card_current"
+        ],
+        "criteria": "The technical documentation of a high-risk AI system shall be drawn up before that system is placed on the market or put into service and shall be kept up-to date.",
+        "search_terms": [
+          "documentation",
+          "technical",
+          "high-risk",
+          "before",
+          "placed",
+          "drawn"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "yaml.model_card_present",
+          "engine": "yaml",
+          "outcome": "pass",
+          "message": "Model card with the required sections: MODEL_CARD.md has all required sections",
+          "citations": [
+            {
+              "file": "MODEL_CARD.md",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "## Intended use",
+              "verified": false,
+              "note": ""
+            },
+            {
+              "file": "MODEL_CARD.md",
+              "start_line": 24,
+              "end_line": 24,
+              "quote": "## Limitations",
+              "verified": false,
+              "note": ""
+            },
+            {
+              "file": "MODEL_CARD.md",
+              "start_line": 12,
+              "end_line": 12,
+              "quote": "## Training data",
+              "verified": false,
+              "note": ""
+            },
+            {
+              "file": "MODEL_CARD.md",
+              "start_line": 16,
+              "end_line": 16,
+              "quote": "## Performance",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "gap"
+        },
+        {
+          "rule_id": "yaml.model_card_current",
+          "engine": "yaml",
+          "outcome": "fail",
+          "message": "Model card matches the deployed model version: MODEL_CARD.md says '1.2.0' but config/model.yaml says '2.0.0'",
+          "citations": [
+            {
+              "file": "MODEL_CARD.md",
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "Model version: 1.2.0",
+              "verified": false,
+              "note": ""
+            },
+            {
+              "file": "config/model.yaml",
+              "start_line": 3,
+              "end_line": 3,
+              "quote": "version: 2.0.0",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "non_compliant",
+        "rationale": "Model card matches the deployed model version: MODEL_CARD.md says '1.2.0' but config/model.yaml says '2.0.0'",
+        "citations": [
+          {
+            "file": "MODEL_CARD.md",
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "Model version: 1.2.0",
+            "verified": true,
+            "note": ""
+          },
+          {
+            "file": "config/model.yaml",
+            "start_line": 3,
+            "end_line": 3,
+            "quote": "version: 2.0.0",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['yaml.model_card_present', 'yaml.model_card_current'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "yaml.model_card_present=pass; yaml.model_card_current=fail",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 12(1)",
+        "clause_id": "Art. 12(1)",
+        "title": "Record-keeping",
+        "text": "High-risk AI systems shall technically allow for the automatic recording of events (logs) over the lifetime of the system.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 12(1)",
+        "source_quote": "High-risk AI systems shall technically allow for the automatic recording of events (logs) over the lifetime of the system.",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "technically",
+          "high-risk",
+          "automatic",
+          "recording",
+          "lifetime",
+          "events"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.decision_logging"
+        ],
+        "criteria": "Compliant if code automatically writes a log record for every decision/output with at least a timestamp and enough data to trace it (model version, input reference or identifier, output). Name the fields that are logged. A gap if no such logging exists.",
+        "search_terms": [
+          "audit log",
+          "log_decision",
+          "logger",
+          "logging",
+          "decision log",
+          "model_version",
+          "timestamp",
+          "technically"
+        ],
+        "target_paths": [
+          "src/",
+          "config/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "src/talentrank/audit_log.py",
+          "start_line": 1,
+          "end_line": 19,
+          "text": "\"\"\"Decision log: one JSON line per automated screening decision.\"\"\"\nimport json\nimport logging\nfrom datetime import datetime, timezone\n\nlogger = logging.getLogger(\"talentrank.decisions\")\n\n\ndef log_decision(application: dict, score: float, decision: str, model_version: str) -> None:\n    record = {\n        \"timestamp\": datetime.now(timezone.utc).isoformat(),\n        \"job_id\": application[\"job_id\"],\n        \"applicant_email\": application[\"email\"],\n        \"applicant_name\": application[\"full_name\"],\n        \"score\": round(score, 4),\n        \"decision\": decision,\n        \"model_version\": model_version,\n    }\n    logger.info(json.dumps(record))",
+          "tool": "search_docs",
+          "score": 17.419
+        },
+        {
+          "id": "E2",
+          "file": "src/talentrank/api.py",
+          "start_line": 1,
+          "end_line": 27,
+          "text": "\"\"\"REST API of TalentRank (FastAPI).\"\"\"\nfrom fastapi import FastAPI, UploadFile\n\nfrom .audit_log import log_decision\nfrom .notifications import send_rejection\nfrom .scoring import load_model, score_application\n\napp = FastAPI(title=\"TalentRank\")\nmodel = load_model()\nREJECTION_THRESHOLD = model.config[\"rejection_threshold\"]\n\n\n@app.post(\"/applications\")\nasync def submit_application(job_id: str, cv: UploadFile, email: str, full_name: str):\n    application = {\"job_id\": job_id, \"email\": email, \"full_name\": full_name, \"cv\": await cv.read()}\n    score = score_application(model, application)\n    decision = \"rejected\" if score < REJECTION_THRESHOLD else \"shortlisted\"\n    log_decision(application, score, decision, model.version)\n    if decision == \"rejected\":\n        # Rejections are final: the applicant is notified immediately, no recruiter review.\n        send_rejection(email, full_name, job_id)\n    return {\"decision\": decision, \"score\": round(score, 3)}\n\n\n@app.get(\"/jobs/{job_id}/shortlist\")\nasync def shortlist(job_id: str, limit: int = 20):\n    return {\"job_id\": job_id, \"candidates\": model.top_candidates(job_id, limit)}",
+          "tool": "search_docs",
+          "score": 7.143
+        },
+        {
+          "id": "E3",
+          "file": "README.md",
+          "start_line": 1,
+          "end_line": 27,
+          "text": "# TalentRank — AI-assisted candidate screening\n\nTalentRank screens and ranks job applications for recruiters at Acme Corp. Applicants upload a CV through the\ncareers portal; a gradient-boosting model scores every application against the job profile and the ranked\nshortlist is shown to recruiters in the TalentRank dashboard.\n\nApplications that score below the rejection threshold (0.35) are rejected automatically and the applicant\nreceives a rejection e-mail.\n\n## Components\n\n- `src/talentrank/api.py` — REST API used by the careers portal and the recruiter dashboard\n- `src/talentrank/scoring.py` — feature extraction and model scoring\n- `src/talentrank/audit_log.py` — decision log\n- `src/talentrank/notifications.py` — e-mails to applicants\n- `infra/` — AWS infrastructure (Terraform)\n- `k8s/` — Kubernetes deployment\n\n## Data\n\nCVs and application forms contain personal data (name, e-mail address, phone number, work history,\neducation). See `PRIVACY.md` and `docs/datasheet.md`.\n\n## Running locally\n\n    pip install -r requirements.txt\n    uvicorn talentrank.api:app --reload",
+          "tool": "search_docs",
+          "score": 7.022
+        },
+        {
+          "id": "E4",
+          "file": "config/settings.py",
+          "start_line": 1,
+          "end_line": 7,
+          "text": "\"\"\"Runtime settings for TalentRank.\"\"\"\nimport os\n\nDATABASE_URL = os.environ.get(\"DATABASE_URL\", \"postgresql://talentrank@db:5432/talentrank\")\nEMAIL_PROVIDER_URL = \"https://api.mailer.example.com/v3/send\"\nEMAIL_API_KEY = \"tr_live_9f8e7d6c5b4a39281706\"\nAUDIT_LOG_NAME = \"talentrank.decisions\"",
+          "tool": "search_docs",
+          "score": 5.193
+        },
+        {
+          "id": "E5",
+          "file": "tests/test_model_quality.py",
+          "start_line": 1,
+          "end_line": 7,
+          "text": "\"\"\"Release gate: the ranker must keep its declared accuracy on the 2023 hold-out set.\"\"\"\nfrom talentrank.scoring import load_model\n\n\ndef test_auc_above_threshold(holdout):\n    model = load_model()\n    assert model.evaluate_auc(holdout) >= 0.85",
+          "tool": "search_docs",
+          "score": 5.162
+        },
+        {
+          "id": "E6",
+          "file": "README.md",
+          "start_line": 12,
+          "end_line": 16,
+          "text": "- `src/talentrank/api.py` — REST API used by the careers portal and the recruiter dashboard\n- `src/talentrank/scoring.py` — feature extraction and model scoring\n- `src/talentrank/audit_log.py` — decision log\n- `src/talentrank/notifications.py` — e-mails to applicants\n- `infra/` — AWS infrastructure (Terraform)",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E7",
+          "file": "docs/architecture.md",
+          "start_line": 5,
+          "end_line": 9,
+          "text": "1. The careers portal posts the application (CV + form) to `POST /applications`.\n2. `scoring.py` pseudonymises the application, extracts features and scores it with the ranker.\n3. The decision (shortlisted / rejected) is written to the decision log and returned to the portal.\n4. Rejected applicants receive an e-mail through the mailer API; shortlisted applicants appear in the dashboard.\n",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E8",
+          "file": "docs/architecture.md",
+          "start_line": 11,
+          "end_line": 15,
+          "text": "\nThe API runs on Kubernetes (2 replicas) behind an AWS application load balancer. CVs are stored in S3, the\napplicant database is PostgreSQL on RDS and decision logs go to CloudWatch Logs.\n\n## Operations",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "Record-keeping High-risk AI systems shall technically allow for the automatic recording of events (logs) over the lifetime of the system. audit log log_decision logger logging decision log model_version timestamp technically"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "audit\\ log|log_decision|logger|logging|decision\\ log|model_version"
+          },
+          "summary": "11 matching lines in 4 files"
+        }
+      ],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "Keyword baseline: a compliance pattern of nl.decision_logging matched.",
+        "citations": [
+          {
+            "file": "src/talentrank/audit_log.py",
+            "start_line": 9,
+            "end_line": 9,
+            "quote": "def log_decision(application: dict, score: float, decision: str, model_version: str) -> None:",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 0.5,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.decision_logging'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 8 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "compliant (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 13(2)",
+        "clause_id": "Art. 13(2)",
+        "title": "Transparency and provision of information to deployers",
+        "text": "High-risk AI systems shall be accompanied by instructions for use in an appropriate digital format or otherwise that include concise, complete, correct and clear information that is relevant, accessible and comprehensible to deployers.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 13(2)",
+        "source_quote": "High-risk AI systems shall be accompanied by instructions for use in an appropriate digital format or otherwise that include concise, complete, correct and clear information that is relevant, accessible and comprehensible to deployers.",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "comprehensible",
+          "instructions",
+          "accompanied",
+          "information",
+          "accessible",
+          "high-risk"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "yaml.instructions_for_use_present"
+        ],
+        "criteria": "High-risk AI systems shall be accompanied by instructions for use in an appropriate digital format or otherwise that include concise, complete, correct and clear information that is relevant, accessible and comprehensible to deployers.",
+        "search_terms": [
+          "comprehensible",
+          "instructions",
+          "accompanied",
+          "information",
+          "accessible",
+          "high-risk"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "yaml.instructions_for_use_present",
+          "engine": "yaml",
+          "outcome": "fail",
+          "message": "Instructions for use for deployers: none of ['docs/instructions_for_use*.md', 'INSTRUCTIONS_FOR_USE.md', 'docs/deployer_guide*.md'] exists",
+          "citations": [],
+          "absence_check": false,
+          "on_fail": "gap"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "gap",
+        "rationale": "Instructions for use for deployers: none of ['docs/instructions_for_use*.md', 'INSTRUCTIONS_FOR_USE.md', 'docs/deployer_guide*.md'] exists",
+        "citations": [],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['yaml.instructions_for_use_present'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "yaml.instructions_for_use_present=fail",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 14(4)(d)",
+        "clause_id": "Art. 14(4)(d)",
+        "title": "Human oversight",
+        "text": "The high-risk AI system shall be provided to the deployer in such a way that natural persons to whom human oversight is assigned are enabled, as appropriate and proportionate: (d) to decide, in any particular situation, not to use the high-risk AI system or to otherwise disregard, override or reverse the output of the high-risk AI system;",
+        "source": "EU AI Act — core obligations for AI systems, Art. 14(4)(d)",
+        "source_quote": "The high-risk AI system shall be provided to the deployer in such a way that natural persons to whom human oversight is assigned are enabled, as appropriate and proportionate: (d) to decide, in any particular situation, not to use the high-risk AI system or to otherwise disregard, override or reverse the output of the high-risk AI system;",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "proportionate",
+          "high-risk",
+          "oversight",
+          "situation",
+          "otherwise",
+          "disregard"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.human_override"
+        ],
+        "criteria": "Compliant if code or documented procedures let a person review and override/reverse an individual decision (review queue, override endpoint, hand-over to a human). Non-compliant if documentation or code states that decisions take effect without human review or are final.",
+        "search_terms": [
+          "override",
+          "review",
+          "reverse",
+          "appeal",
+          "manual review",
+          "human review",
+          "final",
+          "handover"
+        ],
+        "target_paths": [
+          "src/",
+          "docs/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "docs/adr/0002-automatic-rejection.md",
+          "start_line": 1,
+          "end_line": 16,
+          "text": "# ADR 0002: Automatic rejection of low-scoring applications\n\nStatus: accepted (2024-02-14)\n\n## Context\n\nRecruiters spend most of their time on applications that are clearly not a fit. Time-to-hire must go down by 30%.\n\n## Decision\n\nApplications scoring below 0.35 are rejected automatically. Rejections are final and are sent to the applicant\nwithout human review. Recruiters only see the shortlisted candidates.\n\n## Consequences\n\nRecruiters no longer see rejected applications, so a wrong rejection cannot be noticed or reversed.",
+          "tool": "search_docs",
+          "score": 9.569
+        },
+        {
+          "id": "E2",
+          "file": "src/talentrank/notifications.py",
+          "start_line": 1,
+          "end_line": 19,
+          "text": "\"\"\"E-mails sent to applicants.\"\"\"\nimport requests\n\nfrom config.settings import EMAIL_API_KEY, EMAIL_PROVIDER_URL\n\nREJECTION_TEMPLATE = (\n    \"Dear {name},\\n\\nThank you for applying for position {job_id}. After careful review, we will not move \"\n    \"forward with your application. This decision is final and cannot be appealed.\\n\\nAcme Recruiting\"\n)\n\n\ndef send_rejection(email: str, name: str, job_id: str) -> None:\n    body = REJECTION_TEMPLATE.format(name=name, job_id=job_id)\n    requests.post(\n        EMAIL_PROVIDER_URL,\n        headers={\"Authorization\": f\"Bearer {EMAIL_API_KEY}\"},\n        json={\"to\": email, \"subject\": \"Your application\", \"text\": body},\n        timeout=10,\n    )",
+          "tool": "search_docs",
+          "score": 7.977
+        },
+        {
+          "id": "E3",
+          "file": "docs/datasheet.md",
+          "start_line": 1,
+          "end_line": 33,
+          "text": "# Datasheet: TalentRank training data\n\n## Motivation\n\nThe dataset was created to train a model that ranks job applications by their similarity to previously\nsuccessful hires.\n\n## Composition\n\n41,800 historical applications (2019-2023) with CV text, structured profile fields and the final hiring\noutcome (hired / not hired), covering 312 job openings.\n\n## Collection process\n\nExported from the Acme applicant tracking system (Workday) in January 2024. The data was originally collected\nto manage recruitment for the respective openings.\n\n## Design choices\n\nLabel: 1 if the applicant was hired or reached the final interview, 0 otherwise. Features are extracted from the\nCV and the application form: years of experience, education level, skills match, employment gaps and age.\n\n## Preprocessing\n\nDuplicate applications were removed; CV text was normalised and tokenised.\n\n## Bias examination\n\nNot performed yet. A fairness analysis across gender and age groups is planned for model version 3.\n\n## Personal data\n\nThe raw dataset contains names, e-mail addresses and phone numbers; these are removed before training.",
+          "tool": "search_docs",
+          "score": 6.456
+        },
+        {
+          "id": "E4",
+          "file": "MODEL_CARD.md",
+          "start_line": 1,
+          "end_line": 27,
+          "text": "# Model card: TalentRank ranker\n\nModel version: 1.2.0\nLast updated: 2024-03-18\nOwner: People Analytics team\n\n## Intended use\n\nRanking job applications for recruiters at Acme Corp so that they can review the most relevant applicants\nfirst. Not intended for decisions about current employees (promotion, termination).\n\n## Training data\n\nHistorical applications from the Acme applicant tracking system (2019-2023). See `docs/datasheet.md`.\n\n## Performance\n\nEvaluated on a held-out set of 4,210 applications from 2023:\n\n- ROC AUC: 0.87\n- Accuracy at the 0.35 threshold: 0.81\n- Recall of later-hired candidates: 0.93\n\n## Limitations\n\nThe model learns from past hiring decisions and may reproduce their biases. Scores are not calibrated\nacross job families and should not be compared between different openings.",
+          "tool": "search_docs",
+          "score": 5.96
+        },
+        {
+          "id": "E5",
+          "file": "docs/architecture.md",
+          "start_line": 1,
+          "end_line": 18,
+          "text": "# TalentRank architecture\n\n## Request flow\n\n1. The careers portal posts the application (CV + form) to `POST /applications`.\n2. `scoring.py` pseudonymises the application, extracts features and scores it with the ranker.\n3. The decision (shortlisted / rejected) is written to the decision log and returned to the portal.\n4. Rejected applicants receive an e-mail through the mailer API; shortlisted applicants appear in the dashboard.\n\n## Deployment\n\nThe API runs on Kubernetes (2 replicas) behind an AWS application load balancer. CVs are stored in S3, the\napplicant database is PostgreSQL on RDS and decision logs go to CloudWatch Logs.\n\n## Operations\n\nAutomated screening runs continuously. There is no manual switch to pause automated screening; disabling it\nrequires a redeploy of the API with a new configuration.",
+          "tool": "search_docs",
+          "score": 4.412
+        },
+        {
+          "id": "E6",
+          "file": "MODEL_CARD.md",
+          "start_line": 7,
+          "end_line": 11,
+          "text": "## Intended use\n\nRanking job applications for recruiters at Acme Corp so that they can review the most relevant applicants\nfirst. Not intended for decisions about current employees (promotion, termination).\n",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E7",
+          "file": "docs/adr/0002-automatic-rejection.md",
+          "start_line": 10,
+          "end_line": 14,
+          "text": "\nApplications scoring below 0.35 are rejected automatically. Rejections are final and are sent to the applicant\nwithout human review. Recruiters only see the shortlisted candidates.\n\n## Consequences",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E8",
+          "file": "docs/adr/0002-automatic-rejection.md",
+          "start_line": 14,
+          "end_line": 16,
+          "text": "## Consequences\n\nRecruiters no longer see rejected applications, so a wrong rejection cannot be noticed or reversed.",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "Human oversight The high-risk AI system shall be provided to the deployer in such a way that natural persons to whom human oversight is assigned are enabled, as appropriate and proportionate: (d) to decide, in any particular situation, not to use the high-risk AI system or to otherwise disregard, override or reverse the output of the high-risk AI system; override review reverse appeal manual review human review final handover"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "override|review|reverse|appeal|manual\\ review|human\\ review"
+          },
+          "summary": "6 matching lines in 4 files"
+        }
+      ],
+      "verdict": {
+        "status": "non_compliant",
+        "rationale": "Keyword baseline: a violation pattern of nl.human_override matched.",
+        "citations": [
+          {
+            "file": "docs/adr/0002-automatic-rejection.md",
+            "start_line": 11,
+            "end_line": 11,
+            "quote": "Applications scoring below 0.35 are rejected automatically. Rejections are final and are sent to the applicant",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 0.5,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.human_override'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 8 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "non_compliant (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 14(4)(e)",
+        "clause_id": "Art. 14(4)(e)",
+        "title": "Human oversight",
+        "text": "The high-risk AI system shall be provided to the deployer in such a way that natural persons to whom human oversight is assigned are enabled, as appropriate and proportionate: (e) to intervene in the operation of the high-risk AI system or interrupt the system through a 'stop' button or a similar procedure that allows the system to come to a halt in a safe state.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 14(4)(e)",
+        "source_quote": "The high-risk AI system shall be provided to the deployer in such a way that natural persons to whom human oversight is assigned are enabled, as appropriate and proportionate: (e) to intervene in the operation of the high-risk AI system or interrupt the system through a 'stop' button or a similar procedure that allows the system to come to a halt in a safe state.",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "proportionate",
+          "high-risk",
+          "oversight",
+          "intervene",
+          "operation",
+          "interrupt"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.stop_mechanism"
+        ],
+        "criteria": "Compliant if there is a switch (configuration flag, feature flag, admin endpoint, documented runbook) that stops automated processing and falls back to a safe state without a redeploy. Non-compliant if documentation says no such switch exists. A gap if nothing is found.",
+        "search_terms": [
+          "kill switch",
+          "feature flag",
+          "enabled",
+          "disable",
+          "pause",
+          "stop",
+          "halt",
+          "redeploy"
+        ],
+        "target_paths": [
+          "src/",
+          "config/",
+          "docs/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "docs/architecture.md",
+          "start_line": 1,
+          "end_line": 18,
+          "text": "# TalentRank architecture\n\n## Request flow\n\n1. The careers portal posts the application (CV + form) to `POST /applications`.\n2. `scoring.py` pseudonymises the application, extracts features and scores it with the ranker.\n3. The decision (shortlisted / rejected) is written to the decision log and returned to the portal.\n4. Rejected applicants receive an e-mail through the mailer API; shortlisted applicants appear in the dashboard.\n\n## Deployment\n\nThe API runs on Kubernetes (2 replicas) behind an AWS application load balancer. CVs are stored in S3, the\napplicant database is PostgreSQL on RDS and decision logs go to CloudWatch Logs.\n\n## Operations\n\nAutomated screening runs continuously. There is no manual switch to pause automated screening; disabling it\nrequires a redeploy of the API with a new configuration.",
+          "tool": "search_docs",
+          "score": 17.647
+        },
+        {
+          "id": "E2",
+          "file": "README.md",
+          "start_line": 1,
+          "end_line": 27,
+          "text": "# TalentRank — AI-assisted candidate screening\n\nTalentRank screens and ranks job applications for recruiters at Acme Corp. Applicants upload a CV through the\ncareers portal; a gradient-boosting model scores every application against the job profile and the ranked\nshortlist is shown to recruiters in the TalentRank dashboard.\n\nApplications that score below the rejection threshold (0.35) are rejected automatically and the applicant\nreceives a rejection e-mail.\n\n## Components\n\n- `src/talentrank/api.py` — REST API used by the careers portal and the recruiter dashboard\n- `src/talentrank/scoring.py` — feature extraction and model scoring\n- `src/talentrank/audit_log.py` — decision log\n- `src/talentrank/notifications.py` — e-mails to applicants\n- `infra/` — AWS infrastructure (Terraform)\n- `k8s/` — Kubernetes deployment\n\n## Data\n\nCVs and application forms contain personal data (name, e-mail address, phone number, work history,\neducation). See `PRIVACY.md` and `docs/datasheet.md`.\n\n## Running locally\n\n    pip install -r requirements.txt\n    uvicorn talentrank.api:app --reload",
+          "tool": "search_docs",
+          "score": 5.07
+        },
+        {
+          "id": "E3",
+          "file": "k8s/deployment.yaml",
+          "start_line": 1,
+          "end_line": 36,
+          "text": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: talentrank-api\n  namespace: talentrank\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: talentrank-api\n  template:\n    metadata:\n      labels:\n        app: talentrank-api\n    spec:\n      securityContext:\n        runAsNonRoot: true\n        runAsUser: 10001\n      containers:\n        - name: api\n          image: registry.acme.example/talentrank-api:2.0.0\n          ports:\n            - containerPort: 8000\n          env:\n            - name: DATABASE_URL\n              valueFrom:\n                secretKeyRef:\n                  name: talentrank-db\n                  key: url\n          resources:\n            limits:\n              cpu: \"1\"\n              memory: 1Gi\n          securityContext:\n            allowPrivilegeEscalation: false\n            readOnlyRootFilesystem: true",
+          "tool": "search_docs",
+          "score": 4.967
+        },
+        {
+          "id": "E4",
+          "file": "src/talentrank/__init__.py",
+          "start_line": 1,
+          "end_line": 1,
+          "text": "\"\"\"TalentRank: AI-assisted candidate screening.\"\"\"",
+          "tool": "search_docs",
+          "score": 4.369
+        },
+        {
+          "id": "E5",
+          "file": "docs/architecture.md",
+          "start_line": 15,
+          "end_line": 18,
+          "text": "## Operations\n\nAutomated screening runs continuously. There is no manual switch to pause automated screening; disabling it\nrequires a redeploy of the API with a new configuration.",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "Human oversight The high-risk AI system shall be provided to the deployer in such a way that natural persons to whom human oversight is assigned are enabled, as appropriate and proportionate: (e) to intervene in the operation of the high-risk AI system or interrupt the system through a 'stop' button or a similar procedure that allows the system to come to a halt in a safe state. kill switch feature flag enabled disable pause stop halt redeploy"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "kill\\ switch|feature\\ flag|enabled|disable|pause|stop"
+          },
+          "summary": "1 matching lines in 1 files"
+        }
+      ],
+      "verdict": {
+        "status": "non_compliant",
+        "rationale": "Keyword baseline: a violation pattern of nl.stop_mechanism matched.",
+        "citations": [
+          {
+            "file": "docs/architecture.md",
+            "start_line": 17,
+            "end_line": 17,
+            "quote": "Automated screening runs continuously. There is no manual switch to pause automated screening; disabling it",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 0.5,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.stop_mechanism'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 5 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "non_compliant (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 15(3)",
+        "clause_id": "Art. 15(3)",
+        "title": "Accuracy, robustness and cybersecurity",
+        "text": "The levels of accuracy and the relevant accuracy metrics of high-risk AI systems shall be declared in the accompanying instructions of use.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 15(3)",
+        "source_quote": "The levels of accuracy and the relevant accuracy metrics of high-risk AI systems shall be declared in the accompanying instructions of use.",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "accompanying",
+          "instructions",
+          "high-risk",
+          "accuracy",
+          "declared",
+          "metrics"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "yaml.instructions_for_use_present",
+          "nl.accuracy_declared"
+        ],
+        "criteria": "Compliant if documentation states accuracy levels with the metric names and values (e.g. AUC, accuracy, F1).",
+        "search_terms": [
+          "accuracy",
+          "AUC",
+          "F1",
+          "precision",
+          "recall",
+          "performance",
+          "evaluation",
+          "accompanying"
+        ],
+        "target_paths": [
+          "MODEL_CARD.md",
+          "docs/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "yaml.instructions_for_use_present",
+          "engine": "yaml",
+          "outcome": "fail",
+          "message": "Instructions for use for deployers: none of ['docs/instructions_for_use*.md', 'INSTRUCTIONS_FOR_USE.md', 'docs/deployer_guide*.md'] exists",
+          "citations": [],
+          "absence_check": false,
+          "on_fail": "gap"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "gap",
+        "rationale": "Instructions for use for deployers: none of ['docs/instructions_for_use*.md', 'INSTRUCTIONS_FOR_USE.md', 'docs/deployer_guide*.md'] exists",
+        "citations": [],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['yaml.instructions_for_use_present', 'nl.accuracy_declared'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "yaml.instructions_for_use_present=fail",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 15(5)",
+        "clause_id": "Art. 15(5)",
+        "title": "Accuracy, robustness and cybersecurity",
+        "text": "High-risk AI systems shall be resilient against attempts by unauthorised third parties to alter their use, outputs or performance by exploiting system vulnerabilities.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 15(5)",
+        "source_quote": "High-risk AI systems shall be resilient against attempts by unauthorised third parties to alter their use, outputs or performance by exploiting system vulnerabilities.",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "vulnerabilities",
+          "unauthorised",
+          "performance",
+          "exploiting",
+          "high-risk",
+          "resilient"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "rego.db_not_public",
+          "rego.no_open_ingress",
+          "nl.accuracy_declared"
+        ],
+        "criteria": "Compliant if documentation states accuracy levels with the metric names and values (e.g. AUC, accuracy, F1).",
+        "search_terms": [
+          "accuracy",
+          "AUC",
+          "F1",
+          "precision",
+          "recall",
+          "performance",
+          "evaluation",
+          "vulnerabilities"
+        ],
+        "target_paths": [
+          "MODEL_CARD.md",
+          "docs/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "rego.db_not_public",
+          "engine": "rego",
+          "outcome": "fail",
+          "message": "aws_db_instance.applicants is publicly accessible",
+          "citations": [
+            {
+              "file": "infra/main.tf",
+              "start_line": 54,
+              "end_line": 54,
+              "quote": "publicly_accessible         = true",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        },
+        {
+          "rule_id": "rego.no_open_ingress",
+          "engine": "rego",
+          "outcome": "fail",
+          "message": "aws_security_group.db allows ports 5432-5432 from the whole internet",
+          "citations": [
+            {
+              "file": "infra/main.tf",
+              "start_line": 68,
+              "end_line": 68,
+              "quote": "cidr_blocks = [\"0.0.0.0/0\"]",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "non_compliant",
+        "rationale": "aws_db_instance.applicants is publicly accessible | aws_security_group.db allows ports 5432-5432 from the whole internet",
+        "citations": [
+          {
+            "file": "infra/main.tf",
+            "start_line": 54,
+            "end_line": 54,
+            "quote": "publicly_accessible         = true",
+            "verified": true,
+            "note": ""
+          },
+          {
+            "file": "infra/main.tf",
+            "start_line": 68,
+            "end_line": 68,
+            "quote": "cidr_blocks = [\"0.0.0.0/0\"]",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['rego.db_not_public', 'rego.no_open_ingress', 'nl.accuracy_declared'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "rego.db_not_public=fail; rego.no_open_ingress=fail",
+          "llm_calls": 0,
+          "seconds": 0.07
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 19(1)",
+        "clause_id": "Art. 19(1)",
+        "title": "Automatically generated logs",
+        "text": "Providers of high-risk AI systems shall keep the logs referred to in Article 12(1), automatically generated by their high-risk AI systems, to the extent such logs are under their control. The logs shall be kept for a period appropriate to the intended purpose of the high-risk AI system, of at least six months, unless provided otherwise in the applicable Union or national law.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 19(1)",
+        "source_quote": "Providers of high-risk AI systems shall keep the logs referred to in Article 12(1), automatically generated by their high-risk AI systems, to the extent such logs are under their control. The logs shall be kept for a period appropriate to the intended purpose of the high-risk AI system, of at least six months, unless provided otherwise in the applicable Union or national law.",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "automatically",
+          "applicable",
+          "high-risk",
+          "generated",
+          "otherwise",
+          "provided"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "rego.log_retention"
+        ],
+        "criteria": "Providers of high-risk AI systems shall keep the logs referred to in Article 12(1), automatically generated by their high-risk AI systems, to the extent such logs are under their control. The logs shall be kept for a period appropriate to the intended purpose of the high-risk AI system, of at least six months, unless provided otherwise in the applicable Union or national law.",
+        "search_terms": [
+          "automatically",
+          "applicable",
+          "high-risk",
+          "generated",
+          "otherwise",
+          "provided"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "rego.log_retention",
+          "engine": "rego",
+          "outcome": "fail",
+          "message": "aws_cloudwatch_log_group.decisions keeps logs for 30 days (minimum 180)",
+          "citations": [
+            {
+              "file": "infra/main.tf",
+              "start_line": 74,
+              "end_line": 74,
+              "quote": "retention_in_days = 30",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "non_compliant",
+        "rationale": "aws_cloudwatch_log_group.decisions keeps logs for 30 days (minimum 180)",
+        "citations": [
+          {
+            "file": "infra/main.tf",
+            "start_line": 74,
+            "end_line": 74,
+            "quote": "retention_in_days = 30",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['rego.log_retention'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "rego.log_retention=fail",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 50(1)",
+        "clause_id": "Art. 50(1)",
+        "title": "Transparency obligations for providers and deployers of certain AI systems",
+        "text": "Providers shall ensure that AI systems intended to interact directly with natural persons are designed and developed in such a way that the natural persons concerned are informed that they are interacting with an AI system, unless this is obvious from the point of view of a natural person who is reasonably well-informed, observant and circumspect.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 50(1)",
+        "source_quote": "Providers shall ensure that AI systems intended to interact directly with natural persons are designed and developed in such a way that the natural persons concerned are informed that they are interacting with an AI system, unless this is obvious from the point of view of a natural person who is reasonably well-informed, observant and circumspect.",
+        "kind": "obligation",
+        "applies_to": [
+          "interacts_with_humans"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "well-informed",
+          "interacting",
+          "circumspect",
+          "reasonably",
+          "developed",
+          "concerned"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_applicable",
+        "rationale": "Applies only to systems that interact directly with people; the system profile is: risk tier high, interacts_with_humans=False, generates_synthetic_content=False, processes_personal_data=True, automated_decisions=True.",
+        "citations": [],
+        "confidence": null,
+        "method": "applicability",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    },
+    {
+      "requirement": {
+        "id": "Art. 50(2)",
+        "clause_id": "Art. 50(2)",
+        "title": "Transparency obligations for providers and deployers of certain AI systems",
+        "text": "Providers of AI systems, including general-purpose AI systems, generating synthetic audio, image, video or text content, shall ensure that the outputs of the AI system are marked in a machine-readable format and detectable as artificially generated or manipulated.",
+        "source": "EU AI Act — core obligations for AI systems, Art. 50(2)",
+        "source_quote": "Providers of AI systems, including general-purpose AI systems, generating synthetic audio, image, video or text content, shall ensure that the outputs of the AI system are marked in a machine-readable format and detectable as artificially generated or manipulated.",
+        "kind": "obligation",
+        "applies_to": [
+          "generates_synthetic_content"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "machine-readable",
+          "general-purpose",
+          "artificially",
+          "manipulated",
+          "generating",
+          "detectable"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_applicable",
+        "rationale": "Applies only to systems that generate synthetic content; the system profile is: risk tier high, interacts_with_humans=False, generates_synthetic_content=False, processes_personal_data=True, automated_decisions=True.",
+        "citations": [],
+        "confidence": null,
+        "method": "applicability",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    }
+  ],
+  "summary": {
+    "compliant": 6,
+    "non_compliant": 6,
+    "gap": 4,
+    "insufficient_evidence": 0,
+    "not_applicable": 2,
+    "not_assessed": 0,
+    "requirements": 18,
+    "findings": 10,
+    "review_required": 0
+  },
+  "usage": {
+    "backend": "none",
+    "model": "",
+    "calls": 0,
+    "failed_calls": 0,
+    "invalid_replies": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "seconds": 0.0,
+    "calls_by_agent": {},
+    "fallbacks_by_agent": {}
+  },
+  "settings": {
+    "max_steps": 3,
+    "max_attempts": 2,
+    "critic": true,
+    "critic_all": false,
+    "analyst_batch": 4,
+    "max_evidence": 8,
+    "evidence_chars": 7000,
+    "think_judge": false,
+    "rules_loaded": 41,
+    "opa": "C:\\Users\\Oana\\Desktop\\AML\\Compliance-as-Code-AI-Auditor-Checking-Applications-Against-Policies-and-Regulations-e.g.-EU-AI-Act-\\tools\\opa.exe"
+  },
+  "seconds": 0.35,
+  "trace": [
+    {
+      "step": "policy_analyst",
+      "detail": "18 clauses -> 18 requirements",
+      "llm_calls": 0,
+      "seconds": 0.0
+    },
+    {
+      "step": "risk_classifier",
+      "detail": "high (Annex III point 4: employment, recruitment and screening of job applications) via heuristic",
+      "llm_calls": 0,
+      "seconds": 0.01
+    }
+  ],
+  "warnings": []
+}

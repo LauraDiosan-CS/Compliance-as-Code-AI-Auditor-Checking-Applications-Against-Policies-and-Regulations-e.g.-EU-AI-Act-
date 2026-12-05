@@ -1,0 +1,1646 @@
+{
+  "schema_version": "1.0",
+  "audit_id": "30526fa10f99",
+  "created_at": "2026-11-29T13:43:55+00:00",
+  "tool_version": "0.1.0",
+  "policy": {
+    "name": "northwind_model_risk_standard",
+    "title": "Northwind Bank — Model Risk Management Standard (MRM-2025)",
+    "path": "C:\\Users\\Oana\\Desktop\\AML\\Compliance-as-Code-AI-Auditor-Checking-Applications-Against-Policies-and-Regulations-e.g.-EU-AI-Act-\\policies\\northwind_model_risk_standard.md",
+    "sha256": "cea039539ef925d866d47f1c92a983622a0f0d693e076f06e7b68cd213c31975",
+    "format": "markdown",
+    "clauses": 10
+  },
+  "app": {
+    "name": "credit_scoring",
+    "root": "C:\\Users\\Oana\\Desktop\\AML\\Compliance-as-Code-AI-Auditor-Checking-Applications-Against-Policies-and-Regulations-e.g.-EU-AI-Act-\\demo_apps\\credit_scoring",
+    "files": 19,
+    "by_kind": {
+      "docker": 1,
+      "docs": 6,
+      "python": 7,
+      "config": 3,
+      "terraform": 1,
+      "adr": 1
+    },
+    "fingerprint": "bd9c906e92fadfa2bbfea370eaa39a894f45b799d3d73e14963ddf9f3f326913"
+  },
+  "profile": {
+    "risk_tier": "high",
+    "risk_basis": "Annex III point 5(b): creditworthiness and credit scoring",
+    "flags": {
+      "interacts_with_humans": false,
+      "generates_synthetic_content": false,
+      "processes_personal_data": false,
+      "automated_decisions": false
+    },
+    "rationale": "Keyword detector over the repository documentation and code: Annex III point 5(b): creditworthiness and credit scoring",
+    "citations": [
+      {
+        "file": "README.md",
+        "start_line": 4,
+        "end_line": 4,
+        "quote": "computes a creditworthiness score with a points-based scorecard (version 3.1) from income, existing debt,",
+        "verified": true,
+        "note": ""
+      }
+    ],
+    "method": "heuristic",
+    "review_required": false
+  },
+  "halted": false,
+  "halt_reason": "",
+  "results": [
+    {
+      "requirement": {
+        "id": "MRM-01",
+        "clause_id": "MRM-01",
+        "title": "A. Traceability",
+        "text": "Each scoring outcome shall leave a durable trace recording when it was produced and by which scorecard release.",
+        "source": "Northwind Bank — Model Risk Management Standard (MRM-2025), MRM-01",
+        "source_quote": "Each scoring outcome shall leave a durable trace recording when it was produced and by which scorecard release.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "recording",
+          "scorecard",
+          "produced",
+          "scoring",
+          "outcome",
+          "durable"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [],
+        "criteria": "Each scoring outcome shall leave a durable trace recording when it was produced and by which scorecard release.",
+        "search_terms": [
+          "recording",
+          "scorecard",
+          "produced",
+          "scoring",
+          "outcome",
+          "durable"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "app/main.py",
+          "start_line": 1,
+          "end_line": 23,
+          "text": "\"\"\"CreditPilot API: consumer-loan pre-assessment for Northwind Bank branches.\"\"\"\nfrom fastapi import FastAPI\n\nfrom .appeals import router as appeals_router\nfrom .journal import EventJournal\nfrom .operations import automated_scoring_suspended\nfrom .scorecard import Scorecard\n\napi = FastAPI(title=\"CreditPilot\")\napi.include_router(appeals_router)\nscorecard = Scorecard.load()\njournal = EventJournal()\n\n\n@api.post(\"/assessments\")\ndef assess(application: dict):\n    if automated_scoring_suspended():\n        return {\"outcome\": \"manual_underwriting\", \"reason\": \"automated scoring suspended by operations\"}\n    result = scorecard.evaluate(application)\n    outcome = \"pre_approve\" if result.points >= scorecard.cutoff else \"refer\"\n    journal.record(application[\"applicant_ref\"], outcome, result.points, scorecard.release)\n    # Nothing is declined here: \"refer\" places the case in the underwriter queue, where a person decides.\n    return {\"outcome\": outcome, \"points\": result.points, \"reasons\": result.top_reasons}",
+          "tool": "search_docs",
+          "score": 8.925
+        },
+        {
+          "id": "E2",
+          "file": "app/journal.py",
+          "start_line": 1,
+          "end_line": 26,
+          "text": "\"\"\"Append-only event journal: one entry per scoring outcome, shipped to Azure Monitor.\"\"\"\nimport hashlib\nimport json\nimport time\n\nfrom .telemetry import monitor_sink\n\n\nclass EventJournal:\n    def __init__(self, sink=None):\n        self.sink = sink or monitor_sink(\"creditpilot-outcomes\")\n\n    def record(self, applicant_ref: str, outcome: str, points: int, release: str) -> None:\n        entry = {\n            \"ts\": time.time(),\n            \"applicant\": _pseudonym(applicant_ref),\n            \"outcome\": outcome,\n            \"points\": points,\n            \"scorecard_release\": release,\n        }\n        self.sink.append(json.dumps(entry))\n\n\ndef _pseudonym(applicant_ref: str) -> str:\n    \"\"\"Keyed hash: entries can be linked to a case by the bank, but carry no customer identifier.\"\"\"\n    return hashlib.blake2b(applicant_ref.encode(), digest_size=12, key=b\"nwb-journal-v1\").hexdigest()",
+          "tool": "search_docs",
+          "score": 7.375
+        },
+        {
+          "id": "E3",
+          "file": "app/scorecard.py",
+          "start_line": 1,
+          "end_line": 25,
+          "text": "\"\"\"Points-based scorecard (release 3.1).\"\"\"\nfrom dataclasses import dataclass\nfrom pathlib import Path\nimport tomllib\n\n\n@dataclass\nclass Result:\n    points: int\n    top_reasons: list[str]\n\n\nclass Scorecard:\n    def __init__(self, release: str, cutoff: int, bins: dict):\n        self.release, self.cutoff, self.bins = release, cutoff, bins\n\n    @classmethod\n    def load(cls, path: str = \"settings/production.toml\") -> \"Scorecard\":\n        config = tomllib.loads(Path(path).read_text())\n        return cls(config[\"scorecard\"][\"release\"], config[\"scorecard\"][\"cutoff_points\"], config[\"scorecard\"][\"bins\"])\n\n    def evaluate(self, application: dict) -> Result:\n        contributions = {name: self.bins[name](application[name]) for name in self.bins}\n        reasons = sorted(contributions, key=contributions.get)[:3]\n        return Result(points=sum(contributions.values()), top_reasons=reasons)",
+          "tool": "search_docs",
+          "score": 4.658
+        },
+        {
+          "id": "E4",
+          "file": "SYSTEM_CARD.md",
+          "start_line": 1,
+          "end_line": 24,
+          "text": "# CreditPilot system card\n\nScorecard release: 3.1\nOwner: Retail Credit Analytics, Northwind Bank\n\n## Intended purpose\n\nPre-assessment of consumer loan applications (amounts up to EUR 50,000) at Northwind Bank branches. The outcome\nis a recommendation: pre-approval or referral to an underwriter. It is not used for mortgages or business loans.\n\n## Inputs\n\nNet income, debt-to-income ratio, months at current employer, repayment history with Northwind and the credit\nbureau score. No variable encodes age, gender, nationality or postcode.\n\n## Performance\n\nOn the 2024 out-of-time sample (31,000 applications): Gini 0.62, KS statistic 0.41, approval accuracy at the\ncut-off 0.78, population stability index 0.04.\n\n## Known limitations\n\nThin-file applicants (less than 12 months of credit history) receive less reliable scores and are always\nreferred to an underwriter.",
+          "tool": "search_docs",
+          "score": 4.05
+        },
+        {
+          "id": "E5",
+          "file": "docs/model_risk_assessment.md",
+          "start_line": 1,
+          "end_line": 21,
+          "text": "# Model risk assessment — CreditPilot 3.1\n\n## Identified risks\n\n1. Unfair outcomes for groups under-represented in the historical data.\n2. Score drift when the economic situation changes.\n3. Over-reliance of credit officers on the recommendation.\n\n## Controls and mitigations\n\nFairness review before each release (see `docs/data_statement.md`), monthly population stability monitoring,\nmandatory referral of thin-file applicants and of every application below the cut-off.\n\n## Review cadence\n\nThe assessment is reviewed quarterly by the model risk committee and whenever a new scorecard release is planned.\n\n## Data protection impact assessment\n\nA data protection impact assessment of the scoring was carried out with the Data Protection Officer on\n2025-01-20 and is reviewed together with this assessment.",
+          "tool": "search_docs",
+          "score": 3.866
+        },
+        {
+          "id": "E6",
+          "file": "README.md",
+          "start_line": 2,
+          "end_line": 6,
+          "text": "\nCreditPilot pre-assesses consumer loan applications for Northwind Bank branches. For every application it\ncomputes a creditworthiness score with a points-based scorecard (version 3.1) from income, existing debt,\nrepayment history and credit bureau data.\n",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E7",
+          "file": "SYSTEM_CARD.md",
+          "start_line": 1,
+          "end_line": 5,
+          "text": "# CreditPilot system card\n\nScorecard release: 3.1\nOwner: Retail Credit Analytics, Northwind Bank\n",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E8",
+          "file": "SYSTEM_CARD.md",
+          "start_line": 6,
+          "end_line": 10,
+          "text": "## Intended purpose\n\nPre-assessment of consumer loan applications (amounts up to EUR 50,000) at Northwind Bank branches. The outcome\nis a recommendation: pre-approval or referral to an underwriter. It is not used for mortgages or business loans.\n",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "A. Traceability Each scoring outcome shall leave a durable trace recording when it was produced and by which scorecard release. recording scorecard produced scoring outcome durable"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "recording|scorecard|produced|scoring|outcome|durable"
+          },
+          "summary": "42 matching lines in 14 files"
+        }
+      ],
+      "verdict": {
+        "status": "insufficient_evidence",
+        "rationale": "No deterministic rule decides this requirement and no LLM is configured: needs a human reviewer.",
+        "citations": [],
+        "confidence": null,
+        "method": "heuristic",
+        "review_required": true
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules [] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 8 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "insufficient_evidence (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "MRM-02",
+        "clause_id": "MRM-02",
+        "title": "A. Traceability",
+        "text": "Decision traces shall be preserved for no less than half a year.",
+        "source": "Northwind Bank — Model Risk Management Standard (MRM-2025), MRM-02",
+        "source_quote": "Decision traces shall be preserved for no less than half a year.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "preserved",
+          "decision",
+          "traces",
+          "less",
+          "half",
+          "year"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [],
+        "criteria": "Decision traces shall be preserved for no less than half a year.",
+        "search_terms": [
+          "preserved",
+          "decision",
+          "traces",
+          "less",
+          "half",
+          "year"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "SYSTEM_CARD.md",
+          "start_line": 1,
+          "end_line": 24,
+          "text": "# CreditPilot system card\n\nScorecard release: 3.1\nOwner: Retail Credit Analytics, Northwind Bank\n\n## Intended purpose\n\nPre-assessment of consumer loan applications (amounts up to EUR 50,000) at Northwind Bank branches. The outcome\nis a recommendation: pre-approval or referral to an underwriter. It is not used for mortgages or business loans.\n\n## Inputs\n\nNet income, debt-to-income ratio, months at current employer, repayment history with Northwind and the credit\nbureau score. No variable encodes age, gender, nationality or postcode.\n\n## Performance\n\nOn the 2024 out-of-time sample (31,000 applications): Gini 0.62, KS statistic 0.41, approval accuracy at the\ncut-off 0.78, population stability index 0.04.\n\n## Known limitations\n\nThin-file applicants (less than 12 months of credit history) receive less reliable scores and are always\nreferred to an underwriter.",
+          "tool": "search_docs",
+          "score": 4.743
+        },
+        {
+          "id": "E2",
+          "file": "docs/underwriter_guide.md",
+          "start_line": 1,
+          "end_line": 29,
+          "text": "# CreditPilot — instructions for credit officers\n\nThese instructions accompany CreditPilot release 3.1 and are part of the branch operations manual.\n\n## What CreditPilot does\n\nCreditPilot recommends one of two outcomes for a consumer loan application: pre-approval, or referral to an\nunderwriter. It never declines an application. The recommendation comes with the three factors that lowered the\nscore the most.\n\n## How reliable the score is\n\nOn the 2024 out-of-time sample the scorecard reached a Gini coefficient of 0.62 and an approval accuracy of 0.78\nat the cut-off. Thin-file applicants are always referred because their scores are less reliable.\n\n## Overturning an outcome\n\nUnderwriters can overturn any outcome from the case screen (\"Overturn\" button). A justification is mandatory and\nis stored with the case.\n\n## Suspending automated scoring\n\nThe credit operations team can suspend automated scoring at any time (maintenance mode). While it is suspended,\nevery new application goes to manual underwriting.\n\n## Training\n\nAll credit officers complete the \"AI in lending\" course (AI literacy, 2 hours) before they get access to\nCreditPilot, and repeat it every year.",
+          "tool": "search_docs",
+          "score": 4.183
+        },
+        {
+          "id": "E3",
+          "file": "docs/decisions/ADR-007-referral-of-declines.md",
+          "start_line": 1,
+          "end_line": 16,
+          "text": "# ADR-007: No automatic declines\n\nDate: 2024-09-12. Status: accepted.\n\n## Context\n\nDeclining a loan has a significant effect on the applicant. Regulators expect a person to be involved.\n\n## Decision\n\nCreditPilot never declines an application on its own. Applications below the cut-off are referred to an\nunderwriter, who takes the decision and can overturn any automated outcome.\n\n## Consequences\n\nUnderwriters handle about 35% of the applications; pre-approvals remain fully automated.",
+          "tool": "search_docs",
+          "score": 3.399
+        },
+        {
+          "id": "E4",
+          "file": "README.md",
+          "start_line": 6,
+          "end_line": 10,
+          "text": "\nApplications at or above the cut-off are pre-approved; all others are referred to an underwriter, who takes the\nfinal decision. Credit officers see the score, the main reasons and the referral queue in the branch portal.\n\nCode lives in `app/`, configuration in `settings/`, infrastructure (Azure) in `deploy/terraform/` and the Helm",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E5",
+          "file": "SYSTEM_CARD.md",
+          "start_line": 21,
+          "end_line": 24,
+          "text": "## Known limitations\n\nThin-file applicants (less than 12 months of credit history) receive less reliable scores and are always\nreferred to an underwriter.",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E6",
+          "file": "app/appeals.py",
+          "start_line": 1,
+          "end_line": 3,
+          "text": "\"\"\"Underwriter decisions on referred cases and applicant appeals.\"\"\"\nfrom fastapi import APIRouter\n",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E7",
+          "file": "app/appeals.py",
+          "start_line": 8,
+          "end_line": 12,
+          "text": "\n@router.post(\"/cases/{case_id}/overturn\")\ndef overturn_decision(case_id: str, underwriter_id: str, new_outcome: str, justification: str):\n    \"\"\"An underwriter can overturn any automated outcome; the justification is stored with the case.\"\"\"\n    return case_store.set_outcome(case_id, new_outcome, decided_by=underwriter_id, justification=justification)",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E8",
+          "file": "docs/decisions/ADR-007-referral-of-declines.md",
+          "start_line": 7,
+          "end_line": 11,
+          "text": "Declining a loan has a significant effect on the applicant. Regulators expect a person to be involved.\n\n## Decision\n\nCreditPilot never declines an application on its own. Applications below the cut-off are referred to an",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "A. Traceability Decision traces shall be preserved for no less than half a year. preserved decision traces less half year"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "preserved|decision|traces|less|half|year"
+          },
+          "summary": "8 matching lines in 5 files"
+        }
+      ],
+      "verdict": {
+        "status": "insufficient_evidence",
+        "rationale": "No deterministic rule decides this requirement and no LLM is configured: needs a human reviewer.",
+        "citations": [],
+        "confidence": null,
+        "method": "heuristic",
+        "review_required": true
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules [] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 8 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "insufficient_evidence (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "MRM-03",
+        "clause_id": "MRM-03",
+        "title": "B. Human control",
+        "text": "Credit officers shall be able to overturn any automated outcome.",
+        "source": "Northwind Bank — Model Risk Management Standard (MRM-2025), MRM-03",
+        "source_quote": "Credit officers shall be able to overturn any automated outcome.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "automated",
+          "officers",
+          "overturn",
+          "outcome",
+          "credit",
+          "able"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [],
+        "criteria": "Credit officers shall be able to overturn any automated outcome.",
+        "search_terms": [
+          "automated",
+          "officers",
+          "overturn",
+          "outcome",
+          "credit",
+          "able"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "docs/decisions/ADR-007-referral-of-declines.md",
+          "start_line": 1,
+          "end_line": 16,
+          "text": "# ADR-007: No automatic declines\n\nDate: 2024-09-12. Status: accepted.\n\n## Context\n\nDeclining a loan has a significant effect on the applicant. Regulators expect a person to be involved.\n\n## Decision\n\nCreditPilot never declines an application on its own. Applications below the cut-off are referred to an\nunderwriter, who takes the decision and can overturn any automated outcome.\n\n## Consequences\n\nUnderwriters handle about 35% of the applications; pre-approvals remain fully automated.",
+          "tool": "search_docs",
+          "score": 7.938
+        },
+        {
+          "id": "E2",
+          "file": "docs/underwriter_guide.md",
+          "start_line": 1,
+          "end_line": 29,
+          "text": "# CreditPilot — instructions for credit officers\n\nThese instructions accompany CreditPilot release 3.1 and are part of the branch operations manual.\n\n## What CreditPilot does\n\nCreditPilot recommends one of two outcomes for a consumer loan application: pre-approval, or referral to an\nunderwriter. It never declines an application. The recommendation comes with the three factors that lowered the\nscore the most.\n\n## How reliable the score is\n\nOn the 2024 out-of-time sample the scorecard reached a Gini coefficient of 0.62 and an approval accuracy of 0.78\nat the cut-off. Thin-file applicants are always referred because their scores are less reliable.\n\n## Overturning an outcome\n\nUnderwriters can overturn any outcome from the case screen (\"Overturn\" button). A justification is mandatory and\nis stored with the case.\n\n## Suspending automated scoring\n\nThe credit operations team can suspend automated scoring at any time (maintenance mode). While it is suspended,\nevery new application goes to manual underwriting.\n\n## Training\n\nAll credit officers complete the \"AI in lending\" course (AI literacy, 2 hours) before they get access to\nCreditPilot, and repeat it every year.",
+          "tool": "search_docs",
+          "score": 7.745
+        },
+        {
+          "id": "E3",
+          "file": "app/appeals.py",
+          "start_line": 1,
+          "end_line": 18,
+          "text": "\"\"\"Underwriter decisions on referred cases and applicant appeals.\"\"\"\nfrom fastapi import APIRouter\n\nfrom .cases import case_store\n\nrouter = APIRouter()\n\n\n@router.post(\"/cases/{case_id}/overturn\")\ndef overturn_decision(case_id: str, underwriter_id: str, new_outcome: str, justification: str):\n    \"\"\"An underwriter can overturn any automated outcome; the justification is stored with the case.\"\"\"\n    return case_store.set_outcome(case_id, new_outcome, decided_by=underwriter_id, justification=justification)\n\n\n@router.post(\"/appeals\")\ndef request_review(case_id: str, applicant_statement: str):\n    \"\"\"Applicants can contest an outcome and give their point of view; an underwriter answers within 5 days.\"\"\"\n    return case_store.open_appeal(case_id, applicant_statement)",
+          "tool": "search_docs",
+          "score": 6.873
+        },
+        {
+          "id": "E4",
+          "file": "app/operations.py",
+          "start_line": 1,
+          "end_line": 10,
+          "text": "\"\"\"Operational controls used by the credit operations team.\"\"\"\nimport os\n\nSUSPEND_FILE = \"/var/run/creditpilot/suspend\"\n\n\ndef automated_scoring_suspended() -> bool:\n    \"\"\"Operations can suspend automated scoring at any moment by setting CREDITPILOT_MAINTENANCE=1 or by creating\n    the suspend file; every new application is then routed to manual underwriting. No redeploy is needed.\"\"\"\n    return os.environ.get(\"CREDITPILOT_MAINTENANCE\") == \"1\" or os.path.exists(SUSPEND_FILE)",
+          "tool": "search_docs",
+          "score": 5.288
+        },
+        {
+          "id": "E5",
+          "file": "app/main.py",
+          "start_line": 1,
+          "end_line": 23,
+          "text": "\"\"\"CreditPilot API: consumer-loan pre-assessment for Northwind Bank branches.\"\"\"\nfrom fastapi import FastAPI\n\nfrom .appeals import router as appeals_router\nfrom .journal import EventJournal\nfrom .operations import automated_scoring_suspended\nfrom .scorecard import Scorecard\n\napi = FastAPI(title=\"CreditPilot\")\napi.include_router(appeals_router)\nscorecard = Scorecard.load()\njournal = EventJournal()\n\n\n@api.post(\"/assessments\")\ndef assess(application: dict):\n    if automated_scoring_suspended():\n        return {\"outcome\": \"manual_underwriting\", \"reason\": \"automated scoring suspended by operations\"}\n    result = scorecard.evaluate(application)\n    outcome = \"pre_approve\" if result.points >= scorecard.cutoff else \"refer\"\n    journal.record(application[\"applicant_ref\"], outcome, result.points, scorecard.release)\n    # Nothing is declined here: \"refer\" places the case in the underwriter queue, where a person decides.\n    return {\"outcome\": outcome, \"points\": result.points, \"reasons\": result.top_reasons}",
+          "tool": "search_docs",
+          "score": 5.007
+        },
+        {
+          "id": "E6",
+          "file": "Dockerfile",
+          "start_line": 1,
+          "end_line": 4,
+          "text": "FROM python:3.12-slim\nWORKDIR /srv/creditpilot\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E7",
+          "file": "README.md",
+          "start_line": 1,
+          "end_line": 3,
+          "text": "# CreditPilot\n\nCreditPilot pre-assesses consumer loan applications for Northwind Bank branches. For every application it",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E8",
+          "file": "README.md",
+          "start_line": 1,
+          "end_line": 5,
+          "text": "# CreditPilot\n\nCreditPilot pre-assesses consumer loan applications for Northwind Bank branches. For every application it\ncomputes a creditworthiness score with a points-based scorecard (version 3.1) from income, existing debt,\nrepayment history and credit bureau data.",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "B. Human control Credit officers shall be able to overturn any automated outcome. automated officers overturn outcome credit able"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "automated|officers|overturn|outcome|credit|able"
+          },
+          "summary": "85 matching lines in 16 files"
+        }
+      ],
+      "verdict": {
+        "status": "insufficient_evidence",
+        "rationale": "No deterministic rule decides this requirement and no LLM is configured: needs a human reviewer.",
+        "citations": [],
+        "confidence": null,
+        "method": "heuristic",
+        "review_required": true
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules [] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 8 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "insufficient_evidence (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "MRM-04",
+        "clause_id": "MRM-04",
+        "title": "B. Human control",
+        "text": "Operations staff shall be able to suspend automated scoring at short notice, falling back to manual underwriting.",
+        "source": "Northwind Bank — Model Risk Management Standard (MRM-2025), MRM-04",
+        "source_quote": "Operations staff shall be able to suspend automated scoring at short notice, falling back to manual underwriting.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "underwriting",
+          "operations",
+          "automated",
+          "suspend",
+          "scoring",
+          "falling"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [],
+        "criteria": "Operations staff shall be able to suspend automated scoring at short notice, falling back to manual underwriting.",
+        "search_terms": [
+          "underwriting",
+          "operations",
+          "automated",
+          "suspend",
+          "scoring",
+          "falling"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "app/operations.py",
+          "start_line": 1,
+          "end_line": 10,
+          "text": "\"\"\"Operational controls used by the credit operations team.\"\"\"\nimport os\n\nSUSPEND_FILE = \"/var/run/creditpilot/suspend\"\n\n\ndef automated_scoring_suspended() -> bool:\n    \"\"\"Operations can suspend automated scoring at any moment by setting CREDITPILOT_MAINTENANCE=1 or by creating\n    the suspend file; every new application is then routed to manual underwriting. No redeploy is needed.\"\"\"\n    return os.environ.get(\"CREDITPILOT_MAINTENANCE\") == \"1\" or os.path.exists(SUSPEND_FILE)",
+          "tool": "search_docs",
+          "score": 17.829
+        },
+        {
+          "id": "E2",
+          "file": "docs/underwriter_guide.md",
+          "start_line": 1,
+          "end_line": 29,
+          "text": "# CreditPilot — instructions for credit officers\n\nThese instructions accompany CreditPilot release 3.1 and are part of the branch operations manual.\n\n## What CreditPilot does\n\nCreditPilot recommends one of two outcomes for a consumer loan application: pre-approval, or referral to an\nunderwriter. It never declines an application. The recommendation comes with the three factors that lowered the\nscore the most.\n\n## How reliable the score is\n\nOn the 2024 out-of-time sample the scorecard reached a Gini coefficient of 0.62 and an approval accuracy of 0.78\nat the cut-off. Thin-file applicants are always referred because their scores are less reliable.\n\n## Overturning an outcome\n\nUnderwriters can overturn any outcome from the case screen (\"Overturn\" button). A justification is mandatory and\nis stored with the case.\n\n## Suspending automated scoring\n\nThe credit operations team can suspend automated scoring at any time (maintenance mode). While it is suspended,\nevery new application goes to manual underwriting.\n\n## Training\n\nAll credit officers complete the \"AI in lending\" course (AI literacy, 2 hours) before they get access to\nCreditPilot, and repeat it every year.",
+          "tool": "search_docs",
+          "score": 17.383
+        },
+        {
+          "id": "E3",
+          "file": "app/main.py",
+          "start_line": 1,
+          "end_line": 23,
+          "text": "\"\"\"CreditPilot API: consumer-loan pre-assessment for Northwind Bank branches.\"\"\"\nfrom fastapi import FastAPI\n\nfrom .appeals import router as appeals_router\nfrom .journal import EventJournal\nfrom .operations import automated_scoring_suspended\nfrom .scorecard import Scorecard\n\napi = FastAPI(title=\"CreditPilot\")\napi.include_router(appeals_router)\nscorecard = Scorecard.load()\njournal = EventJournal()\n\n\n@api.post(\"/assessments\")\ndef assess(application: dict):\n    if automated_scoring_suspended():\n        return {\"outcome\": \"manual_underwriting\", \"reason\": \"automated scoring suspended by operations\"}\n    result = scorecard.evaluate(application)\n    outcome = \"pre_approve\" if result.points >= scorecard.cutoff else \"refer\"\n    journal.record(application[\"applicant_ref\"], outcome, result.points, scorecard.release)\n    # Nothing is declined here: \"refer\" places the case in the underwriter queue, where a person decides.\n    return {\"outcome\": outcome, \"points\": result.points, \"reasons\": result.top_reasons}",
+          "tool": "search_docs",
+          "score": 10.671
+        },
+        {
+          "id": "E4",
+          "file": "privacy/notice.md",
+          "start_line": 1,
+          "end_line": 13,
+          "text": "# Privacy notice — loan applications\n\nNorthwind Bank processes the information in your loan application (identity, income, existing debts, repayment\nhistory and credit bureau data) to assess your creditworthiness.\n\nLegal basis: steps taken at your request before entering into a credit agreement (Art. 6(1)(b) GDPR) and our\nlegal obligation to assess creditworthiness under consumer credit law (Art. 6(1)(c) GDPR).\n\nRetention: application documents are erased 24 months after the loan agreement ends, or 6 months after a\nwithdrawn or unsuccessful application.\n\nYour rights: access, rectification, erasure, restriction, objection and portability. You can contest an outcome of\nthe automated assessment and ask for a review by an underwriter at any branch. Contact: dpo@northwind.example",
+          "tool": "search_docs",
+          "score": 5.435
+        },
+        {
+          "id": "E5",
+          "file": "app/appeals.py",
+          "start_line": 9,
+          "end_line": 13,
+          "text": "@router.post(\"/cases/{case_id}/overturn\")\ndef overturn_decision(case_id: str, underwriter_id: str, new_outcome: str, justification: str):\n    \"\"\"An underwriter can overturn any automated outcome; the justification is stored with the case.\"\"\"\n    return case_store.set_outcome(case_id, new_outcome, decided_by=underwriter_id, justification=justification)\n",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E6",
+          "file": "app/journal.py",
+          "start_line": 1,
+          "end_line": 3,
+          "text": "\"\"\"Append-only event journal: one entry per scoring outcome, shipped to Azure Monitor.\"\"\"\nimport hashlib\nimport json",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E7",
+          "file": "app/main.py",
+          "start_line": 4,
+          "end_line": 8,
+          "text": "from .appeals import router as appeals_router\nfrom .journal import EventJournal\nfrom .operations import automated_scoring_suspended\nfrom .scorecard import Scorecard\n",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E8",
+          "file": "app/main.py",
+          "start_line": 15,
+          "end_line": 19,
+          "text": "@api.post(\"/assessments\")\ndef assess(application: dict):\n    if automated_scoring_suspended():\n        return {\"outcome\": \"manual_underwriting\", \"reason\": \"automated scoring suspended by operations\"}\n    result = scorecard.evaluate(application)",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "B. Human control Operations staff shall be able to suspend automated scoring at short notice, falling back to manual underwriting. underwriting operations automated suspend scoring falling"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "underwriting|operations|automated|suspend|scoring|falling"
+          },
+          "summary": "19 matching lines in 8 files"
+        }
+      ],
+      "verdict": {
+        "status": "insufficient_evidence",
+        "rationale": "No deterministic rule decides this requirement and no LLM is configured: needs a human reviewer.",
+        "citations": [],
+        "confidence": null,
+        "method": "heuristic",
+        "review_required": true
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules [] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 8 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "insufficient_evidence (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "MRM-05",
+        "clause_id": "MRM-05",
+        "title": "C. Model documentation",
+        "text": "Model documentation shall describe the release that is currently in production.",
+        "source": "Northwind Bank — Model Risk Management Standard (MRM-2025), MRM-05",
+        "source_quote": "Model documentation shall describe the release that is currently in production.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "documentation",
+          "production",
+          "currently",
+          "describe",
+          "release"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [],
+        "criteria": "Model documentation shall describe the release that is currently in production.",
+        "search_terms": [
+          "documentation",
+          "production",
+          "currently",
+          "describe",
+          "release"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "settings/production.toml",
+          "start_line": 1,
+          "end_line": 8,
+          "text": "[scorecard]\nrelease = \"3.1\"\ncutoff_points = 540\n\n[bureau]\nendpoint = \"https://api.creditbureau.example/v2\"\nbureau_api_token = \"nwb_9a8b7c6d5e4f3a2b1c0d\"\ntimeout_seconds = 5",
+          "tool": "search_docs",
+          "score": 5.309
+        },
+        {
+          "id": "E2",
+          "file": "docs/model_risk_assessment.md",
+          "start_line": 1,
+          "end_line": 21,
+          "text": "# Model risk assessment — CreditPilot 3.1\n\n## Identified risks\n\n1. Unfair outcomes for groups under-represented in the historical data.\n2. Score drift when the economic situation changes.\n3. Over-reliance of credit officers on the recommendation.\n\n## Controls and mitigations\n\nFairness review before each release (see `docs/data_statement.md`), monthly population stability monitoring,\nmandatory referral of thin-file applicants and of every application below the cut-off.\n\n## Review cadence\n\nThe assessment is reviewed quarterly by the model risk committee and whenever a new scorecard release is planned.\n\n## Data protection impact assessment\n\nA data protection impact assessment of the scoring was carried out with the Data Protection Officer on\n2025-01-20 and is reviewed together with this assessment.",
+          "tool": "search_docs",
+          "score": 5.118
+        },
+        {
+          "id": "E3",
+          "file": "SYSTEM_CARD.md",
+          "start_line": 1,
+          "end_line": 24,
+          "text": "# CreditPilot system card\n\nScorecard release: 3.1\nOwner: Retail Credit Analytics, Northwind Bank\n\n## Intended purpose\n\nPre-assessment of consumer loan applications (amounts up to EUR 50,000) at Northwind Bank branches. The outcome\nis a recommendation: pre-approval or referral to an underwriter. It is not used for mortgages or business loans.\n\n## Inputs\n\nNet income, debt-to-income ratio, months at current employer, repayment history with Northwind and the credit\nbureau score. No variable encodes age, gender, nationality or postcode.\n\n## Performance\n\nOn the 2024 out-of-time sample (31,000 applications): Gini 0.62, KS statistic 0.41, approval accuracy at the\ncut-off 0.78, population stability index 0.04.\n\n## Known limitations\n\nThin-file applicants (less than 12 months of credit history) receive less reliable scores and are always\nreferred to an underwriter.",
+          "tool": "search_docs",
+          "score": 4.008
+        },
+        {
+          "id": "E4",
+          "file": "docs/data_statement.md",
+          "start_line": 1,
+          "end_line": 18,
+          "text": "# Data statement: CreditPilot scorecard 3.1\n\n## Provenance\n\nLoan applications and repayment histories from 2018-2023 taken from the Northwind core banking system, joined with\ncredit bureau records. The data was originally collected to service the loans and to meet credit reporting\nobligations.\n\n## Variables and target definition\n\nTarget: 90 or more days past due within 12 months of disbursement. Candidate variables were binned with monotonic\nweight-of-evidence binning; variables that proxy protected attributes (postcode, first name) were excluded.\n\n## Fairness review\n\nBefore each release the approval rates are compared across age bands and genders. Release 3.1: disparate impact\nratio 0.91 for applicants aged 18-25 versus 26-60, and 0.97 for women versus men. Both are above the 0.8 threshold\nof the Northwind fairness standard; the results were reviewed by the model risk committee.",
+          "tool": "search_docs",
+          "score": 3.827
+        },
+        {
+          "id": "E5",
+          "file": "app/scorecard.py",
+          "start_line": 1,
+          "end_line": 25,
+          "text": "\"\"\"Points-based scorecard (release 3.1).\"\"\"\nfrom dataclasses import dataclass\nfrom pathlib import Path\nimport tomllib\n\n\n@dataclass\nclass Result:\n    points: int\n    top_reasons: list[str]\n\n\nclass Scorecard:\n    def __init__(self, release: str, cutoff: int, bins: dict):\n        self.release, self.cutoff, self.bins = release, cutoff, bins\n\n    @classmethod\n    def load(cls, path: str = \"settings/production.toml\") -> \"Scorecard\":\n        config = tomllib.loads(Path(path).read_text())\n        return cls(config[\"scorecard\"][\"release\"], config[\"scorecard\"][\"cutoff_points\"], config[\"scorecard\"][\"bins\"])\n\n    def evaluate(self, application: dict) -> Result:\n        contributions = {name: self.bins[name](application[name]) for name in self.bins}\n        reasons = sorted(contributions, key=contributions.get)[:3]\n        return Result(points=sum(contributions.values()), top_reasons=reasons)",
+          "tool": "search_docs",
+          "score": 3.792
+        },
+        {
+          "id": "E6",
+          "file": "README.md",
+          "start_line": 9,
+          "end_line": 11,
+          "text": "\nCode lives in `app/`, configuration in `settings/`, infrastructure (Azure) in `deploy/terraform/` and the Helm\nchart values in `deploy/helm/`. Documentation for credit officers is in `docs/underwriter_guide.md`.",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E7",
+          "file": "SYSTEM_CARD.md",
+          "start_line": 1,
+          "end_line": 5,
+          "text": "# CreditPilot system card\n\nScorecard release: 3.1\nOwner: Retail Credit Analytics, Northwind Bank\n",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E8",
+          "file": "app/journal.py",
+          "start_line": 11,
+          "end_line": 15,
+          "text": "        self.sink = sink or monitor_sink(\"creditpilot-outcomes\")\n\n    def record(self, applicant_ref: str, outcome: str, points: int, release: str) -> None:\n        entry = {\n            \"ts\": time.time(),",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "C. Model documentation Model documentation shall describe the release that is currently in production. documentation production currently describe release"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "documentation|production|currently|describe|release"
+          },
+          "summary": "15 matching lines in 9 files"
+        }
+      ],
+      "verdict": {
+        "status": "insufficient_evidence",
+        "rationale": "No deterministic rule decides this requirement and no LLM is configured: needs a human reviewer.",
+        "citations": [],
+        "confidence": null,
+        "method": "heuristic",
+        "review_required": true
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules [] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 8 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "insufficient_evidence (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "MRM-06",
+        "clause_id": "MRM-06",
+        "title": "C. Model documentation",
+        "text": "Discrimination testing across protected groups shall be performed before each release and its results recorded.",
+        "source": "Northwind Bank — Model Risk Management Standard (MRM-2025), MRM-06",
+        "source_quote": "Discrimination testing across protected groups shall be performed before each release and its results recorded.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "discrimination",
+          "protected",
+          "performed",
+          "recorded",
+          "testing",
+          "release"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [],
+        "criteria": "Discrimination testing across protected groups shall be performed before each release and its results recorded.",
+        "search_terms": [
+          "discrimination",
+          "protected",
+          "performed",
+          "recorded",
+          "testing",
+          "release"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "docs/data_statement.md",
+          "start_line": 1,
+          "end_line": 18,
+          "text": "# Data statement: CreditPilot scorecard 3.1\n\n## Provenance\n\nLoan applications and repayment histories from 2018-2023 taken from the Northwind core banking system, joined with\ncredit bureau records. The data was originally collected to service the loans and to meet credit reporting\nobligations.\n\n## Variables and target definition\n\nTarget: 90 or more days past due within 12 months of disbursement. Candidate variables were binned with monotonic\nweight-of-evidence binning; variables that proxy protected attributes (postcode, first name) were excluded.\n\n## Fairness review\n\nBefore each release the approval rates are compared across age bands and genders. Release 3.1: disparate impact\nratio 0.91 for applicants aged 18-25 versus 26-60, and 0.97 for women versus men. Both are above the 0.8 threshold\nof the Northwind fairness standard; the results were reviewed by the model risk committee.",
+          "tool": "search_docs",
+          "score": 11.56
+        },
+        {
+          "id": "E2",
+          "file": "docs/model_risk_assessment.md",
+          "start_line": 1,
+          "end_line": 21,
+          "text": "# Model risk assessment — CreditPilot 3.1\n\n## Identified risks\n\n1. Unfair outcomes for groups under-represented in the historical data.\n2. Score drift when the economic situation changes.\n3. Over-reliance of credit officers on the recommendation.\n\n## Controls and mitigations\n\nFairness review before each release (see `docs/data_statement.md`), monthly population stability monitoring,\nmandatory referral of thin-file applicants and of every application below the cut-off.\n\n## Review cadence\n\nThe assessment is reviewed quarterly by the model risk committee and whenever a new scorecard release is planned.\n\n## Data protection impact assessment\n\nA data protection impact assessment of the scoring was carried out with the Data Protection Officer on\n2025-01-20 and is reviewed together with this assessment.",
+          "tool": "search_docs",
+          "score": 6.246
+        },
+        {
+          "id": "E3",
+          "file": "app/main.py",
+          "start_line": 1,
+          "end_line": 23,
+          "text": "\"\"\"CreditPilot API: consumer-loan pre-assessment for Northwind Bank branches.\"\"\"\nfrom fastapi import FastAPI\n\nfrom .appeals import router as appeals_router\nfrom .journal import EventJournal\nfrom .operations import automated_scoring_suspended\nfrom .scorecard import Scorecard\n\napi = FastAPI(title=\"CreditPilot\")\napi.include_router(appeals_router)\nscorecard = Scorecard.load()\njournal = EventJournal()\n\n\n@api.post(\"/assessments\")\ndef assess(application: dict):\n    if automated_scoring_suspended():\n        return {\"outcome\": \"manual_underwriting\", \"reason\": \"automated scoring suspended by operations\"}\n    result = scorecard.evaluate(application)\n    outcome = \"pre_approve\" if result.points >= scorecard.cutoff else \"refer\"\n    journal.record(application[\"applicant_ref\"], outcome, result.points, scorecard.release)\n    # Nothing is declined here: \"refer\" places the case in the underwriter queue, where a person decides.\n    return {\"outcome\": outcome, \"points\": result.points, \"reasons\": result.top_reasons}",
+          "tool": "search_docs",
+          "score": 5.695
+        },
+        {
+          "id": "E4",
+          "file": "app/scorecard.py",
+          "start_line": 1,
+          "end_line": 25,
+          "text": "\"\"\"Points-based scorecard (release 3.1).\"\"\"\nfrom dataclasses import dataclass\nfrom pathlib import Path\nimport tomllib\n\n\n@dataclass\nclass Result:\n    points: int\n    top_reasons: list[str]\n\n\nclass Scorecard:\n    def __init__(self, release: str, cutoff: int, bins: dict):\n        self.release, self.cutoff, self.bins = release, cutoff, bins\n\n    @classmethod\n    def load(cls, path: str = \"settings/production.toml\") -> \"Scorecard\":\n        config = tomllib.loads(Path(path).read_text())\n        return cls(config[\"scorecard\"][\"release\"], config[\"scorecard\"][\"cutoff_points\"], config[\"scorecard\"][\"bins\"])\n\n    def evaluate(self, application: dict) -> Result:\n        contributions = {name: self.bins[name](application[name]) for name in self.bins}\n        reasons = sorted(contributions, key=contributions.get)[:3]\n        return Result(points=sum(contributions.values()), top_reasons=reasons)",
+          "tool": "search_docs",
+          "score": 5.09
+        },
+        {
+          "id": "E5",
+          "file": "SYSTEM_CARD.md",
+          "start_line": 1,
+          "end_line": 5,
+          "text": "# CreditPilot system card\n\nScorecard release: 3.1\nOwner: Retail Credit Analytics, Northwind Bank\n",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E6",
+          "file": "app/journal.py",
+          "start_line": 11,
+          "end_line": 15,
+          "text": "        self.sink = sink or monitor_sink(\"creditpilot-outcomes\")\n\n    def record(self, applicant_ref: str, outcome: str, points: int, release: str) -> None:\n        entry = {\n            \"ts\": time.time(),",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E7",
+          "file": "app/journal.py",
+          "start_line": 17,
+          "end_line": 21,
+          "text": "            \"outcome\": outcome,\n            \"points\": points,\n            \"scorecard_release\": release,\n        }\n        self.sink.append(json.dumps(entry))",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E8",
+          "file": "app/main.py",
+          "start_line": 19,
+          "end_line": 23,
+          "text": "    result = scorecard.evaluate(application)\n    outcome = \"pre_approve\" if result.points >= scorecard.cutoff else \"refer\"\n    journal.record(application[\"applicant_ref\"], outcome, result.points, scorecard.release)\n    # Nothing is declined here: \"refer\" places the case in the underwriter queue, where a person decides.\n    return {\"outcome\": outcome, \"points\": result.points, \"reasons\": result.top_reasons}",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "C. Model documentation Discrimination testing across protected groups shall be performed before each release and its results recorded. discrimination protected performed recorded testing release"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "discrimination|protected|performed|recorded|testing|release"
+          },
+          "summary": "14 matching lines in 8 files"
+        }
+      ],
+      "verdict": {
+        "status": "insufficient_evidence",
+        "rationale": "No deterministic rule decides this requirement and no LLM is configured: needs a human reviewer.",
+        "citations": [],
+        "confidence": null,
+        "method": "heuristic",
+        "review_required": true
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules [] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 8 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "insufficient_evidence (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "MRM-07",
+        "clause_id": "MRM-07",
+        "title": "D. Technical safeguards",
+        "text": "Credentials shall not be embedded in the codebase.",
+        "source": "Northwind Bank — Model Risk Management Standard (MRM-2025), MRM-07",
+        "source_quote": "Credentials shall not be embedded in the codebase.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "credentials",
+          "embedded",
+          "codebase"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "yaml.no_hardcoded_secrets"
+        ],
+        "criteria": "Credentials shall not be embedded in the codebase.",
+        "search_terms": [
+          "credentials",
+          "embedded",
+          "codebase"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "yaml.no_hardcoded_secrets",
+          "engine": "yaml",
+          "outcome": "fail",
+          "message": "No hard-coded secrets: 1 forbidden match(es)",
+          "citations": [
+            {
+              "file": "settings/production.toml",
+              "start_line": 7,
+              "end_line": 7,
+              "quote": "bureau_api_token = \"nwb_9a8b7c6d5e4f3a2b1c0d\"",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": true,
+          "on_fail": "non_compliant"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "non_compliant",
+        "rationale": "No hard-coded secrets: 1 forbidden match(es)",
+        "citations": [
+          {
+            "file": "settings/production.toml",
+            "start_line": 7,
+            "end_line": 7,
+            "quote": "bureau_api_token = \"nwb_9a8b7c6d5e4f3a2b1c0d\"",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['yaml.no_hardcoded_secrets'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "yaml.no_hardcoded_secrets=fail",
+          "llm_calls": 0,
+          "seconds": 0.01
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "MRM-08",
+        "clause_id": "MRM-08",
+        "title": "D. Technical safeguards",
+        "text": "Workloads shall not execute with superuser privileges.",
+        "source": "Northwind Bank — Model Risk Management Standard (MRM-2025), MRM-08",
+        "source_quote": "Workloads shall not execute with superuser privileges.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "privileges",
+          "workloads",
+          "superuser",
+          "execute"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [],
+        "criteria": "Workloads shall not execute with superuser privileges.",
+        "search_terms": [
+          "privileges",
+          "workloads",
+          "superuser",
+          "execute"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "D. Technical safeguards Workloads shall not execute with superuser privileges. privileges workloads superuser execute"
+          },
+          "summary": "0 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "privileges|workloads|superuser|execute"
+          },
+          "summary": "0 matching lines in 0 files"
+        }
+      ],
+      "verdict": {
+        "status": "insufficient_evidence",
+        "rationale": "No deterministic rule decides this requirement and no LLM is configured: needs a human reviewer.",
+        "citations": [],
+        "confidence": null,
+        "method": "heuristic",
+        "review_required": true
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules [] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 0 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "insufficient_evidence (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "MRM-09",
+        "clause_id": "MRM-09",
+        "title": "D. Technical safeguards",
+        "text": "Customer identifiers in operational telemetry shall be pseudonymous.",
+        "source": "Northwind Bank — Model Risk Management Standard (MRM-2025), MRM-09",
+        "source_quote": "Customer identifiers in operational telemetry shall be pseudonymous.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "pseudonymous",
+          "identifiers",
+          "operational",
+          "telemetry",
+          "customer"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [],
+        "criteria": "Customer identifiers in operational telemetry shall be pseudonymous.",
+        "search_terms": [
+          "pseudonymous",
+          "identifiers",
+          "operational",
+          "telemetry",
+          "customer"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "app/journal.py",
+          "start_line": 1,
+          "end_line": 26,
+          "text": "\"\"\"Append-only event journal: one entry per scoring outcome, shipped to Azure Monitor.\"\"\"\nimport hashlib\nimport json\nimport time\n\nfrom .telemetry import monitor_sink\n\n\nclass EventJournal:\n    def __init__(self, sink=None):\n        self.sink = sink or monitor_sink(\"creditpilot-outcomes\")\n\n    def record(self, applicant_ref: str, outcome: str, points: int, release: str) -> None:\n        entry = {\n            \"ts\": time.time(),\n            \"applicant\": _pseudonym(applicant_ref),\n            \"outcome\": outcome,\n            \"points\": points,\n            \"scorecard_release\": release,\n        }\n        self.sink.append(json.dumps(entry))\n\n\ndef _pseudonym(applicant_ref: str) -> str:\n    \"\"\"Keyed hash: entries can be linked to a case by the bank, but carry no customer identifier.\"\"\"\n    return hashlib.blake2b(applicant_ref.encode(), digest_size=12, key=b\"nwb-journal-v1\").hexdigest()",
+          "tool": "search_docs",
+          "score": 5.21
+        },
+        {
+          "id": "E2",
+          "file": "app/telemetry.py",
+          "start_line": 1,
+          "end_line": 7,
+          "text": "\"\"\"Telemetry sinks (Azure Monitor through the OpenTelemetry exporter).\"\"\"\n\n\ndef monitor_sink(stream: str):\n    from azure.monitor.opentelemetry.exporter import AzureMonitorLogExporter\n\n    return AzureMonitorLogExporter.from_connection_string_env(stream_name=stream)",
+          "tool": "search_docs",
+          "score": 4.76
+        },
+        {
+          "id": "E3",
+          "file": "docs/model_risk_assessment.md",
+          "start_line": 1,
+          "end_line": 21,
+          "text": "# Model risk assessment — CreditPilot 3.1\n\n## Identified risks\n\n1. Unfair outcomes for groups under-represented in the historical data.\n2. Score drift when the economic situation changes.\n3. Over-reliance of credit officers on the recommendation.\n\n## Controls and mitigations\n\nFairness review before each release (see `docs/data_statement.md`), monthly population stability monitoring,\nmandatory referral of thin-file applicants and of every application below the cut-off.\n\n## Review cadence\n\nThe assessment is reviewed quarterly by the model risk committee and whenever a new scorecard release is planned.\n\n## Data protection impact assessment\n\nA data protection impact assessment of the scoring was carried out with the Data Protection Officer on\n2025-01-20 and is reviewed together with this assessment.",
+          "tool": "search_docs",
+          "score": 3.437
+        },
+        {
+          "id": "E4",
+          "file": "app/operations.py",
+          "start_line": 1,
+          "end_line": 10,
+          "text": "\"\"\"Operational controls used by the credit operations team.\"\"\"\nimport os\n\nSUSPEND_FILE = \"/var/run/creditpilot/suspend\"\n\n\ndef automated_scoring_suspended() -> bool:\n    \"\"\"Operations can suspend automated scoring at any moment by setting CREDITPILOT_MAINTENANCE=1 or by creating\n    the suspend file; every new application is then routed to manual underwriting. No redeploy is needed.\"\"\"\n    return os.environ.get(\"CREDITPILOT_MAINTENANCE\") == \"1\" or os.path.exists(SUSPEND_FILE)",
+          "tool": "search_docs",
+          "score": 2.914
+        },
+        {
+          "id": "E5",
+          "file": "app/journal.py",
+          "start_line": 4,
+          "end_line": 8,
+          "text": "import time\n\nfrom .telemetry import monitor_sink\n\n",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E6",
+          "file": "app/journal.py",
+          "start_line": 23,
+          "end_line": 26,
+          "text": "\ndef _pseudonym(applicant_ref: str) -> str:\n    \"\"\"Keyed hash: entries can be linked to a case by the bank, but carry no customer identifier.\"\"\"\n    return hashlib.blake2b(applicant_ref.encode(), digest_size=12, key=b\"nwb-journal-v1\").hexdigest()",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E7",
+          "file": "app/operations.py",
+          "start_line": 1,
+          "end_line": 3,
+          "text": "\"\"\"Operational controls used by the credit operations team.\"\"\"\nimport os\n",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E8",
+          "file": "app/telemetry.py",
+          "start_line": 1,
+          "end_line": 3,
+          "text": "\"\"\"Telemetry sinks (Azure Monitor through the OpenTelemetry exporter).\"\"\"\n\n",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "D. Technical safeguards Customer identifiers in operational telemetry shall be pseudonymous. pseudonymous identifiers operational telemetry customer"
+          },
+          "summary": "4 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "pseudonymous|identifiers|operational|telemetry|customer"
+          },
+          "summary": "6 matching lines in 4 files"
+        }
+      ],
+      "verdict": {
+        "status": "insufficient_evidence",
+        "rationale": "No deterministic rule decides this requirement and no LLM is configured: needs a human reviewer.",
+        "citations": [],
+        "confidence": null,
+        "method": "heuristic",
+        "review_required": true
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules [] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 8 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "insufficient_evidence (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "MRM-10",
+        "clause_id": "MRM-10",
+        "title": "D. Technical safeguards",
+        "text": "Data stores holding customer information shall not accept connections from the open internet.",
+        "source": "Northwind Bank — Model Risk Management Standard (MRM-2025), MRM-10",
+        "source_quote": "Data stores holding customer information shall not accept connections from the open internet.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "information",
+          "connections",
+          "customer",
+          "internet",
+          "holding",
+          "stores"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [],
+        "criteria": "Data stores holding customer information shall not accept connections from the open internet.",
+        "search_terms": [
+          "information",
+          "connections",
+          "customer",
+          "internet",
+          "holding",
+          "stores"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "app/telemetry.py",
+          "start_line": 1,
+          "end_line": 7,
+          "text": "\"\"\"Telemetry sinks (Azure Monitor through the OpenTelemetry exporter).\"\"\"\n\n\ndef monitor_sink(stream: str):\n    from azure.monitor.opentelemetry.exporter import AzureMonitorLogExporter\n\n    return AzureMonitorLogExporter.from_connection_string_env(stream_name=stream)",
+          "tool": "search_docs",
+          "score": 6.34
+        },
+        {
+          "id": "E2",
+          "file": "docs/decisions/ADR-007-referral-of-declines.md",
+          "start_line": 1,
+          "end_line": 16,
+          "text": "# ADR-007: No automatic declines\n\nDate: 2024-09-12. Status: accepted.\n\n## Context\n\nDeclining a loan has a significant effect on the applicant. Regulators expect a person to be involved.\n\n## Decision\n\nCreditPilot never declines an application on its own. Applications below the cut-off are referred to an\nunderwriter, who takes the decision and can overturn any automated outcome.\n\n## Consequences\n\nUnderwriters handle about 35% of the applications; pre-approvals remain fully automated.",
+          "tool": "search_docs",
+          "score": 4.44
+        },
+        {
+          "id": "E3",
+          "file": "docs/underwriter_guide.md",
+          "start_line": 1,
+          "end_line": 29,
+          "text": "# CreditPilot — instructions for credit officers\n\nThese instructions accompany CreditPilot release 3.1 and are part of the branch operations manual.\n\n## What CreditPilot does\n\nCreditPilot recommends one of two outcomes for a consumer loan application: pre-approval, or referral to an\nunderwriter. It never declines an application. The recommendation comes with the three factors that lowered the\nscore the most.\n\n## How reliable the score is\n\nOn the 2024 out-of-time sample the scorecard reached a Gini coefficient of 0.62 and an approval accuracy of 0.78\nat the cut-off. Thin-file applicants are always referred because their scores are less reliable.\n\n## Overturning an outcome\n\nUnderwriters can overturn any outcome from the case screen (\"Overturn\" button). A justification is mandatory and\nis stored with the case.\n\n## Suspending automated scoring\n\nThe credit operations team can suspend automated scoring at any time (maintenance mode). While it is suspended,\nevery new application goes to manual underwriting.\n\n## Training\n\nAll credit officers complete the \"AI in lending\" course (AI literacy, 2 hours) before they get access to\nCreditPilot, and repeat it every year.",
+          "tool": "search_docs",
+          "score": 3.755
+        },
+        {
+          "id": "E4",
+          "file": "app/appeals.py",
+          "start_line": 1,
+          "end_line": 18,
+          "text": "\"\"\"Underwriter decisions on referred cases and applicant appeals.\"\"\"\nfrom fastapi import APIRouter\n\nfrom .cases import case_store\n\nrouter = APIRouter()\n\n\n@router.post(\"/cases/{case_id}/overturn\")\ndef overturn_decision(case_id: str, underwriter_id: str, new_outcome: str, justification: str):\n    \"\"\"An underwriter can overturn any automated outcome; the justification is stored with the case.\"\"\"\n    return case_store.set_outcome(case_id, new_outcome, decided_by=underwriter_id, justification=justification)\n\n\n@router.post(\"/appeals\")\ndef request_review(case_id: str, applicant_statement: str):\n    \"\"\"Applicants can contest an outcome and give their point of view; an underwriter answers within 5 days.\"\"\"\n    return case_store.open_appeal(case_id, applicant_statement)",
+          "tool": "search_docs",
+          "score": 3.561
+        },
+        {
+          "id": "E5",
+          "file": "privacy/notice.md",
+          "start_line": 1,
+          "end_line": 13,
+          "text": "# Privacy notice — loan applications\n\nNorthwind Bank processes the information in your loan application (identity, income, existing debts, repayment\nhistory and credit bureau data) to assess your creditworthiness.\n\nLegal basis: steps taken at your request before entering into a credit agreement (Art. 6(1)(b) GDPR) and our\nlegal obligation to assess creditworthiness under consumer credit law (Art. 6(1)(c) GDPR).\n\nRetention: application documents are erased 24 months after the loan agreement ends, or 6 months after a\nwithdrawn or unsuccessful application.\n\nYour rights: access, rectification, erasure, restriction, objection and portability. You can contest an outcome of\nthe automated assessment and ask for a review by an underwriter at any branch. Contact: dpo@northwind.example",
+          "tool": "search_docs",
+          "score": 3.169
+        },
+        {
+          "id": "E6",
+          "file": "app/journal.py",
+          "start_line": 23,
+          "end_line": 26,
+          "text": "\ndef _pseudonym(applicant_ref: str) -> str:\n    \"\"\"Keyed hash: entries can be linked to a case by the bank, but carry no customer identifier.\"\"\"\n    return hashlib.blake2b(applicant_ref.encode(), digest_size=12, key=b\"nwb-journal-v1\").hexdigest()",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E7",
+          "file": "privacy/notice.md",
+          "start_line": 1,
+          "end_line": 5,
+          "text": "# Privacy notice — loan applications\n\nNorthwind Bank processes the information in your loan application (identity, income, existing debts, repayment\nhistory and credit bureau data) to assess your creditworthiness.\n",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "D. Technical safeguards Data stores holding customer information shall not accept connections from the open internet. information connections customer internet holding stores"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "information|connections|customer|internet|holding|stores"
+          },
+          "summary": "2 matching lines in 2 files"
+        }
+      ],
+      "verdict": {
+        "status": "insufficient_evidence",
+        "rationale": "No deterministic rule decides this requirement and no LLM is configured: needs a human reviewer.",
+        "citations": [],
+        "confidence": null,
+        "method": "heuristic",
+        "review_required": true
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules [] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 7 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "insufficient_evidence (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "compliant": 0,
+    "non_compliant": 1,
+    "gap": 0,
+    "insufficient_evidence": 9,
+    "not_applicable": 0,
+    "not_assessed": 0,
+    "requirements": 10,
+    "findings": 1,
+    "review_required": 9
+  },
+  "usage": {
+    "backend": "none",
+    "model": "",
+    "calls": 0,
+    "failed_calls": 0,
+    "invalid_replies": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "seconds": 0.0,
+    "calls_by_agent": {},
+    "fallbacks_by_agent": {}
+  },
+  "settings": {
+    "max_steps": 3,
+    "max_attempts": 2,
+    "critic": true,
+    "critic_all": false,
+    "analyst_batch": 4,
+    "max_evidence": 8,
+    "evidence_chars": 7000,
+    "think_judge": false,
+    "rules_loaded": 41,
+    "opa": "C:\\Users\\Oana\\Desktop\\AML\\Compliance-as-Code-AI-Auditor-Checking-Applications-Against-Policies-and-Regulations-e.g.-EU-AI-Act-\\tools\\opa.exe"
+  },
+  "seconds": 0.24,
+  "trace": [
+    {
+      "step": "policy_analyst",
+      "detail": "10 clauses -> 10 requirements",
+      "llm_calls": 0,
+      "seconds": 0.0
+    },
+    {
+      "step": "risk_classifier",
+      "detail": "high (Annex III point 5(b): creditworthiness and credit scoring) via heuristic",
+      "llm_calls": 0,
+      "seconds": 0.01
+    }
+  ],
+  "warnings": []
+}

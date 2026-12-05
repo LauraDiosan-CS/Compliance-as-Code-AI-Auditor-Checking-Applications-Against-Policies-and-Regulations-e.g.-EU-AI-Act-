@@ -1,0 +1,915 @@
+{
+  "schema_version": "1.0",
+  "audit_id": "3ab7c1c4daed",
+  "created_at": "2026-11-29T13:43:50+00:00",
+  "tool_version": "0.1.0",
+  "policy": {
+    "name": "security_baseline_checklist",
+    "title": "Cloud security baseline checklist (CIS-inspired)",
+    "path": "C:\\Users\\Oana\\Desktop\\AML\\Compliance-as-Code-AI-Auditor-Checking-Applications-Against-Policies-and-Regulations-e.g.-EU-AI-Act-\\policies\\security_baseline_checklist.yaml",
+    "sha256": "0c1b2872d777cf0402b02c81509d580f6def092cf7eaef3a108d522209ea2942",
+    "format": "yaml",
+    "clauses": 7
+  },
+  "app": {
+    "name": "hr_screening",
+    "root": "C:\\Users\\Oana\\Desktop\\AML\\Compliance-as-Code-AI-Auditor-Checking-Applications-Against-Policies-and-Regulations-e.g.-EU-AI-Act-\\demo_apps\\hr_screening",
+    "files": 20,
+    "by_kind": {
+      "docker": 1,
+      "docs": 5,
+      "config": 2,
+      "python": 7,
+      "adr": 2,
+      "terraform": 2,
+      "kubernetes": 1
+    },
+    "fingerprint": "082548c364e1d340ad97e8a31082cd46986ffe299ed96900f68e35f538b67b11"
+  },
+  "profile": {
+    "risk_tier": "high",
+    "risk_basis": "Annex III point 4: employment, recruitment and screening of job applications",
+    "flags": {
+      "interacts_with_humans": false,
+      "generates_synthetic_content": false,
+      "processes_personal_data": true,
+      "automated_decisions": true
+    },
+    "rationale": "Keyword detector over the repository documentation and code: Annex III point 4: employment, recruitment and screening of job applications",
+    "citations": [
+      {
+        "file": "README.md",
+        "start_line": 1,
+        "end_line": 1,
+        "quote": "# TalentRank — AI-assisted candidate screening",
+        "verified": true,
+        "note": ""
+      }
+    ],
+    "method": "heuristic",
+    "review_required": false
+  },
+  "halted": false,
+  "halt_reason": "",
+  "results": [
+    {
+      "requirement": {
+        "id": "SEC-01",
+        "clause_id": "SEC-01",
+        "title": "Storage encrypted at rest",
+        "text": "Object storage buckets and databases are encrypted at rest.",
+        "source": "Cloud security baseline checklist (CIS-inspired), SEC-01",
+        "source_quote": "Object storage buckets and databases are encrypted at rest.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [
+          "rego.storage_encryption"
+        ],
+        "search_hints": [
+          "databases",
+          "encrypted",
+          "storage",
+          "buckets",
+          "object",
+          "rest"
+        ],
+        "derived_by": "structured"
+      },
+      "plan": {
+        "rule_ids": [
+          "rego.storage_encryption"
+        ],
+        "criteria": "Object storage buckets and databases are encrypted at rest.",
+        "search_terms": [
+          "databases",
+          "encrypted",
+          "storage",
+          "buckets",
+          "object",
+          "rest"
+        ],
+        "target_paths": [],
+        "rationale": "rules named by the policy itself",
+        "source": "explicit"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "rego.storage_encryption",
+          "engine": "rego",
+          "outcome": "fail",
+          "message": "aws_db_instance.applicants storage_encrypted = false",
+          "citations": [
+            {
+              "file": "infra/main.tf",
+              "start_line": 53,
+              "end_line": 53,
+              "quote": "storage_encrypted           = false",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "non_compliant",
+        "rationale": "aws_db_instance.applicants storage_encrypted = false",
+        "citations": [
+          {
+            "file": "infra/main.tf",
+            "start_line": 53,
+            "end_line": 53,
+            "quote": "storage_encrypted           = false",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['rego.storage_encryption'] (explicit)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "rego.storage_encryption=fail",
+          "llm_calls": 0,
+          "seconds": 0.09
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "SEC-02",
+        "clause_id": "SEC-02",
+        "title": "No public object storage",
+        "text": "Object storage buckets block all public access and use no public ACLs.",
+        "source": "Cloud security baseline checklist (CIS-inspired), SEC-02",
+        "source_quote": "Object storage buckets block all public access and use no public ACLs.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [
+          "rego.no_public_storage"
+        ],
+        "search_hints": [
+          "storage",
+          "buckets",
+          "object",
+          "public",
+          "access",
+          "block"
+        ],
+        "derived_by": "structured"
+      },
+      "plan": {
+        "rule_ids": [
+          "rego.no_public_storage"
+        ],
+        "criteria": "Object storage buckets block all public access and use no public ACLs.",
+        "search_terms": [
+          "storage",
+          "buckets",
+          "object",
+          "public",
+          "access",
+          "block"
+        ],
+        "target_paths": [],
+        "rationale": "rules named by the policy itself",
+        "source": "explicit"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "rego.no_public_storage",
+          "engine": "rego",
+          "outcome": "pass",
+          "message": "aws_s3_bucket.cv_uploads blocks all public access",
+          "citations": [
+            {
+              "file": "infra/main.tf",
+              "start_line": 19,
+              "end_line": 19,
+              "quote": "resource \"aws_s3_bucket\" \"cv_uploads\" {",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "aws_s3_bucket.cv_uploads blocks all public access",
+        "citations": [
+          {
+            "file": "infra/main.tf",
+            "start_line": 19,
+            "end_line": 19,
+            "quote": "resource \"aws_s3_bucket\" \"cv_uploads\" {",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['rego.no_public_storage'] (explicit)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "rego.no_public_storage=pass",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "SEC-03",
+        "clause_id": "SEC-03",
+        "title": "No unrestricted ingress",
+        "text": "Security groups do not accept traffic from 0.0.0.0/0 except HTTP/HTTPS.",
+        "source": "Cloud security baseline checklist (CIS-inspired), SEC-03",
+        "source_quote": "Security groups do not accept traffic from 0.0.0.0/0 except HTTP/HTTPS.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [
+          "rego.no_open_ingress",
+          "rego.db_not_public"
+        ],
+        "search_hints": [
+          "security",
+          "traffic",
+          "groups",
+          "accept",
+          "except",
+          "https"
+        ],
+        "derived_by": "structured"
+      },
+      "plan": {
+        "rule_ids": [
+          "rego.no_open_ingress",
+          "rego.db_not_public"
+        ],
+        "criteria": "Security groups do not accept traffic from 0.0.0.0/0 except HTTP/HTTPS.",
+        "search_terms": [
+          "security",
+          "traffic",
+          "groups",
+          "accept",
+          "except",
+          "https"
+        ],
+        "target_paths": [],
+        "rationale": "rules named by the policy itself",
+        "source": "explicit"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "rego.no_open_ingress",
+          "engine": "rego",
+          "outcome": "fail",
+          "message": "aws_security_group.db allows ports 5432-5432 from the whole internet",
+          "citations": [
+            {
+              "file": "infra/main.tf",
+              "start_line": 68,
+              "end_line": 68,
+              "quote": "cidr_blocks = [\"0.0.0.0/0\"]",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        },
+        {
+          "rule_id": "rego.db_not_public",
+          "engine": "rego",
+          "outcome": "fail",
+          "message": "aws_db_instance.applicants is publicly accessible",
+          "citations": [
+            {
+              "file": "infra/main.tf",
+              "start_line": 54,
+              "end_line": 54,
+              "quote": "publicly_accessible         = true",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "non_compliant",
+        "rationale": "aws_security_group.db allows ports 5432-5432 from the whole internet | aws_db_instance.applicants is publicly accessible",
+        "citations": [
+          {
+            "file": "infra/main.tf",
+            "start_line": 68,
+            "end_line": 68,
+            "quote": "cidr_blocks = [\"0.0.0.0/0\"]",
+            "verified": true,
+            "note": ""
+          },
+          {
+            "file": "infra/main.tf",
+            "start_line": 54,
+            "end_line": 54,
+            "quote": "publicly_accessible         = true",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['rego.no_open_ingress', 'rego.db_not_public'] (explicit)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "rego.no_open_ingress=fail; rego.db_not_public=fail",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "SEC-04",
+        "clause_id": "SEC-04",
+        "title": "Non-root containers",
+        "text": "Container images and Kubernetes workloads run as a non-root user.",
+        "source": "Cloud security baseline checklist (CIS-inspired), SEC-04",
+        "source_quote": "Container images and Kubernetes workloads run as a non-root user.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [
+          "rego.k8s_non_root",
+          "rego.docker_non_root"
+        ],
+        "search_hints": [
+          "kubernetes",
+          "container",
+          "workloads",
+          "non-root",
+          "images",
+          "user"
+        ],
+        "derived_by": "structured"
+      },
+      "plan": {
+        "rule_ids": [
+          "rego.k8s_non_root",
+          "rego.docker_non_root"
+        ],
+        "criteria": "Container images and Kubernetes workloads run as a non-root user.",
+        "search_terms": [
+          "kubernetes",
+          "container",
+          "workloads",
+          "non-root",
+          "images",
+          "user"
+        ],
+        "target_paths": [],
+        "rationale": "rules named by the policy itself",
+        "source": "explicit"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "rego.k8s_non_root",
+          "engine": "rego",
+          "outcome": "pass",
+          "message": "Deployment/talentrank-api container api runs as non-root",
+          "citations": [
+            {
+              "file": "k8s/deployment.yaml",
+              "start_line": 17,
+              "end_line": 17,
+              "quote": "runAsNonRoot: true",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        },
+        {
+          "rule_id": "rego.docker_non_root",
+          "engine": "rego",
+          "outcome": "pass",
+          "message": "Dockerfile runs as USER app",
+          "citations": [
+            {
+              "file": "Dockerfile",
+              "start_line": 8,
+              "end_line": 8,
+              "quote": "USER app",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "Deployment/talentrank-api container api runs as non-root | Dockerfile runs as USER app",
+        "citations": [
+          {
+            "file": "k8s/deployment.yaml",
+            "start_line": 17,
+            "end_line": 17,
+            "quote": "runAsNonRoot: true",
+            "verified": true,
+            "note": ""
+          },
+          {
+            "file": "Dockerfile",
+            "start_line": 8,
+            "end_line": 8,
+            "quote": "USER app",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['rego.k8s_non_root', 'rego.docker_non_root'] (explicit)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "rego.k8s_non_root=pass; rego.docker_non_root=pass",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "SEC-05",
+        "clause_id": "SEC-05",
+        "title": "No hard-coded secrets",
+        "text": "Source code and configuration contain no hard-coded credentials.",
+        "source": "Cloud security baseline checklist (CIS-inspired), SEC-05",
+        "source_quote": "Source code and configuration contain no hard-coded credentials.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [
+          "yaml.no_hardcoded_secrets"
+        ],
+        "search_hints": [
+          "configuration",
+          "credentials",
+          "hard-coded",
+          "contain",
+          "source",
+          "code"
+        ],
+        "derived_by": "structured"
+      },
+      "plan": {
+        "rule_ids": [
+          "yaml.no_hardcoded_secrets"
+        ],
+        "criteria": "Source code and configuration contain no hard-coded credentials.",
+        "search_terms": [
+          "configuration",
+          "credentials",
+          "hard-coded",
+          "contain",
+          "source",
+          "code"
+        ],
+        "target_paths": [],
+        "rationale": "rules named by the policy itself",
+        "source": "explicit"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "yaml.no_hardcoded_secrets",
+          "engine": "yaml",
+          "outcome": "fail",
+          "message": "No hard-coded secrets: 1 forbidden match(es)",
+          "citations": [
+            {
+              "file": "config/settings.py",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "EMAIL_API_KEY = \"tr_live_9f8e7d6c5b4a39281706\"",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": true,
+          "on_fail": "non_compliant"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "non_compliant",
+        "rationale": "No hard-coded secrets: 1 forbidden match(es)",
+        "citations": [
+          {
+            "file": "config/settings.py",
+            "start_line": 6,
+            "end_line": 6,
+            "quote": "EMAIL_API_KEY = \"tr_live_9f8e7d6c5b4a39281706\"",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['yaml.no_hardcoded_secrets'] (explicit)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "yaml.no_hardcoded_secrets=fail",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "SEC-06",
+        "clause_id": "SEC-06",
+        "title": "Log retention",
+        "text": "Application and audit logs are retained for at least 180 days.",
+        "source": "Cloud security baseline checklist (CIS-inspired), SEC-06",
+        "source_quote": "Application and audit logs are retained for at least 180 days.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [
+          "rego.log_retention"
+        ],
+        "search_hints": [
+          "application",
+          "retained",
+          "audit",
+          "logs",
+          "days"
+        ],
+        "derived_by": "structured"
+      },
+      "plan": {
+        "rule_ids": [
+          "rego.log_retention"
+        ],
+        "criteria": "Application and audit logs are retained for at least 180 days.",
+        "search_terms": [
+          "application",
+          "retained",
+          "audit",
+          "logs",
+          "days"
+        ],
+        "target_paths": [],
+        "rationale": "rules named by the policy itself",
+        "source": "explicit"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "rego.log_retention",
+          "engine": "rego",
+          "outcome": "fail",
+          "message": "aws_cloudwatch_log_group.decisions keeps logs for 30 days (minimum 180)",
+          "citations": [
+            {
+              "file": "infra/main.tf",
+              "start_line": 74,
+              "end_line": 74,
+              "quote": "retention_in_days = 30",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "non_compliant",
+        "rationale": "aws_cloudwatch_log_group.decisions keeps logs for 30 days (minimum 180)",
+        "citations": [
+          {
+            "file": "infra/main.tf",
+            "start_line": 74,
+            "end_line": 74,
+            "quote": "retention_in_days = 30",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['rego.log_retention'] (explicit)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "rego.log_retention=fail",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "SEC-07",
+        "clause_id": "SEC-07",
+        "title": "Encryption in transit",
+        "text": "Public endpoints only accept TLS (HTTPS) connections.",
+        "source": "Cloud security baseline checklist (CIS-inspired), SEC-07",
+        "source_quote": "Public endpoints only accept TLS (HTTPS) connections.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [
+          "rego.tls_in_transit"
+        ],
+        "search_hints": [
+          "connections",
+          "endpoints",
+          "public",
+          "accept",
+          "https"
+        ],
+        "derived_by": "structured"
+      },
+      "plan": {
+        "rule_ids": [
+          "rego.tls_in_transit"
+        ],
+        "criteria": "Public endpoints only accept TLS (HTTPS) connections.",
+        "search_terms": [
+          "connections",
+          "endpoints",
+          "public",
+          "accept",
+          "https"
+        ],
+        "target_paths": [],
+        "rationale": "rules named by the policy itself",
+        "source": "explicit"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "rego.tls_in_transit",
+          "engine": "rego",
+          "outcome": "pass",
+          "message": "aws_lb_listener.https protocol HTTPS",
+          "citations": [
+            {
+              "file": "infra/main.tf",
+              "start_line": 93,
+              "end_line": 93,
+              "quote": "protocol          = \"HTTPS\"",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "aws_lb_listener.https protocol HTTPS",
+        "citations": [
+          {
+            "file": "infra/main.tf",
+            "start_line": 93,
+            "end_line": 93,
+            "quote": "protocol          = \"HTTPS\"",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['rego.tls_in_transit'] (explicit)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "rego.tls_in_transit=pass",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "compliant": 3,
+    "non_compliant": 4,
+    "gap": 0,
+    "insufficient_evidence": 0,
+    "not_applicable": 0,
+    "not_assessed": 0,
+    "requirements": 7,
+    "findings": 4,
+    "review_required": 0
+  },
+  "usage": {
+    "backend": "none",
+    "model": "",
+    "calls": 0,
+    "failed_calls": 0,
+    "invalid_replies": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "seconds": 0.0,
+    "calls_by_agent": {},
+    "fallbacks_by_agent": {}
+  },
+  "settings": {
+    "max_steps": 3,
+    "max_attempts": 2,
+    "critic": true,
+    "critic_all": false,
+    "analyst_batch": 4,
+    "max_evidence": 8,
+    "evidence_chars": 7000,
+    "think_judge": false,
+    "rules_loaded": 41,
+    "opa": "C:\\Users\\Oana\\Desktop\\AML\\Compliance-as-Code-AI-Auditor-Checking-Applications-Against-Policies-and-Regulations-e.g.-EU-AI-Act-\\tools\\opa.exe"
+  },
+  "seconds": 0.25,
+  "trace": [
+    {
+      "step": "policy_analyst",
+      "detail": "7 clauses -> 7 requirements",
+      "llm_calls": 0,
+      "seconds": 0.0
+    },
+    {
+      "step": "risk_classifier",
+      "detail": "high (Annex III point 4: employment, recruitment and screening of job applications) via heuristic",
+      "llm_calls": 0,
+      "seconds": 0.0
+    }
+  ],
+  "warnings": []
+}

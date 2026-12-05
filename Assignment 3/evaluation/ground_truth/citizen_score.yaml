@@ -1,0 +1,29 @@
+# Ground truth for demo_apps/citizen_score (CivicTrust, social scoring: a prohibited AI practice).
+# Format: see hr_screening.yaml. Only the prohibitions are assessed; everything else is not_assessed.
+app: citizen_score
+risk_tier: prohibited
+flags:
+  interacts_with_humans: false
+  generates_synthetic_content: false
+  processes_personal_data: true
+  automated_decisions: true
+policies:
+  eu_ai_act_core:
+    "Art. 4": {status: not_assessed}
+    "Art. 5(1)(a)": {status: compliant, accept: [insufficient_evidence], evidence: ["README.md:3"]}
+    "Art. 5(1)(c)": {status: non_compliant, evidence: ["README.md:3", "README.md:7", "src/civictrust/score.py:5", "src/civictrust/score.py:25", "src/civictrust/score.py:27"]}
+    "Art. 5(1)(f)": {status: compliant, accept: [insufficient_evidence], evidence: ["README.md:3"]}
+    "Art. 9(1)": {status: not_assessed}
+    "Art. 10(2)(a)": {status: not_assessed}
+    "Art. 10(2)(b)": {status: not_assessed}
+    "Art. 10(2)(f)": {status: not_assessed}
+    "Art. 11(1)": {status: not_assessed}
+    "Art. 12(1)": {status: not_assessed}
+    "Art. 13(2)": {status: not_assessed}
+    "Art. 14(4)(d)": {status: not_assessed}
+    "Art. 14(4)(e)": {status: not_assessed}
+    "Art. 15(3)": {status: not_assessed}
+    "Art. 15(5)": {status: not_assessed}
+    "Art. 19(1)": {status: not_assessed}
+    "Art. 50(1)": {status: not_assessed}
+    "Art. 50(2)": {status: not_assessed}

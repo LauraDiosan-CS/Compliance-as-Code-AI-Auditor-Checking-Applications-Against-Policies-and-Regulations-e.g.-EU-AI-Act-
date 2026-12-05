@@ -1,0 +1,5 @@
+model:
+  name: talentrank-ranker
+  version: 2.0.0
+  artifact: s3://acme-talentrank-models/ranker-2.0.0.joblib
+  rejection_threshold: 0.35

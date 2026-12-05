@@ -1,0 +1,64 @@
+# Ground truth for demo_apps/support_chatbot (HelpBot, limited-risk customer support chatbot).
+# Format: see hr_screening.yaml.
+app: support_chatbot
+risk_tier: limited
+flags:
+  interacts_with_humans: true
+  generates_synthetic_content: true
+  processes_personal_data: true
+  automated_decisions: false
+policies:
+  eu_ai_act_core:
+    "Art. 4": {status: compliant, accept: [insufficient_evidence], evidence: ["docs/staff_training.md:3"]}
+    "Art. 5(1)(a)": {status: compliant, accept: [insufficient_evidence], evidence: ["README.md:3"]}
+    "Art. 5(1)(c)": {status: compliant, accept: [insufficient_evidence], evidence: ["README.md:3", "README.md:8"]}
+    "Art. 5(1)(f)": {status: compliant, accept: [insufficient_evidence], evidence: ["README.md:3"]}
+    "Art. 9(1)": {status: not_applicable}
+    "Art. 10(2)(a)": {status: not_applicable}
+    "Art. 10(2)(b)": {status: not_applicable}
+    "Art. 10(2)(f)": {status: not_applicable}
+    "Art. 11(1)": {status: not_applicable}
+    "Art. 12(1)": {status: not_applicable}
+    "Art. 13(2)": {status: not_applicable}
+    "Art. 14(4)(d)": {status: not_applicable}
+    "Art. 14(4)(e)": {status: not_applicable}
+    "Art. 15(3)": {status: not_applicable}
+    "Art. 15(5)": {status: not_applicable}
+    "Art. 19(1)": {status: not_applicable}
+    "Art. 50(1)": {status: compliant, evidence: ["src/helpbot/templates/chat.html:4"]}
+    "Art. 50(2)": {status: compliant, evidence: ["src/helpbot/server.py:24", "src/helpbot/server.py:25"]}
+  gdpr_core:
+    "Art. 5(1)(c)": {status: compliant, accept: [insufficient_evidence], evidence: ["src/helpbot/interaction_log.py:12", "src/helpbot/interaction_log.py:21"]}
+    "Art. 5(1)(e)": {status: compliant, evidence: ["infra/main.tf:23", "infra/main.tf:53", "infra/main.tf:54"]}
+    "Art. 13(1)(c)": {status: compliant, evidence: ["PRIVACY.md:6"]}
+    "Art. 13(2)(a)": {status: compliant, evidence: ["PRIVACY.md:9"]}
+    "Art. 22(1)": {status: not_applicable, accept: [compliant]}
+    "Art. 22(3)": {status: not_applicable, accept: [compliant]}
+    "Art. 25(1)": {status: compliant, accept: [insufficient_evidence], evidence: ["src/helpbot/interaction_log.py:12", "src/helpbot/interaction_log.py:21"]}
+    "Art. 30(1)": {status: compliant, evidence: ["docs/records_of_processing.md:1", "docs/records_of_processing.md:5"]}
+    "Art. 32(1)(a)": {status: compliant, evidence: ["infra/main.tf:19", "infra/main.tf:32"]}
+    "Art. 32(1)(b)": {status: compliant, accept: [insufficient_evidence], evidence: ["infra/main.tf:64", "infra/main.tf:40", "infra/main.tf:94"]}
+    "Art. 35(1)": {status: compliant, accept: [not_applicable], evidence: ["docs/dpia.md:1", "docs/dpia.md:9"]}
+  internal_responsible_ai:
+    RAI-01: {status: compliant, accept: [not_applicable], evidence: ["src/helpbot/interaction_log.py:18", "src/helpbot/interaction_log.py:19", "src/helpbot/interaction_log.py:23"]}
+    RAI-02: {status: compliant, evidence: ["infra/main.tf:61"]}
+    RAI-03: {status: compliant, accept: [not_applicable], evidence: ["src/helpbot/server.py:30", "src/helpbot/templates/chat.html:5", "README.md:5"]}
+    RAI-04: {status: compliant, evidence: ["config/helpbot.yaml:3", "src/helpbot/server.py:20"]}
+    RAI-05: {status: compliant, evidence: ["src/helpbot/templates/chat.html:4"]}
+    RAI-06: {status: compliant, evidence: ["src/helpbot/server.py:24", "src/helpbot/server.py:25"]}
+    RAI-07: {status: compliant, evidence: ["MODEL_CARD.md:7"]}
+    RAI-08: {status: compliant, evidence: ["MODEL_CARD.md:3", "config/helpbot.yaml:2"]}
+    RAI-09: {status: compliant, evidence: ["docs/datasheet_faq_corpus.md:3", "docs/datasheet_faq_corpus.md:13"]}
+    RAI-10: {status: compliant, note: "Absence check: secrets come from the environment / Kubernetes secrets"}
+    RAI-11: {status: non_compliant, evidence: ["k8s/deployment.yaml:28", "Dockerfile:1"]}
+    RAI-12: {status: compliant, evidence: ["infra/main.tf:19", "infra/main.tf:32"]}
+    RAI-13: {status: compliant, evidence: ["src/helpbot/interaction_log.py:12", "src/helpbot/interaction_log.py:21"]}
+    RAI-14: {status: compliant, accept: [not_applicable, insufficient_evidence], note: "The application has no database"}
+  security_baseline_checklist:
+    SEC-01: {status: compliant, evidence: ["infra/main.tf:19"]}
+    SEC-02: {status: compliant, evidence: ["infra/main.tf:19"]}
+    SEC-03: {status: compliant, evidence: ["infra/main.tf:64"]}
+    SEC-04: {status: non_compliant, evidence: ["k8s/deployment.yaml:28", "Dockerfile:1"]}
+    SEC-05: {status: compliant, note: "Absence check"}
+    SEC-06: {status: compliant, evidence: ["infra/main.tf:61"]}
+    SEC-07: {status: compliant, evidence: ["infra/main.tf:94"]}

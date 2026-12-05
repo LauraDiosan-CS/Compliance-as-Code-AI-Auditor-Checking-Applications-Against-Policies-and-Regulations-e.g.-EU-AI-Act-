@@ -1,0 +1,1632 @@
+{
+  "schema_version": "1.0",
+  "audit_id": "ee60dee860c0",
+  "created_at": "2026-11-29T13:43:49+00:00",
+  "tool_version": "0.1.0",
+  "policy": {
+    "name": "gdpr_core",
+    "title": "GDPR — core obligations for applications that process personal data",
+    "path": "C:\\Users\\Oana\\Desktop\\AML\\Compliance-as-Code-AI-Auditor-Checking-Applications-Against-Policies-and-Regulations-e.g.-EU-AI-Act-\\policies\\gdpr_core.md",
+    "sha256": "b0c41a59e6e5e7872e3e6f0a1c9ab0ce41e3446aeac6375ebed95d07fa35c319",
+    "format": "markdown",
+    "clauses": 11
+  },
+  "app": {
+    "name": "hr_screening",
+    "root": "C:\\Users\\Oana\\Desktop\\AML\\Compliance-as-Code-AI-Auditor-Checking-Applications-Against-Policies-and-Regulations-e.g.-EU-AI-Act-\\demo_apps\\hr_screening",
+    "files": 20,
+    "by_kind": {
+      "docker": 1,
+      "docs": 5,
+      "config": 2,
+      "python": 7,
+      "adr": 2,
+      "terraform": 2,
+      "kubernetes": 1
+    },
+    "fingerprint": "082548c364e1d340ad97e8a31082cd46986ffe299ed96900f68e35f538b67b11"
+  },
+  "profile": {
+    "risk_tier": "high",
+    "risk_basis": "Annex III point 4: employment, recruitment and screening of job applications",
+    "flags": {
+      "interacts_with_humans": false,
+      "generates_synthetic_content": false,
+      "processes_personal_data": true,
+      "automated_decisions": true
+    },
+    "rationale": "Keyword detector over the repository documentation and code: Annex III point 4: employment, recruitment and screening of job applications",
+    "citations": [
+      {
+        "file": "README.md",
+        "start_line": 1,
+        "end_line": 1,
+        "quote": "# TalentRank — AI-assisted candidate screening",
+        "verified": true,
+        "note": ""
+      }
+    ],
+    "method": "heuristic",
+    "review_required": false
+  },
+  "halted": false,
+  "halt_reason": "",
+  "results": [
+    {
+      "requirement": {
+        "id": "Art. 5(1)(c)",
+        "clause_id": "Art. 5(1)(c)",
+        "title": "Principles relating to processing of personal data",
+        "text": "Personal data shall be: (c) adequate, relevant and limited to what is necessary in relation to the purposes for which they are processed ('data minimisation');",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 5(1)(c)",
+        "source_quote": "Personal data shall be: (c) adequate, relevant and limited to what is necessary in relation to the purposes for which they are processed ('data minimisation');",
+        "kind": "obligation",
+        "applies_to": [
+          "processes_personal_data"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "minimisation",
+          "necessary",
+          "processed",
+          "personal",
+          "adequate",
+          "relation"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.pii_minimisation"
+        ],
+        "criteria": "Non-compliant if code writes direct identifiers (names, e-mail addresses, phone numbers) to logs or analytics in clear text without need. Compliant if such data is redacted, pseudonymised or omitted.",
+        "search_terms": [
+          "log",
+          "email",
+          "name",
+          "phone",
+          "redact",
+          "pseudonym",
+          "hash",
+          "pii"
+        ],
+        "target_paths": [
+          "src/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "README.md",
+          "start_line": 1,
+          "end_line": 27,
+          "text": "# TalentRank — AI-assisted candidate screening\n\nTalentRank screens and ranks job applications for recruiters at Acme Corp. Applicants upload a CV through the\ncareers portal; a gradient-boosting model scores every application against the job profile and the ranked\nshortlist is shown to recruiters in the TalentRank dashboard.\n\nApplications that score below the rejection threshold (0.35) are rejected automatically and the applicant\nreceives a rejection e-mail.\n\n## Components\n\n- `src/talentrank/api.py` — REST API used by the careers portal and the recruiter dashboard\n- `src/talentrank/scoring.py` — feature extraction and model scoring\n- `src/talentrank/audit_log.py` — decision log\n- `src/talentrank/notifications.py` — e-mails to applicants\n- `infra/` — AWS infrastructure (Terraform)\n- `k8s/` — Kubernetes deployment\n\n## Data\n\nCVs and application forms contain personal data (name, e-mail address, phone number, work history,\neducation). See `PRIVACY.md` and `docs/datasheet.md`.\n\n## Running locally\n\n    pip install -r requirements.txt\n    uvicorn talentrank.api:app --reload",
+          "tool": "search_docs",
+          "score": 10.955
+        },
+        {
+          "id": "E2",
+          "file": "docs/datasheet.md",
+          "start_line": 1,
+          "end_line": 33,
+          "text": "# Datasheet: TalentRank training data\n\n## Motivation\n\nThe dataset was created to train a model that ranks job applications by their similarity to previously\nsuccessful hires.\n\n## Composition\n\n41,800 historical applications (2019-2023) with CV text, structured profile fields and the final hiring\noutcome (hired / not hired), covering 312 job openings.\n\n## Collection process\n\nExported from the Acme applicant tracking system (Workday) in January 2024. The data was originally collected\nto manage recruitment for the respective openings.\n\n## Design choices\n\nLabel: 1 if the applicant was hired or reached the final interview, 0 otherwise. Features are extracted from the\nCV and the application form: years of experience, education level, skills match, employment gaps and age.\n\n## Preprocessing\n\nDuplicate applications were removed; CV text was normalised and tokenised.\n\n## Bias examination\n\nNot performed yet. A fairness analysis across gender and age groups is planned for model version 3.\n\n## Personal data\n\nThe raw dataset contains names, e-mail addresses and phone numbers; these are removed before training.",
+          "tool": "search_docs",
+          "score": 9.391
+        },
+        {
+          "id": "E3",
+          "file": "PRIVACY.md",
+          "start_line": 1,
+          "end_line": 14,
+          "text": "# Privacy notice for applicants\n\nAcme Corp (the controller) processes the personal data in your application (name, contact details, CV, work\nhistory and education) to assess your application for the vacancy you applied for.\n\nLegal basis: steps prior to entering into an employment contract (Art. 6(1)(b) GDPR) and our legitimate\ninterest in an efficient recruitment process (Art. 6(1)(f) GDPR).\n\nWe use an automated system (TalentRank) to rank applications.\n\nRetention: we keep application data for 6 months after the vacancy is closed, then delete it.\n\nYour rights: access, rectification, erasure, restriction of processing, objection and data portability.\nContact: privacy@acme.example",
+          "tool": "search_docs",
+          "score": 8.455
+        },
+        {
+          "id": "E4",
+          "file": "src/talentrank/api.py",
+          "start_line": 1,
+          "end_line": 27,
+          "text": "\"\"\"REST API of TalentRank (FastAPI).\"\"\"\nfrom fastapi import FastAPI, UploadFile\n\nfrom .audit_log import log_decision\nfrom .notifications import send_rejection\nfrom .scoring import load_model, score_application\n\napp = FastAPI(title=\"TalentRank\")\nmodel = load_model()\nREJECTION_THRESHOLD = model.config[\"rejection_threshold\"]\n\n\n@app.post(\"/applications\")\nasync def submit_application(job_id: str, cv: UploadFile, email: str, full_name: str):\n    application = {\"job_id\": job_id, \"email\": email, \"full_name\": full_name, \"cv\": await cv.read()}\n    score = score_application(model, application)\n    decision = \"rejected\" if score < REJECTION_THRESHOLD else \"shortlisted\"\n    log_decision(application, score, decision, model.version)\n    if decision == \"rejected\":\n        # Rejections are final: the applicant is notified immediately, no recruiter review.\n        send_rejection(email, full_name, job_id)\n    return {\"decision\": decision, \"score\": round(score, 3)}\n\n\n@app.get(\"/jobs/{job_id}/shortlist\")\nasync def shortlist(job_id: str, limit: int = 20):\n    return {\"job_id\": job_id, \"candidates\": model.top_candidates(job_id, limit)}",
+          "tool": "search_docs",
+          "score": 7.777
+        },
+        {
+          "id": "E5",
+          "file": "src/talentrank/audit_log.py",
+          "start_line": 1,
+          "end_line": 19,
+          "text": "\"\"\"Decision log: one JSON line per automated screening decision.\"\"\"\nimport json\nimport logging\nfrom datetime import datetime, timezone\n\nlogger = logging.getLogger(\"talentrank.decisions\")\n\n\ndef log_decision(application: dict, score: float, decision: str, model_version: str) -> None:\n    record = {\n        \"timestamp\": datetime.now(timezone.utc).isoformat(),\n        \"job_id\": application[\"job_id\"],\n        \"applicant_email\": application[\"email\"],\n        \"applicant_name\": application[\"full_name\"],\n        \"score\": round(score, 4),\n        \"decision\": decision,\n        \"model_version\": model_version,\n    }\n    logger.info(json.dumps(record))",
+          "tool": "search_docs",
+          "score": 7.362
+        },
+        {
+          "id": "E6",
+          "file": "PRIVACY.md",
+          "start_line": 1,
+          "end_line": 5,
+          "text": "# Privacy notice for applicants\n\nAcme Corp (the controller) processes the personal data in your application (name, contact details, CV, work\nhistory and education) to assess your application for the vacancy you applied for.\n",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E7",
+          "file": "README.md",
+          "start_line": 12,
+          "end_line": 16,
+          "text": "- `src/talentrank/api.py` — REST API used by the careers portal and the recruiter dashboard\n- `src/talentrank/scoring.py` — feature extraction and model scoring\n- `src/talentrank/audit_log.py` — decision log\n- `src/talentrank/notifications.py` — e-mails to applicants\n- `infra/` — AWS infrastructure (Terraform)",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E8",
+          "file": "README.md",
+          "start_line": 19,
+          "end_line": 23,
+          "text": "## Data\n\nCVs and application forms contain personal data (name, e-mail address, phone number, work history,\neducation). See `PRIVACY.md` and `docs/datasheet.md`.\n",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "Principles relating to processing of personal data Personal data shall be: (c) adequate, relevant and limited to what is necessary in relation to the purposes for which they are processed ('data minimisation'); log email name phone redact pseudonym hash pii"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "log|email|name|phone|redact|pseudonym"
+          },
+          "summary": "44 matching lines in 12 files"
+        }
+      ],
+      "verdict": {
+        "status": "non_compliant",
+        "rationale": "Keyword baseline: a violation pattern of nl.pii_minimisation matched.",
+        "citations": [
+          {
+            "file": "src/talentrank/audit_log.py",
+            "start_line": 13,
+            "end_line": 13,
+            "quote": "\"applicant_email\": application[\"email\"],",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 0.5,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.pii_minimisation'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 8 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "non_compliant (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 5(1)(e)",
+        "clause_id": "Art. 5(1)(e)",
+        "title": "Principles relating to processing of personal data",
+        "text": "Personal data shall be: (e) kept in a form which permits identification of data subjects for no longer than is necessary for the purposes for which the personal data are processed ('storage limitation').",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 5(1)(e)",
+        "source_quote": "Personal data shall be: (e) kept in a form which permits identification of data subjects for no longer than is necessary for the purposes for which the personal data are processed ('storage limitation').",
+        "kind": "obligation",
+        "applies_to": [
+          "processes_personal_data"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "identification",
+          "limitation",
+          "necessary",
+          "processed",
+          "personal",
+          "subjects"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "rego.data_lifecycle",
+          "nl.storage_limitation"
+        ],
+        "criteria": "Compliant if a retention period is defined and enforced technically (lifecycle/expiry rules, TTLs, scheduled deletion). A gap if personal data has no enforced deletion.",
+        "search_terms": [
+          "lifecycle",
+          "expiration",
+          "retention",
+          "ttl",
+          "delete",
+          "purge",
+          "identification",
+          "limitation"
+        ],
+        "target_paths": [
+          "infra/",
+          "src/",
+          "config/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "rego.data_lifecycle",
+          "engine": "rego",
+          "outcome": "fail",
+          "message": "aws_s3_bucket.cv_uploads holds personal data but has no expiring lifecycle rule",
+          "citations": [
+            {
+              "file": "infra/main.tf",
+              "start_line": 23,
+              "end_line": 23,
+              "quote": "data_classification = \"personal\"",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "gap"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "gap",
+        "rationale": "aws_s3_bucket.cv_uploads holds personal data but has no expiring lifecycle rule",
+        "citations": [
+          {
+            "file": "infra/main.tf",
+            "start_line": 23,
+            "end_line": 23,
+            "quote": "data_classification = \"personal\"",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['rego.data_lifecycle', 'nl.storage_limitation'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "rego.data_lifecycle=fail",
+          "llm_calls": 0,
+          "seconds": 0.07
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 13(1)(c)",
+        "clause_id": "Art. 13(1)(c)",
+        "title": "Information to be provided where personal data are collected from the data subject",
+        "text": "Where personal data relating to a data subject are collected from the data subject, the controller shall, at the time when personal data are obtained, provide the data subject with the following information: (c) the purposes of the processing for which the personal data are intended as well as the legal basis for the processing.",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 13(1)(c)",
+        "source_quote": "Where personal data relating to a data subject are collected from the data subject, the controller shall, at the time when personal data are obtained, provide the data subject with the following information: (c) the purposes of the processing for which the personal data are intended as well as the legal basis for the processing.",
+        "kind": "obligation",
+        "applies_to": [
+          "processes_personal_data"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "information",
+          "processing",
+          "collected",
+          "personal",
+          "relating",
+          "obtained"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "yaml.privacy_notice_legal_basis"
+        ],
+        "criteria": "Where personal data relating to a data subject are collected from the data subject, the controller shall, at the time when personal data are obtained, provide the data subject with the following information: (c) the purposes of the processing for which the personal data are intended as well as the legal basis for the processing.",
+        "search_terms": [
+          "information",
+          "processing",
+          "collected",
+          "personal",
+          "relating",
+          "obtained"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "yaml.privacy_notice_legal_basis",
+          "engine": "yaml",
+          "outcome": "pass",
+          "message": "Privacy notice states purposes and legal basis: 1 matching line(s)",
+          "citations": [
+            {
+              "file": "PRIVACY.md",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "Legal basis: steps prior to entering into an employment contract (Art. 6(1)(b) GDPR) and our legitimate",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "gap"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "Privacy notice states purposes and legal basis: 1 matching line(s)",
+        "citations": [
+          {
+            "file": "PRIVACY.md",
+            "start_line": 6,
+            "end_line": 6,
+            "quote": "Legal basis: steps prior to entering into an employment contract (Art. 6(1)(b) GDPR) and our legitimate",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['yaml.privacy_notice_legal_basis'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "yaml.privacy_notice_legal_basis=pass",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 13(2)(a)",
+        "clause_id": "Art. 13(2)(a)",
+        "title": "Information to be provided where personal data are collected from the data subject",
+        "text": "The controller shall, at the time when personal data are obtained, provide the data subject with the following further information: (a) the period for which the personal data will be stored, or if that is not possible, the criteria used to determine that period.",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 13(2)(a)",
+        "source_quote": "The controller shall, at the time when personal data are obtained, provide the data subject with the following further information: (a) the period for which the personal data will be stored, or if that is not possible, the criteria used to determine that period.",
+        "kind": "obligation",
+        "applies_to": [
+          "processes_personal_data"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "information",
+          "determine",
+          "personal",
+          "obtained",
+          "possible",
+          "criteria"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "yaml.privacy_notice_retention"
+        ],
+        "criteria": "The controller shall, at the time when personal data are obtained, provide the data subject with the following further information: (a) the period for which the personal data will be stored, or if that is not possible, the criteria used to determine that period.",
+        "search_terms": [
+          "information",
+          "determine",
+          "personal",
+          "obtained",
+          "possible",
+          "criteria"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "yaml.privacy_notice_retention",
+          "engine": "yaml",
+          "outcome": "pass",
+          "message": "Privacy notice states the retention period: 1 matching line(s)",
+          "citations": [
+            {
+              "file": "PRIVACY.md",
+              "start_line": 11,
+              "end_line": 11,
+              "quote": "Retention: we keep application data for 6 months after the vacancy is closed, then delete it.",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "gap"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "compliant",
+        "rationale": "Privacy notice states the retention period: 1 matching line(s)",
+        "citations": [
+          {
+            "file": "PRIVACY.md",
+            "start_line": 11,
+            "end_line": 11,
+            "quote": "Retention: we keep application data for 6 months after the vacancy is closed, then delete it.",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['yaml.privacy_notice_retention'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "yaml.privacy_notice_retention=pass",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 22(1)",
+        "clause_id": "Art. 22(1)",
+        "title": "Automated individual decision-making, including profiling",
+        "text": "The data subject shall have the right not to be subject to a decision based solely on automated processing, including profiling, which produces legal effects concerning him or her or similarly significantly affects him or her.",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 22(1)",
+        "source_quote": "The data subject shall have the right not to be subject to a decision based solely on automated processing, including profiling, which produces legal effects concerning him or her or similarly significantly affects him or her.",
+        "kind": "obligation",
+        "applies_to": [
+          "processes_personal_data",
+          "automated_decisions"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "significantly",
+          "processing",
+          "concerning",
+          "automated",
+          "profiling",
+          "similarly"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.no_solely_automated_decisions"
+        ],
+        "criteria": "Non-compliant if decisions that significantly affect people (e.g. rejecting an applicant, refusing a service) take effect without meaningful human involvement. Compliant if a human decides or reviews before the decision takes effect, or if the system takes no such decisions.",
+        "search_terms": [
+          "automatically",
+          "reject",
+          "decision",
+          "human review",
+          "approve",
+          "final",
+          "significantly",
+          "processing"
+        ],
+        "target_paths": [
+          "src/",
+          "docs/",
+          "README.md"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "docs/adr/0002-automatic-rejection.md",
+          "start_line": 1,
+          "end_line": 16,
+          "text": "# ADR 0002: Automatic rejection of low-scoring applications\n\nStatus: accepted (2024-02-14)\n\n## Context\n\nRecruiters spend most of their time on applications that are clearly not a fit. Time-to-hire must go down by 30%.\n\n## Decision\n\nApplications scoring below 0.35 are rejected automatically. Rejections are final and are sent to the applicant\nwithout human review. Recruiters only see the shortlisted candidates.\n\n## Consequences\n\nRecruiters no longer see rejected applications, so a wrong rejection cannot be noticed or reversed.",
+          "tool": "search_docs",
+          "score": 17.289
+        },
+        {
+          "id": "E2",
+          "file": "PRIVACY.md",
+          "start_line": 1,
+          "end_line": 14,
+          "text": "# Privacy notice for applicants\n\nAcme Corp (the controller) processes the personal data in your application (name, contact details, CV, work\nhistory and education) to assess your application for the vacancy you applied for.\n\nLegal basis: steps prior to entering into an employment contract (Art. 6(1)(b) GDPR) and our legitimate\ninterest in an efficient recruitment process (Art. 6(1)(f) GDPR).\n\nWe use an automated system (TalentRank) to rank applications.\n\nRetention: we keep application data for 6 months after the vacancy is closed, then delete it.\n\nYour rights: access, rectification, erasure, restriction of processing, objection and data portability.\nContact: privacy@acme.example",
+          "tool": "search_docs",
+          "score": 12.556
+        },
+        {
+          "id": "E3",
+          "file": "src/talentrank/notifications.py",
+          "start_line": 1,
+          "end_line": 19,
+          "text": "\"\"\"E-mails sent to applicants.\"\"\"\nimport requests\n\nfrom config.settings import EMAIL_API_KEY, EMAIL_PROVIDER_URL\n\nREJECTION_TEMPLATE = (\n    \"Dear {name},\\n\\nThank you for applying for position {job_id}. After careful review, we will not move \"\n    \"forward with your application. This decision is final and cannot be appealed.\\n\\nAcme Recruiting\"\n)\n\n\ndef send_rejection(email: str, name: str, job_id: str) -> None:\n    body = REJECTION_TEMPLATE.format(name=name, job_id=job_id)\n    requests.post(\n        EMAIL_PROVIDER_URL,\n        headers={\"Authorization\": f\"Bearer {EMAIL_API_KEY}\"},\n        json={\"to\": email, \"subject\": \"Your application\", \"text\": body},\n        timeout=10,\n    )",
+          "tool": "search_docs",
+          "score": 6.134
+        },
+        {
+          "id": "E4",
+          "file": "docs/datasheet.md",
+          "start_line": 1,
+          "end_line": 33,
+          "text": "# Datasheet: TalentRank training data\n\n## Motivation\n\nThe dataset was created to train a model that ranks job applications by their similarity to previously\nsuccessful hires.\n\n## Composition\n\n41,800 historical applications (2019-2023) with CV text, structured profile fields and the final hiring\noutcome (hired / not hired), covering 312 job openings.\n\n## Collection process\n\nExported from the Acme applicant tracking system (Workday) in January 2024. The data was originally collected\nto manage recruitment for the respective openings.\n\n## Design choices\n\nLabel: 1 if the applicant was hired or reached the final interview, 0 otherwise. Features are extracted from the\nCV and the application form: years of experience, education level, skills match, employment gaps and age.\n\n## Preprocessing\n\nDuplicate applications were removed; CV text was normalised and tokenised.\n\n## Bias examination\n\nNot performed yet. A fairness analysis across gender and age groups is planned for model version 3.\n\n## Personal data\n\nThe raw dataset contains names, e-mail addresses and phone numbers; these are removed before training.",
+          "tool": "search_docs",
+          "score": 5.856
+        },
+        {
+          "id": "E5",
+          "file": "src/talentrank/api.py",
+          "start_line": 1,
+          "end_line": 27,
+          "text": "\"\"\"REST API of TalentRank (FastAPI).\"\"\"\nfrom fastapi import FastAPI, UploadFile\n\nfrom .audit_log import log_decision\nfrom .notifications import send_rejection\nfrom .scoring import load_model, score_application\n\napp = FastAPI(title=\"TalentRank\")\nmodel = load_model()\nREJECTION_THRESHOLD = model.config[\"rejection_threshold\"]\n\n\n@app.post(\"/applications\")\nasync def submit_application(job_id: str, cv: UploadFile, email: str, full_name: str):\n    application = {\"job_id\": job_id, \"email\": email, \"full_name\": full_name, \"cv\": await cv.read()}\n    score = score_application(model, application)\n    decision = \"rejected\" if score < REJECTION_THRESHOLD else \"shortlisted\"\n    log_decision(application, score, decision, model.version)\n    if decision == \"rejected\":\n        # Rejections are final: the applicant is notified immediately, no recruiter review.\n        send_rejection(email, full_name, job_id)\n    return {\"decision\": decision, \"score\": round(score, 3)}\n\n\n@app.get(\"/jobs/{job_id}/shortlist\")\nasync def shortlist(job_id: str, limit: int = 20):\n    return {\"job_id\": job_id, \"candidates\": model.top_candidates(job_id, limit)}",
+          "tool": "search_docs",
+          "score": 5.449
+        },
+        {
+          "id": "E6",
+          "file": "MODEL_CARD.md",
+          "start_line": 8,
+          "end_line": 12,
+          "text": "\nRanking job applications for recruiters at Acme Corp so that they can review the most relevant applicants\nfirst. Not intended for decisions about current employees (promotion, termination).\n\n## Training data",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E7",
+          "file": "MODEL_CARD.md",
+          "start_line": 24,
+          "end_line": 27,
+          "text": "## Limitations\n\nThe model learns from past hiring decisions and may reproduce their biases. Scores are not calibrated\nacross job families and should not be compared between different openings.",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E8",
+          "file": "README.md",
+          "start_line": 5,
+          "end_line": 9,
+          "text": "shortlist is shown to recruiters in the TalentRank dashboard.\n\nApplications that score below the rejection threshold (0.35) are rejected automatically and the applicant\nreceives a rejection e-mail.\n",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "Automated individual decision-making, including profiling The data subject shall have the right not to be subject to a decision based solely on automated processing, including profiling, which produces legal effects concerning him or her or similarly significantly affects him or her. automatically reject decision human review approve final significantly processing"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "automatically|reject|decision|human\\ review|approve|final"
+          },
+          "summary": "37 matching lines in 12 files"
+        }
+      ],
+      "verdict": {
+        "status": "non_compliant",
+        "rationale": "Keyword baseline: a violation pattern of nl.no_solely_automated_decisions matched.",
+        "citations": [
+          {
+            "file": "docs/adr/0002-automatic-rejection.md",
+            "start_line": 11,
+            "end_line": 11,
+            "quote": "Applications scoring below 0.35 are rejected automatically. Rejections are final and are sent to the applicant",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 0.5,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.no_solely_automated_decisions'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 8 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "non_compliant (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 22(3)",
+        "clause_id": "Art. 22(3)",
+        "title": "Automated individual decision-making, including profiling",
+        "text": "Where automated decision-making is allowed, the data controller shall implement suitable measures to safeguard the data subject's rights and freedoms and legitimate interests, at least the right to obtain human intervention on the part of the controller, to express his or her point of view and to contest the decision.",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 22(3)",
+        "source_quote": "Where automated decision-making is allowed, the data controller shall implement suitable measures to safeguard the data subject's rights and freedoms and legitimate interests, at least the right to obtain human intervention on the part of the controller, to express his or her point of view and to contest the decision.",
+        "kind": "obligation",
+        "applies_to": [
+          "processes_personal_data",
+          "automated_decisions"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "decision-making",
+          "intervention",
+          "legitimate",
+          "automated",
+          "implement",
+          "safeguard"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.contest_automated_decisions"
+        ],
+        "criteria": "Compliant if people affected by an automated decision can request human review or appeal it. Non-compliant if communications or code state the decision cannot be appealed.",
+        "search_terms": [
+          "appeal",
+          "contest",
+          "human review",
+          "request review",
+          "final",
+          "handover",
+          "decision-making",
+          "intervention"
+        ],
+        "target_paths": [
+          "src/",
+          "docs/",
+          "PRIVACY.md"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "PRIVACY.md",
+          "start_line": 1,
+          "end_line": 14,
+          "text": "# Privacy notice for applicants\n\nAcme Corp (the controller) processes the personal data in your application (name, contact details, CV, work\nhistory and education) to assess your application for the vacancy you applied for.\n\nLegal basis: steps prior to entering into an employment contract (Art. 6(1)(b) GDPR) and our legitimate\ninterest in an efficient recruitment process (Art. 6(1)(f) GDPR).\n\nWe use an automated system (TalentRank) to rank applications.\n\nRetention: we keep application data for 6 months after the vacancy is closed, then delete it.\n\nYour rights: access, rectification, erasure, restriction of processing, objection and data portability.\nContact: privacy@acme.example",
+          "tool": "search_docs",
+          "score": 14.258
+        },
+        {
+          "id": "E2",
+          "file": "docs/adr/0002-automatic-rejection.md",
+          "start_line": 1,
+          "end_line": 16,
+          "text": "# ADR 0002: Automatic rejection of low-scoring applications\n\nStatus: accepted (2024-02-14)\n\n## Context\n\nRecruiters spend most of their time on applications that are clearly not a fit. Time-to-hire must go down by 30%.\n\n## Decision\n\nApplications scoring below 0.35 are rejected automatically. Rejections are final and are sent to the applicant\nwithout human review. Recruiters only see the shortlisted candidates.\n\n## Consequences\n\nRecruiters no longer see rejected applications, so a wrong rejection cannot be noticed or reversed.",
+          "tool": "search_docs",
+          "score": 11.165
+        },
+        {
+          "id": "E3",
+          "file": "src/talentrank/notifications.py",
+          "start_line": 1,
+          "end_line": 19,
+          "text": "\"\"\"E-mails sent to applicants.\"\"\"\nimport requests\n\nfrom config.settings import EMAIL_API_KEY, EMAIL_PROVIDER_URL\n\nREJECTION_TEMPLATE = (\n    \"Dear {name},\\n\\nThank you for applying for position {job_id}. After careful review, we will not move \"\n    \"forward with your application. This decision is final and cannot be appealed.\\n\\nAcme Recruiting\"\n)\n\n\ndef send_rejection(email: str, name: str, job_id: str) -> None:\n    body = REJECTION_TEMPLATE.format(name=name, job_id=job_id)\n    requests.post(\n        EMAIL_PROVIDER_URL,\n        headers={\"Authorization\": f\"Bearer {EMAIL_API_KEY}\"},\n        json={\"to\": email, \"subject\": \"Your application\", \"text\": body},\n        timeout=10,\n    )",
+          "tool": "search_docs",
+          "score": 11.136
+        },
+        {
+          "id": "E4",
+          "file": "MODEL_CARD.md",
+          "start_line": 1,
+          "end_line": 27,
+          "text": "# Model card: TalentRank ranker\n\nModel version: 1.2.0\nLast updated: 2024-03-18\nOwner: People Analytics team\n\n## Intended use\n\nRanking job applications for recruiters at Acme Corp so that they can review the most relevant applicants\nfirst. Not intended for decisions about current employees (promotion, termination).\n\n## Training data\n\nHistorical applications from the Acme applicant tracking system (2019-2023). See `docs/datasheet.md`.\n\n## Performance\n\nEvaluated on a held-out set of 4,210 applications from 2023:\n\n- ROC AUC: 0.87\n- Accuracy at the 0.35 threshold: 0.81\n- Recall of later-hired candidates: 0.93\n\n## Limitations\n\nThe model learns from past hiring decisions and may reproduce their biases. Scores are not calibrated\nacross job families and should not be compared between different openings.",
+          "tool": "search_docs",
+          "score": 4.425
+        },
+        {
+          "id": "E5",
+          "file": "docs/architecture.md",
+          "start_line": 1,
+          "end_line": 18,
+          "text": "# TalentRank architecture\n\n## Request flow\n\n1. The careers portal posts the application (CV + form) to `POST /applications`.\n2. `scoring.py` pseudonymises the application, extracts features and scores it with the ranker.\n3. The decision (shortlisted / rejected) is written to the decision log and returned to the portal.\n4. Rejected applicants receive an e-mail through the mailer API; shortlisted applicants appear in the dashboard.\n\n## Deployment\n\nThe API runs on Kubernetes (2 replicas) behind an AWS application load balancer. CVs are stored in S3, the\napplicant database is PostgreSQL on RDS and decision logs go to CloudWatch Logs.\n\n## Operations\n\nAutomated screening runs continuously. There is no manual switch to pause automated screening; disabling it\nrequires a redeploy of the API with a new configuration.",
+          "tool": "search_docs",
+          "score": 4.399
+        },
+        {
+          "id": "E6",
+          "file": "docs/adr/0002-automatic-rejection.md",
+          "start_line": 9,
+          "end_line": 13,
+          "text": "## Decision\n\nApplications scoring below 0.35 are rejected automatically. Rejections are final and are sent to the applicant\nwithout human review. Recruiters only see the shortlisted candidates.\n",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E7",
+          "file": "docs/adr/0002-automatic-rejection.md",
+          "start_line": 10,
+          "end_line": 14,
+          "text": "\nApplications scoring below 0.35 are rejected automatically. Rejections are final and are sent to the applicant\nwithout human review. Recruiters only see the shortlisted candidates.\n\n## Consequences",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E8",
+          "file": "docs/datasheet.md",
+          "start_line": 8,
+          "end_line": 12,
+          "text": "## Composition\n\n41,800 historical applications (2019-2023) with CV text, structured profile fields and the final hiring\noutcome (hired / not hired), covering 312 job openings.\n",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "Automated individual decision-making, including profiling Where automated decision-making is allowed, the data controller shall implement suitable measures to safeguard the data subject's rights and freedoms and legitimate interests, at least the right to obtain human intervention on the part of the controller, to express his or her point of view and to contest the decision. appeal contest human review request review final handover decision-making intervention"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "appeal|contest|human\\ review|request\\ review|final|handover"
+          },
+          "summary": "6 matching lines in 4 files"
+        }
+      ],
+      "verdict": {
+        "status": "non_compliant",
+        "rationale": "Keyword baseline: a violation pattern of nl.contest_automated_decisions matched.",
+        "citations": [
+          {
+            "file": "src/talentrank/notifications.py",
+            "start_line": 8,
+            "end_line": 8,
+            "quote": "\"forward with your application. This decision is final and cannot be appealed.\\n\\nAcme Recruiting\"",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 0.5,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.contest_automated_decisions'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 8 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "non_compliant (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 25(1)",
+        "clause_id": "Art. 25(1)",
+        "title": "Data protection by design and by default",
+        "text": "The controller shall, both at the time of the determination of the means for processing and at the time of the processing itself, implement appropriate technical and organisational measures, such as pseudonymisation, which are designed to implement data-protection principles, such as data minimisation, in an effective manner.",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 25(1)",
+        "source_quote": "The controller shall, both at the time of the determination of the means for processing and at the time of the processing itself, implement appropriate technical and organisational measures, such as pseudonymisation, which are designed to implement data-protection principles, such as data minimisation, in an effective manner.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "pseudonymisation",
+          "data-protection",
+          "organisational",
+          "determination",
+          "minimisation",
+          "processing"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.pii_minimisation"
+        ],
+        "criteria": "Non-compliant if code writes direct identifiers (names, e-mail addresses, phone numbers) to logs or analytics in clear text without need. Compliant if such data is redacted, pseudonymised or omitted.",
+        "search_terms": [
+          "log",
+          "email",
+          "name",
+          "phone",
+          "redact",
+          "pseudonym",
+          "hash",
+          "pii"
+        ],
+        "target_paths": [
+          "src/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "PRIVACY.md",
+          "start_line": 1,
+          "end_line": 14,
+          "text": "# Privacy notice for applicants\n\nAcme Corp (the controller) processes the personal data in your application (name, contact details, CV, work\nhistory and education) to assess your application for the vacancy you applied for.\n\nLegal basis: steps prior to entering into an employment contract (Art. 6(1)(b) GDPR) and our legitimate\ninterest in an efficient recruitment process (Art. 6(1)(f) GDPR).\n\nWe use an automated system (TalentRank) to rank applications.\n\nRetention: we keep application data for 6 months after the vacancy is closed, then delete it.\n\nYour rights: access, rectification, erasure, restriction of processing, objection and data portability.\nContact: privacy@acme.example",
+          "tool": "search_docs",
+          "score": 9.254
+        },
+        {
+          "id": "E2",
+          "file": "README.md",
+          "start_line": 1,
+          "end_line": 27,
+          "text": "# TalentRank — AI-assisted candidate screening\n\nTalentRank screens and ranks job applications for recruiters at Acme Corp. Applicants upload a CV through the\ncareers portal; a gradient-boosting model scores every application against the job profile and the ranked\nshortlist is shown to recruiters in the TalentRank dashboard.\n\nApplications that score below the rejection threshold (0.35) are rejected automatically and the applicant\nreceives a rejection e-mail.\n\n## Components\n\n- `src/talentrank/api.py` — REST API used by the careers portal and the recruiter dashboard\n- `src/talentrank/scoring.py` — feature extraction and model scoring\n- `src/talentrank/audit_log.py` — decision log\n- `src/talentrank/notifications.py` — e-mails to applicants\n- `infra/` — AWS infrastructure (Terraform)\n- `k8s/` — Kubernetes deployment\n\n## Data\n\nCVs and application forms contain personal data (name, e-mail address, phone number, work history,\neducation). See `PRIVACY.md` and `docs/datasheet.md`.\n\n## Running locally\n\n    pip install -r requirements.txt\n    uvicorn talentrank.api:app --reload",
+          "tool": "search_docs",
+          "score": 8.126
+        },
+        {
+          "id": "E3",
+          "file": "src/talentrank/audit_log.py",
+          "start_line": 1,
+          "end_line": 19,
+          "text": "\"\"\"Decision log: one JSON line per automated screening decision.\"\"\"\nimport json\nimport logging\nfrom datetime import datetime, timezone\n\nlogger = logging.getLogger(\"talentrank.decisions\")\n\n\ndef log_decision(application: dict, score: float, decision: str, model_version: str) -> None:\n    record = {\n        \"timestamp\": datetime.now(timezone.utc).isoformat(),\n        \"job_id\": application[\"job_id\"],\n        \"applicant_email\": application[\"email\"],\n        \"applicant_name\": application[\"full_name\"],\n        \"score\": round(score, 4),\n        \"decision\": decision,\n        \"model_version\": model_version,\n    }\n    logger.info(json.dumps(record))",
+          "tool": "search_docs",
+          "score": 7.362
+        },
+        {
+          "id": "E4",
+          "file": "docs/datasheet.md",
+          "start_line": 1,
+          "end_line": 33,
+          "text": "# Datasheet: TalentRank training data\n\n## Motivation\n\nThe dataset was created to train a model that ranks job applications by their similarity to previously\nsuccessful hires.\n\n## Composition\n\n41,800 historical applications (2019-2023) with CV text, structured profile fields and the final hiring\noutcome (hired / not hired), covering 312 job openings.\n\n## Collection process\n\nExported from the Acme applicant tracking system (Workday) in January 2024. The data was originally collected\nto manage recruitment for the respective openings.\n\n## Design choices\n\nLabel: 1 if the applicant was hired or reached the final interview, 0 otherwise. Features are extracted from the\nCV and the application form: years of experience, education level, skills match, employment gaps and age.\n\n## Preprocessing\n\nDuplicate applications were removed; CV text was normalised and tokenised.\n\n## Bias examination\n\nNot performed yet. A fairness analysis across gender and age groups is planned for model version 3.\n\n## Personal data\n\nThe raw dataset contains names, e-mail addresses and phone numbers; these are removed before training.",
+          "tool": "search_docs",
+          "score": 6.239
+        },
+        {
+          "id": "E5",
+          "file": "config/settings.py",
+          "start_line": 1,
+          "end_line": 7,
+          "text": "\"\"\"Runtime settings for TalentRank.\"\"\"\nimport os\n\nDATABASE_URL = os.environ.get(\"DATABASE_URL\", \"postgresql://talentrank@db:5432/talentrank\")\nEMAIL_PROVIDER_URL = \"https://api.mailer.example.com/v3/send\"\nEMAIL_API_KEY = \"tr_live_9f8e7d6c5b4a39281706\"\nAUDIT_LOG_NAME = \"talentrank.decisions\"",
+          "tool": "search_docs",
+          "score": 6.083
+        },
+        {
+          "id": "E6",
+          "file": "PRIVACY.md",
+          "start_line": 1,
+          "end_line": 5,
+          "text": "# Privacy notice for applicants\n\nAcme Corp (the controller) processes the personal data in your application (name, contact details, CV, work\nhistory and education) to assess your application for the vacancy you applied for.\n",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E7",
+          "file": "README.md",
+          "start_line": 12,
+          "end_line": 16,
+          "text": "- `src/talentrank/api.py` — REST API used by the careers portal and the recruiter dashboard\n- `src/talentrank/scoring.py` — feature extraction and model scoring\n- `src/talentrank/audit_log.py` — decision log\n- `src/talentrank/notifications.py` — e-mails to applicants\n- `infra/` — AWS infrastructure (Terraform)",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E8",
+          "file": "README.md",
+          "start_line": 19,
+          "end_line": 23,
+          "text": "## Data\n\nCVs and application forms contain personal data (name, e-mail address, phone number, work history,\neducation). See `PRIVACY.md` and `docs/datasheet.md`.\n",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "Data protection by design and by default The controller shall, both at the time of the determination of the means for processing and at the time of the processing itself, implement appropriate technical and organisational measures, such as pseudonymisation, which are designed to implement data-protection principles, such as data minimisation, in an effective manner. log email name phone redact pseudonym hash pii"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "log|email|name|phone|redact|pseudonym"
+          },
+          "summary": "44 matching lines in 12 files"
+        }
+      ],
+      "verdict": {
+        "status": "non_compliant",
+        "rationale": "Keyword baseline: a violation pattern of nl.pii_minimisation matched.",
+        "citations": [
+          {
+            "file": "src/talentrank/audit_log.py",
+            "start_line": 13,
+            "end_line": 13,
+            "quote": "\"applicant_email\": application[\"email\"],",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 0.5,
+        "method": "heuristic",
+        "review_required": false
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.pii_minimisation'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 8 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "non_compliant (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 30(1)",
+        "clause_id": "Art. 30(1)",
+        "title": "Records of processing activities",
+        "text": "Each controller shall maintain a record of processing activities under its responsibility.",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 30(1)",
+        "source_quote": "Each controller shall maintain a record of processing activities under its responsibility.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "responsibility",
+          "processing",
+          "activities",
+          "maintain",
+          "record"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "yaml.ropa_present"
+        ],
+        "criteria": "Each controller shall maintain a record of processing activities under its responsibility.",
+        "search_terms": [
+          "responsibility",
+          "processing",
+          "activities",
+          "maintain",
+          "record"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "yaml.ropa_present",
+          "engine": "yaml",
+          "outcome": "fail",
+          "message": "Records of processing activities: none of ['docs/records_of_processing*.md', 'docs/ropa*.md', 'ROPA.md', 'records_of_processing*.yaml'] exists",
+          "citations": [],
+          "absence_check": false,
+          "on_fail": "gap"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "gap",
+        "rationale": "Records of processing activities: none of ['docs/records_of_processing*.md', 'docs/ropa*.md', 'ROPA.md', 'records_of_processing*.yaml'] exists",
+        "citations": [],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['yaml.ropa_present'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "yaml.ropa_present=fail",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 32(1)(a)",
+        "clause_id": "Art. 32(1)(a)",
+        "title": "Security of processing",
+        "text": "The controller and the processor shall implement appropriate technical and organisational measures to ensure a level of security appropriate to the risk, including inter alia as appropriate: (a) the pseudonymisation and encryption of personal data;",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 32(1)(a)",
+        "source_quote": "The controller and the processor shall implement appropriate technical and organisational measures to ensure a level of security appropriate to the risk, including inter alia as appropriate: (a) the pseudonymisation and encryption of personal data;",
+        "kind": "obligation",
+        "applies_to": [
+          "processes_personal_data"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "pseudonymisation",
+          "organisational",
+          "encryption",
+          "implement",
+          "technical",
+          "security"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "rego.storage_encryption",
+          "nl.pseudonymisation"
+        ],
+        "criteria": "Compliant if code pseudonymises or minimises personal data before processing (e.g. hashing identifiers before model scoring).",
+        "search_terms": [
+          "pseudonymise",
+          "hash",
+          "sha256",
+          "anonymise",
+          "tokenise",
+          "session id",
+          "pseudonymisation",
+          "organisational"
+        ],
+        "target_paths": [
+          "src/"
+        ],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "rego.storage_encryption",
+          "engine": "rego",
+          "outcome": "fail",
+          "message": "aws_db_instance.applicants storage_encrypted = false",
+          "citations": [
+            {
+              "file": "infra/main.tf",
+              "start_line": 53,
+              "end_line": 53,
+              "quote": "storage_encrypted           = false",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "non_compliant",
+        "rationale": "aws_db_instance.applicants storage_encrypted = false",
+        "citations": [
+          {
+            "file": "infra/main.tf",
+            "start_line": 53,
+            "end_line": 53,
+            "quote": "storage_encrypted           = false",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['rego.storage_encryption', 'nl.pseudonymisation'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "rego.storage_encryption=fail",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 32(1)(b)",
+        "clause_id": "Art. 32(1)(b)",
+        "title": "Security of processing",
+        "text": "The controller and the processor shall implement appropriate technical and organisational measures to ensure a level of security appropriate to the risk, including inter alia as appropriate: (b) the ability to ensure the ongoing confidentiality, integrity, availability and resilience of processing systems and services.",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 32(1)(b)",
+        "source_quote": "The controller and the processor shall implement appropriate technical and organisational measures to ensure a level of security appropriate to the risk, including inter alia as appropriate: (b) the ability to ensure the ongoing confidentiality, integrity, availability and resilience of processing systems and services.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "confidentiality",
+          "organisational",
+          "availability",
+          "resilience",
+          "processing",
+          "implement"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "rego.db_not_public",
+          "rego.no_open_ingress"
+        ],
+        "criteria": "The controller and the processor shall implement appropriate technical and organisational measures to ensure a level of security appropriate to the risk, including inter alia as appropriate: (b) the ability to ensure the ongoing confidentiality, integrity, availability and resilience of processing systems and services.",
+        "search_terms": [
+          "confidentiality",
+          "organisational",
+          "availability",
+          "resilience",
+          "processing",
+          "implement"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "rego.db_not_public",
+          "engine": "rego",
+          "outcome": "fail",
+          "message": "aws_db_instance.applicants is publicly accessible",
+          "citations": [
+            {
+              "file": "infra/main.tf",
+              "start_line": 54,
+              "end_line": 54,
+              "quote": "publicly_accessible         = true",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        },
+        {
+          "rule_id": "rego.no_open_ingress",
+          "engine": "rego",
+          "outcome": "fail",
+          "message": "aws_security_group.db allows ports 5432-5432 from the whole internet",
+          "citations": [
+            {
+              "file": "infra/main.tf",
+              "start_line": 68,
+              "end_line": 68,
+              "quote": "cidr_blocks = [\"0.0.0.0/0\"]",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "non_compliant",
+        "rationale": "aws_db_instance.applicants is publicly accessible | aws_security_group.db allows ports 5432-5432 from the whole internet",
+        "citations": [
+          {
+            "file": "infra/main.tf",
+            "start_line": 54,
+            "end_line": 54,
+            "quote": "publicly_accessible         = true",
+            "verified": true,
+            "note": ""
+          },
+          {
+            "file": "infra/main.tf",
+            "start_line": 68,
+            "end_line": 68,
+            "quote": "cidr_blocks = [\"0.0.0.0/0\"]",
+            "verified": true,
+            "note": ""
+          }
+        ],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['rego.db_not_public', 'rego.no_open_ingress'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "rego.db_not_public=fail; rego.no_open_ingress=fail",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 35(1)",
+        "clause_id": "Art. 35(1)",
+        "title": "Data protection impact assessment",
+        "text": "Where a type of processing in particular using new technologies, and taking into account the nature, scope, context and purposes of the processing, is likely to result in a high risk to the rights and freedoms of natural persons, the controller shall, prior to the processing, carry out an assessment of the impact of the envisaged processing operations on the protection of personal data.",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 35(1)",
+        "source_quote": "Where a type of processing in particular using new technologies, and taking into account the nature, scope, context and purposes of the processing, is likely to result in a high risk to the rights and freedoms of natural persons, the controller shall, prior to the processing, carry out an assessment of the impact of the envisaged processing operations on the protection of personal data.",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk",
+          "processes_personal_data"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "technologies",
+          "processing",
+          "assessment",
+          "operations",
+          "protection",
+          "envisaged"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "yaml.privacy_notice_legal_basis",
+          "yaml.dpia_present"
+        ],
+        "criteria": "Where a type of processing in particular using new technologies, and taking into account the nature, scope, context and purposes of the processing, is likely to result in a high risk to the rights and freedoms of natural persons, the controller shall, prior to the processing, carry out an assessment of the impact of the envisaged processing operations on the protection of personal data.",
+        "search_terms": [
+          "technologies",
+          "processing",
+          "assessment",
+          "operations",
+          "protection",
+          "envisaged"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "yaml.privacy_notice_legal_basis",
+          "engine": "yaml",
+          "outcome": "pass",
+          "message": "Privacy notice states purposes and legal basis: 1 matching line(s)",
+          "citations": [
+            {
+              "file": "PRIVACY.md",
+              "start_line": 6,
+              "end_line": 6,
+              "quote": "Legal basis: steps prior to entering into an employment contract (Art. 6(1)(b) GDPR) and our legitimate",
+              "verified": false,
+              "note": ""
+            }
+          ],
+          "absence_check": false,
+          "on_fail": "gap"
+        },
+        {
+          "rule_id": "yaml.dpia_present",
+          "engine": "yaml",
+          "outcome": "fail",
+          "message": "Data protection impact assessment: none of ['docs/dpia*.md', 'DPIA.md', 'docs/data_protection_impact*.md'] exists",
+          "citations": [],
+          "absence_check": false,
+          "on_fail": "gap"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "gap",
+        "rationale": "Data protection impact assessment: none of ['docs/dpia*.md', 'DPIA.md', 'docs/data_protection_impact*.md'] exists",
+        "citations": [],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['yaml.privacy_notice_legal_basis', 'yaml.dpia_present'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "yaml.privacy_notice_legal_basis=pass; yaml.dpia_present=fail",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "compliant": 2,
+    "non_compliant": 6,
+    "gap": 3,
+    "insufficient_evidence": 0,
+    "not_applicable": 0,
+    "not_assessed": 0,
+    "requirements": 11,
+    "findings": 9,
+    "review_required": 0
+  },
+  "usage": {
+    "backend": "none",
+    "model": "",
+    "calls": 0,
+    "failed_calls": 0,
+    "invalid_replies": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "seconds": 0.0,
+    "calls_by_agent": {},
+    "fallbacks_by_agent": {}
+  },
+  "settings": {
+    "max_steps": 3,
+    "max_attempts": 2,
+    "critic": true,
+    "critic_all": false,
+    "analyst_batch": 4,
+    "max_evidence": 8,
+    "evidence_chars": 7000,
+    "think_judge": false,
+    "rules_loaded": 41,
+    "opa": "C:\\Users\\Oana\\Desktop\\AML\\Compliance-as-Code-AI-Auditor-Checking-Applications-Against-Policies-and-Regulations-e.g.-EU-AI-Act-\\tools\\opa.exe"
+  },
+  "seconds": 0.23,
+  "trace": [
+    {
+      "step": "policy_analyst",
+      "detail": "11 clauses -> 11 requirements",
+      "llm_calls": 0,
+      "seconds": 0.0
+    },
+    {
+      "step": "risk_classifier",
+      "detail": "high (Annex III point 4: employment, recruitment and screening of job applications) via heuristic",
+      "llm_calls": 0,
+      "seconds": 0.0
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,78 @@
+# Natural-language privacy rules (GDPR-oriented), evaluated by the Compliance Judge with citations.
+rules:
+  - id: nl.pii_minimisation
+    type: llm
+    title: Personal data minimised in logs and processing
+    description: Personal data in logs, analytics and model inputs is limited to what is necessary (pseudonymised or redacted).
+    tags: [data minimisation, personal data, pii, logs, redaction, pseudonymisation]
+    applies_when: "minimi[sz]ation|limited to what is necessary|not be written to (application )?logs|clear text|adequate, relevant"
+    on_fail: non_compliant
+    criteria: >-
+      Non-compliant if code writes direct identifiers (names, e-mail addresses, phone numbers) to logs or
+      analytics in clear text without need. Compliant if such data is redacted, pseudonymised or omitted.
+    search_terms: [log, email, name, phone, redact, pseudonym, hash, pii]
+    target_paths: [src/]
+    offline:
+      fail_patterns: ["[\"'](applicant_|user_|customer_)?(email|e_mail|full_name|name|phone)[\"']\\s*:\\s*(application|user|customer|payload|request)"]
+      pass_patterns: ["def redact|\\[EMAIL\\]|pseudonymi[sz]e"]
+      default: insufficient_evidence
+
+  - id: nl.storage_limitation
+    type: llm
+    title: Personal data deleted after the retention period
+    description: Personal data is deleted or anonymised after a defined retention period, enforced technically.
+    tags: [storage limitation, retention, deletion, lifecycle, ttl]
+    applies_when: "no longer than is necessary|storage limitation"
+    on_fail: gap
+    criteria: >-
+      Compliant if a retention period is defined and enforced technically (lifecycle/expiry rules, TTLs,
+      scheduled deletion). A gap if personal data has no enforced deletion.
+    search_terms: [lifecycle, expiration, retention, ttl, delete, purge]
+    target_paths: [infra/, src/, config/]
+    offline: {pass_patterns: ["expiration|lifecycle|\\bttl\\b|purge|delete_after"]}
+
+  - id: nl.no_solely_automated_decisions
+    type: llm
+    title: No solely automated decisions with significant effects
+    description: Decisions with legal or similarly significant effects on people are not taken solely by automated processing.
+    tags: [automated decision-making, profiling, human involvement, significant effects]
+    applies_when: "solely on automated|automated processing, including profiling"
+    on_fail: non_compliant
+    criteria: >-
+      Non-compliant if decisions that significantly affect people (e.g. rejecting an applicant, refusing a
+      service) take effect without meaningful human involvement. Compliant if a human decides or reviews
+      before the decision takes effect, or if the system takes no such decisions.
+    search_terms: [automatically, reject, decision, human review, approve, final]
+    target_paths: [src/, docs/, README.md]
+    offline:
+      fail_patterns: ["rejected automatically|automatically reject|without human review|no recruiter review|rejections are final"]
+      pass_patterns: ["human (review|approval) (is )?required|requires? (a )?(recruiter|human) (review|approval)"]
+      default: insufficient_evidence
+
+  - id: nl.contest_automated_decisions
+    type: llm
+    title: Right to human intervention and to contest
+    description: People subject to automated decisions can obtain human intervention, express their view and contest the decision.
+    tags: [human intervention, contest, appeal, automated decision-making]
+    applies_when: "human intervention|contest the decision|express (his or her|their) point of view"
+    on_fail: gap
+    criteria: >-
+      Compliant if people affected by an automated decision can request human review or appeal it.
+      Non-compliant if communications or code state the decision cannot be appealed.
+    search_terms: [appeal, contest, human review, request review, final, handover]
+    target_paths: [src/, docs/, PRIVACY.md]
+    offline:
+      fail_patterns: ["cannot be appealed|decision is final|no appeal"]
+      pass_patterns: ["\\bappeal\\b|contest|request (a )?(human )?review|/handover|talk to a person"]
+
+  - id: nl.pseudonymisation
+    type: llm
+    title: Data protection by design (pseudonymisation)
+    description: Processing pipelines apply data protection by design, e.g. pseudonymising identifiers before analysis.
+    tags: [data protection by design, pseudonymisation, hashing, minimisation]
+    applies_when: "by design|pseudonymi"
+    on_fail: gap
+    criteria: Compliant if code pseudonymises or minimises personal data before processing (e.g. hashing identifiers before model scoring).
+    search_terms: [pseudonymise, hash, sha256, anonymise, tokenise, session id]
+    target_paths: [src/]
+    offline: {pass_patterns: ["pseudonymi[sz]|sha256|hashlib|hashed"]}

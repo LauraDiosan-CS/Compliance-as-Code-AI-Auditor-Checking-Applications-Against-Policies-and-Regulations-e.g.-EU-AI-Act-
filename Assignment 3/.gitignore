@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Local environments and tools
+.venv/
+tools/
+.env
+
+# Ad-hoc audit outputs (curated evaluation results live in evaluation/results/)
+/reports/
+
+# Local runs of the Experiment 3 notebooks (they write the system and their results next to themselves)
+/notebooks/exp3*/
+/notebooks/experiment3*_results.zip
+/notebooks/kaggle_dataset/
+/notebooks/__pycache__/

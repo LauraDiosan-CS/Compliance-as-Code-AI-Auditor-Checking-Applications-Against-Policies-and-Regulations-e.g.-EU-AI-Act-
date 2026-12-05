@@ -1,0 +1,7 @@
+# Development cases audited with the LLM in the local Experiment 3 run (a 4 GB laptop GPU makes the full suite
+# take several hours). The full development suite is evaluation/suite.yaml (see the Kaggle notebook).
+cases:
+  - {app: demo_apps/hr_screening, policy: policies/eu_ai_act_core.md}
+  - {app: demo_apps/hr_screening, policy: policies/internal_responsible_ai.md}
+  - {app: demo_apps/support_chatbot, policy: policies/eu_ai_act_core.md}
+  - {app: demo_apps/citizen_score, policy: policies/eu_ai_act_core.md}

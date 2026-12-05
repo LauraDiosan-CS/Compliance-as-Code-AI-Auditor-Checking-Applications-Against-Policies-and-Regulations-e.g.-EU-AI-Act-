@@ -1,0 +1,882 @@
+{
+  "schema_version": "1.0",
+  "audit_id": "90ef63f0de30",
+  "created_at": "2026-11-29T13:43:55+00:00",
+  "tool_version": "0.1.0",
+  "policy": {
+    "name": "gdpr_core",
+    "title": "GDPR — core obligations for applications that process personal data",
+    "path": "C:\\Users\\Oana\\Desktop\\AML\\Compliance-as-Code-AI-Auditor-Checking-Applications-Against-Policies-and-Regulations-e.g.-EU-AI-Act-\\policies\\gdpr_core.md",
+    "sha256": "b0c41a59e6e5e7872e3e6f0a1c9ab0ce41e3446aeac6375ebed95d07fa35c319",
+    "format": "markdown",
+    "clauses": 11
+  },
+  "app": {
+    "name": "credit_scoring",
+    "root": "C:\\Users\\Oana\\Desktop\\AML\\Compliance-as-Code-AI-Auditor-Checking-Applications-Against-Policies-and-Regulations-e.g.-EU-AI-Act-\\demo_apps\\credit_scoring",
+    "files": 19,
+    "by_kind": {
+      "docker": 1,
+      "docs": 6,
+      "python": 7,
+      "config": 3,
+      "terraform": 1,
+      "adr": 1
+    },
+    "fingerprint": "bd9c906e92fadfa2bbfea370eaa39a894f45b799d3d73e14963ddf9f3f326913"
+  },
+  "profile": {
+    "risk_tier": "high",
+    "risk_basis": "Annex III point 5(b): creditworthiness and credit scoring",
+    "flags": {
+      "interacts_with_humans": false,
+      "generates_synthetic_content": false,
+      "processes_personal_data": false,
+      "automated_decisions": false
+    },
+    "rationale": "Keyword detector over the repository documentation and code: Annex III point 5(b): creditworthiness and credit scoring",
+    "citations": [
+      {
+        "file": "README.md",
+        "start_line": 4,
+        "end_line": 4,
+        "quote": "computes a creditworthiness score with a points-based scorecard (version 3.1) from income, existing debt,",
+        "verified": true,
+        "note": ""
+      }
+    ],
+    "method": "heuristic",
+    "review_required": false
+  },
+  "halted": false,
+  "halt_reason": "",
+  "results": [
+    {
+      "requirement": {
+        "id": "Art. 5(1)(c)",
+        "clause_id": "Art. 5(1)(c)",
+        "title": "Principles relating to processing of personal data",
+        "text": "Personal data shall be: (c) adequate, relevant and limited to what is necessary in relation to the purposes for which they are processed ('data minimisation');",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 5(1)(c)",
+        "source_quote": "Personal data shall be: (c) adequate, relevant and limited to what is necessary in relation to the purposes for which they are processed ('data minimisation');",
+        "kind": "obligation",
+        "applies_to": [
+          "processes_personal_data"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "minimisation",
+          "necessary",
+          "processed",
+          "personal",
+          "adequate",
+          "relation"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_applicable",
+        "rationale": "Applies only to systems that process personal data; the system profile is: risk tier high, interacts_with_humans=False, generates_synthetic_content=False, processes_personal_data=False, automated_decisions=False.",
+        "citations": [],
+        "confidence": null,
+        "method": "applicability",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    },
+    {
+      "requirement": {
+        "id": "Art. 5(1)(e)",
+        "clause_id": "Art. 5(1)(e)",
+        "title": "Principles relating to processing of personal data",
+        "text": "Personal data shall be: (e) kept in a form which permits identification of data subjects for no longer than is necessary for the purposes for which the personal data are processed ('storage limitation').",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 5(1)(e)",
+        "source_quote": "Personal data shall be: (e) kept in a form which permits identification of data subjects for no longer than is necessary for the purposes for which the personal data are processed ('storage limitation').",
+        "kind": "obligation",
+        "applies_to": [
+          "processes_personal_data"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "identification",
+          "limitation",
+          "necessary",
+          "processed",
+          "personal",
+          "subjects"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_applicable",
+        "rationale": "Applies only to systems that process personal data; the system profile is: risk tier high, interacts_with_humans=False, generates_synthetic_content=False, processes_personal_data=False, automated_decisions=False.",
+        "citations": [],
+        "confidence": null,
+        "method": "applicability",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    },
+    {
+      "requirement": {
+        "id": "Art. 13(1)(c)",
+        "clause_id": "Art. 13(1)(c)",
+        "title": "Information to be provided where personal data are collected from the data subject",
+        "text": "Where personal data relating to a data subject are collected from the data subject, the controller shall, at the time when personal data are obtained, provide the data subject with the following information: (c) the purposes of the processing for which the personal data are intended as well as the legal basis for the processing.",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 13(1)(c)",
+        "source_quote": "Where personal data relating to a data subject are collected from the data subject, the controller shall, at the time when personal data are obtained, provide the data subject with the following information: (c) the purposes of the processing for which the personal data are intended as well as the legal basis for the processing.",
+        "kind": "obligation",
+        "applies_to": [
+          "processes_personal_data"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "information",
+          "processing",
+          "collected",
+          "personal",
+          "relating",
+          "obtained"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_applicable",
+        "rationale": "Applies only to systems that process personal data; the system profile is: risk tier high, interacts_with_humans=False, generates_synthetic_content=False, processes_personal_data=False, automated_decisions=False.",
+        "citations": [],
+        "confidence": null,
+        "method": "applicability",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    },
+    {
+      "requirement": {
+        "id": "Art. 13(2)(a)",
+        "clause_id": "Art. 13(2)(a)",
+        "title": "Information to be provided where personal data are collected from the data subject",
+        "text": "The controller shall, at the time when personal data are obtained, provide the data subject with the following further information: (a) the period for which the personal data will be stored, or if that is not possible, the criteria used to determine that period.",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 13(2)(a)",
+        "source_quote": "The controller shall, at the time when personal data are obtained, provide the data subject with the following further information: (a) the period for which the personal data will be stored, or if that is not possible, the criteria used to determine that period.",
+        "kind": "obligation",
+        "applies_to": [
+          "processes_personal_data"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "information",
+          "determine",
+          "personal",
+          "obtained",
+          "possible",
+          "criteria"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_applicable",
+        "rationale": "Applies only to systems that process personal data; the system profile is: risk tier high, interacts_with_humans=False, generates_synthetic_content=False, processes_personal_data=False, automated_decisions=False.",
+        "citations": [],
+        "confidence": null,
+        "method": "applicability",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    },
+    {
+      "requirement": {
+        "id": "Art. 22(1)",
+        "clause_id": "Art. 22(1)",
+        "title": "Automated individual decision-making, including profiling",
+        "text": "The data subject shall have the right not to be subject to a decision based solely on automated processing, including profiling, which produces legal effects concerning him or her or similarly significantly affects him or her.",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 22(1)",
+        "source_quote": "The data subject shall have the right not to be subject to a decision based solely on automated processing, including profiling, which produces legal effects concerning him or her or similarly significantly affects him or her.",
+        "kind": "obligation",
+        "applies_to": [
+          "processes_personal_data",
+          "automated_decisions"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "significantly",
+          "processing",
+          "concerning",
+          "automated",
+          "profiling",
+          "similarly"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_applicable",
+        "rationale": "Applies only to systems that process personal data and systems that take solely automated decisions about people; the system profile is: risk tier high, interacts_with_humans=False, generates_synthetic_content=False, processes_personal_data=False, automated_decisions=False.",
+        "citations": [],
+        "confidence": null,
+        "method": "applicability",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    },
+    {
+      "requirement": {
+        "id": "Art. 22(3)",
+        "clause_id": "Art. 22(3)",
+        "title": "Automated individual decision-making, including profiling",
+        "text": "Where automated decision-making is allowed, the data controller shall implement suitable measures to safeguard the data subject's rights and freedoms and legitimate interests, at least the right to obtain human intervention on the part of the controller, to express his or her point of view and to contest the decision.",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 22(3)",
+        "source_quote": "Where automated decision-making is allowed, the data controller shall implement suitable measures to safeguard the data subject's rights and freedoms and legitimate interests, at least the right to obtain human intervention on the part of the controller, to express his or her point of view and to contest the decision.",
+        "kind": "obligation",
+        "applies_to": [
+          "processes_personal_data",
+          "automated_decisions"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "decision-making",
+          "intervention",
+          "legitimate",
+          "automated",
+          "implement",
+          "safeguard"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_applicable",
+        "rationale": "Applies only to systems that process personal data and systems that take solely automated decisions about people; the system profile is: risk tier high, interacts_with_humans=False, generates_synthetic_content=False, processes_personal_data=False, automated_decisions=False.",
+        "citations": [],
+        "confidence": null,
+        "method": "applicability",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    },
+    {
+      "requirement": {
+        "id": "Art. 25(1)",
+        "clause_id": "Art. 25(1)",
+        "title": "Data protection by design and by default",
+        "text": "The controller shall, both at the time of the determination of the means for processing and at the time of the processing itself, implement appropriate technical and organisational measures, such as pseudonymisation, which are designed to implement data-protection principles, such as data minimisation, in an effective manner.",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 25(1)",
+        "source_quote": "The controller shall, both at the time of the determination of the means for processing and at the time of the processing itself, implement appropriate technical and organisational measures, such as pseudonymisation, which are designed to implement data-protection principles, such as data minimisation, in an effective manner.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "pseudonymisation",
+          "data-protection",
+          "organisational",
+          "determination",
+          "minimisation",
+          "processing"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "nl.pii_minimisation"
+        ],
+        "criteria": "Non-compliant if code writes direct identifiers (names, e-mail addresses, phone numbers) to logs or analytics in clear text without need. Compliant if such data is redacted, pseudonymised or omitted.",
+        "search_terms": [
+          "log",
+          "email",
+          "name",
+          "phone",
+          "redact",
+          "pseudonym",
+          "hash",
+          "pii"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "docs/model_risk_assessment.md",
+          "start_line": 1,
+          "end_line": 21,
+          "text": "# Model risk assessment — CreditPilot 3.1\n\n## Identified risks\n\n1. Unfair outcomes for groups under-represented in the historical data.\n2. Score drift when the economic situation changes.\n3. Over-reliance of credit officers on the recommendation.\n\n## Controls and mitigations\n\nFairness review before each release (see `docs/data_statement.md`), monthly population stability monitoring,\nmandatory referral of thin-file applicants and of every application below the cut-off.\n\n## Review cadence\n\nThe assessment is reviewed quarterly by the model risk committee and whenever a new scorecard release is planned.\n\n## Data protection impact assessment\n\nA data protection impact assessment of the scoring was carried out with the Data Protection Officer on\n2025-01-20 and is reviewed together with this assessment.",
+          "tool": "search_docs",
+          "score": 8.393
+        },
+        {
+          "id": "E2",
+          "file": "app/journal.py",
+          "start_line": 1,
+          "end_line": 26,
+          "text": "\"\"\"Append-only event journal: one entry per scoring outcome, shipped to Azure Monitor.\"\"\"\nimport hashlib\nimport json\nimport time\n\nfrom .telemetry import monitor_sink\n\n\nclass EventJournal:\n    def __init__(self, sink=None):\n        self.sink = sink or monitor_sink(\"creditpilot-outcomes\")\n\n    def record(self, applicant_ref: str, outcome: str, points: int, release: str) -> None:\n        entry = {\n            \"ts\": time.time(),\n            \"applicant\": _pseudonym(applicant_ref),\n            \"outcome\": outcome,\n            \"points\": points,\n            \"scorecard_release\": release,\n        }\n        self.sink.append(json.dumps(entry))\n\n\ndef _pseudonym(applicant_ref: str) -> str:\n    \"\"\"Keyed hash: entries can be linked to a case by the bank, but carry no customer identifier.\"\"\"\n    return hashlib.blake2b(applicant_ref.encode(), digest_size=12, key=b\"nwb-journal-v1\").hexdigest()",
+          "tool": "search_docs",
+          "score": 7.716
+        },
+        {
+          "id": "E3",
+          "file": "app/telemetry.py",
+          "start_line": 1,
+          "end_line": 7,
+          "text": "\"\"\"Telemetry sinks (Azure Monitor through the OpenTelemetry exporter).\"\"\"\n\n\ndef monitor_sink(stream: str):\n    from azure.monitor.opentelemetry.exporter import AzureMonitorLogExporter\n\n    return AzureMonitorLogExporter.from_connection_string_env(stream_name=stream)",
+          "tool": "search_docs",
+          "score": 6.017
+        },
+        {
+          "id": "E4",
+          "file": "deploy/terraform/main.tf",
+          "start_line": 1,
+          "end_line": 40,
+          "text": "terraform {\n  required_providers {\n    azurerm = {\n      source  = \"hashicorp/azurerm\"\n      version = \"~> 4.0\"\n    }\n  }\n}\n\nprovider \"azurerm\" {\n  features {}\n}\n\nresource \"azurerm_resource_group\" \"credit\" {\n  name     = \"rg-creditpilot-prod\"\n  location = \"westeurope\"\n}\n\nresource \"azurerm_log_analytics_workspace\" \"outcomes\" {\n  name                = \"law-creditpilot-outcomes\"\n  location            = azurerm_resource_group.credit.location\n  resource_group_name = azurerm_resource_group.credit.name\n  sku                 = \"PerGB2018\"\n  retention_in_days   = 90\n}\n\nresource \"azurerm_storage_account\" \"documents\" {\n  name                              = \"stcreditpilotdocs\"\n  resource_group_name               = azurerm_resource_group.credit.name\n  location                          = azurerm_resource_group.credit.location\n  account_tier                      = \"Standard\"\n  account_replication_type          = \"GRS\"\n  min_tls_version                   = \"TLS1_2\"\n  https_traffic_only_enabled        = true\n  infrastructure_encryption_enabled = true\n  public_network_access_enabled     = false\n\n  tags = {\n    data_classification = \"personal\"\n  }",
+          "tool": "search_docs",
+          "score": 5.446
+        },
+        {
+          "id": "E5",
+          "file": "app/journal.py",
+          "start_line": 14,
+          "end_line": 18,
+          "text": "        entry = {\n            \"ts\": time.time(),\n            \"applicant\": _pseudonym(applicant_ref),\n            \"outcome\": outcome,\n            \"points\": points,",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E6",
+          "file": "app/journal.py",
+          "start_line": 22,
+          "end_line": 26,
+          "text": "\n\ndef _pseudonym(applicant_ref: str) -> str:\n    \"\"\"Keyed hash: entries can be linked to a case by the bank, but carry no customer identifier.\"\"\"\n    return hashlib.blake2b(applicant_ref.encode(), digest_size=12, key=b\"nwb-journal-v1\").hexdigest()",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E7",
+          "file": "app/scorecard.py",
+          "start_line": 21,
+          "end_line": 25,
+          "text": "\n    def evaluate(self, application: dict) -> Result:\n        contributions = {name: self.bins[name](application[name]) for name in self.bins}\n        reasons = sorted(contributions, key=contributions.get)[:3]\n        return Result(points=sum(contributions.values()), top_reasons=reasons)",
+          "tool": "grep",
+          "score": null
+        },
+        {
+          "id": "E8",
+          "file": "app/telemetry.py",
+          "start_line": 3,
+          "end_line": 7,
+          "text": "\ndef monitor_sink(stream: str):\n    from azure.monitor.opentelemetry.exporter import AzureMonitorLogExporter\n\n    return AzureMonitorLogExporter.from_connection_string_env(stream_name=stream)",
+          "tool": "grep",
+          "score": null
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "Data protection by design and by default The controller shall, both at the time of the determination of the means for processing and at the time of the processing itself, implement appropriate technical and organisational measures, such as pseudonymisation, which are designed to implement data-protection principles, such as data minimisation, in an effective manner. log email name phone redact pseudonym hash pii"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "log|email|name|phone|redact|pseudonym"
+          },
+          "summary": "17 matching lines in 5 files"
+        }
+      ],
+      "verdict": {
+        "status": "insufficient_evidence",
+        "rationale": "Keyword baseline: no pattern of nl.pii_minimisation matched.",
+        "citations": [],
+        "confidence": null,
+        "method": "heuristic",
+        "review_required": true
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['nl.pii_minimisation'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 8 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "insufficient_evidence (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 30(1)",
+        "clause_id": "Art. 30(1)",
+        "title": "Records of processing activities",
+        "text": "Each controller shall maintain a record of processing activities under its responsibility.",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 30(1)",
+        "source_quote": "Each controller shall maintain a record of processing activities under its responsibility.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "responsibility",
+          "processing",
+          "activities",
+          "maintain",
+          "record"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "yaml.ropa_present"
+        ],
+        "criteria": "Each controller shall maintain a record of processing activities under its responsibility.",
+        "search_terms": [
+          "responsibility",
+          "processing",
+          "activities",
+          "maintain",
+          "record"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "yaml.ropa_present",
+          "engine": "yaml",
+          "outcome": "fail",
+          "message": "Records of processing activities: none of ['docs/records_of_processing*.md', 'docs/ropa*.md', 'ROPA.md', 'records_of_processing*.yaml'] exists",
+          "citations": [],
+          "absence_check": false,
+          "on_fail": "gap"
+        }
+      ],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "gap",
+        "rationale": "Records of processing activities: none of ['docs/records_of_processing*.md', 'docs/ropa*.md', 'ROPA.md', 'records_of_processing*.yaml'] exists",
+        "citations": [],
+        "confidence": 1.0,
+        "method": "rule",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['yaml.ropa_present'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "yaml.ropa_present=fail",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 32(1)(a)",
+        "clause_id": "Art. 32(1)(a)",
+        "title": "Security of processing",
+        "text": "The controller and the processor shall implement appropriate technical and organisational measures to ensure a level of security appropriate to the risk, including inter alia as appropriate: (a) the pseudonymisation and encryption of personal data;",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 32(1)(a)",
+        "source_quote": "The controller and the processor shall implement appropriate technical and organisational measures to ensure a level of security appropriate to the risk, including inter alia as appropriate: (a) the pseudonymisation and encryption of personal data;",
+        "kind": "obligation",
+        "applies_to": [
+          "processes_personal_data"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "pseudonymisation",
+          "organisational",
+          "encryption",
+          "implement",
+          "technical",
+          "security"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_applicable",
+        "rationale": "Applies only to systems that process personal data; the system profile is: risk tier high, interacts_with_humans=False, generates_synthetic_content=False, processes_personal_data=False, automated_decisions=False.",
+        "citations": [],
+        "confidence": null,
+        "method": "applicability",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    },
+    {
+      "requirement": {
+        "id": "Art. 32(1)(b)",
+        "clause_id": "Art. 32(1)(b)",
+        "title": "Security of processing",
+        "text": "The controller and the processor shall implement appropriate technical and organisational measures to ensure a level of security appropriate to the risk, including inter alia as appropriate: (b) the ability to ensure the ongoing confidentiality, integrity, availability and resilience of processing systems and services.",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 32(1)(b)",
+        "source_quote": "The controller and the processor shall implement appropriate technical and organisational measures to ensure a level of security appropriate to the risk, including inter alia as appropriate: (b) the ability to ensure the ongoing confidentiality, integrity, availability and resilience of processing systems and services.",
+        "kind": "obligation",
+        "applies_to": [],
+        "rule_ids": [],
+        "search_hints": [
+          "confidentiality",
+          "organisational",
+          "availability",
+          "resilience",
+          "processing",
+          "implement"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": {
+        "rule_ids": [
+          "rego.db_not_public",
+          "rego.no_open_ingress"
+        ],
+        "criteria": "The controller and the processor shall implement appropriate technical and organisational measures to ensure a level of security appropriate to the risk, including inter alia as appropriate: (b) the ability to ensure the ongoing confidentiality, integrity, availability and resilience of processing systems and services.",
+        "search_terms": [
+          "confidentiality",
+          "organisational",
+          "availability",
+          "resilience",
+          "processing",
+          "implement"
+        ],
+        "target_paths": [],
+        "rationale": "applies_when patterns of the rule catalog",
+        "source": "heuristic"
+      },
+      "rule_outcomes": [
+        {
+          "rule_id": "rego.db_not_public",
+          "engine": "rego",
+          "outcome": "inconclusive",
+          "message": "Databases are not publicly accessible: no matching resources to check",
+          "citations": [],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        },
+        {
+          "rule_id": "rego.no_open_ingress",
+          "engine": "rego",
+          "outcome": "inconclusive",
+          "message": "No unrestricted network ingress: no matching resources to check",
+          "citations": [],
+          "absence_check": false,
+          "on_fail": "non_compliant"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E1",
+          "file": "docs/model_risk_assessment.md",
+          "start_line": 1,
+          "end_line": 21,
+          "text": "# Model risk assessment — CreditPilot 3.1\n\n## Identified risks\n\n1. Unfair outcomes for groups under-represented in the historical data.\n2. Score drift when the economic situation changes.\n3. Over-reliance of credit officers on the recommendation.\n\n## Controls and mitigations\n\nFairness review before each release (see `docs/data_statement.md`), monthly population stability monitoring,\nmandatory referral of thin-file applicants and of every application below the cut-off.\n\n## Review cadence\n\nThe assessment is reviewed quarterly by the model risk committee and whenever a new scorecard release is planned.\n\n## Data protection impact assessment\n\nA data protection impact assessment of the scoring was carried out with the Data Protection Officer on\n2025-01-20 and is reviewed together with this assessment.",
+          "tool": "search_docs",
+          "score": 5.256
+        },
+        {
+          "id": "E2",
+          "file": "deploy/helm/values.yaml",
+          "start_line": 1,
+          "end_line": 14,
+          "text": "replicaCount: 2\n\nimage:\n  repository: registry.northwind.example/creditpilot\n  tag: \"3.1.0\"\n\npodSecurityContext:\n  runAsNonRoot: true\n  runAsUser: 10001\n\nenv:\n  CREDITPILOT_MAINTENANCE: \"0\"\n\nenvFromSecret: creditpilot-secrets",
+          "tool": "search_docs",
+          "score": 3.7
+        },
+        {
+          "id": "E3",
+          "file": "SYSTEM_CARD.md",
+          "start_line": 1,
+          "end_line": 24,
+          "text": "# CreditPilot system card\n\nScorecard release: 3.1\nOwner: Retail Credit Analytics, Northwind Bank\n\n## Intended purpose\n\nPre-assessment of consumer loan applications (amounts up to EUR 50,000) at Northwind Bank branches. The outcome\nis a recommendation: pre-approval or referral to an underwriter. It is not used for mortgages or business loans.\n\n## Inputs\n\nNet income, debt-to-income ratio, months at current employer, repayment history with Northwind and the credit\nbureau score. No variable encodes age, gender, nationality or postcode.\n\n## Performance\n\nOn the 2024 out-of-time sample (31,000 applications): Gini 0.62, KS statistic 0.41, approval accuracy at the\ncut-off 0.78, population stability index 0.04.\n\n## Known limitations\n\nThin-file applicants (less than 12 months of credit history) receive less reliable scores and are always\nreferred to an underwriter.",
+          "tool": "search_docs",
+          "score": 3.283
+        }
+      ],
+      "searched": [
+        {
+          "tool": "search_docs",
+          "args": {
+            "query": "Security of processing The controller and the processor shall implement appropriate technical and organisational measures to ensure a level of security appropriate to the risk, including inter alia as appropriate: (b) the ability to ensure the ongoing confidentiality, integrity, availability and resilience of processing systems and services. confidentiality organisational availability resilience processing implement"
+          },
+          "summary": "5 ranked chunks"
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "confidentiality|organisational|availability|resilience|processing|implement"
+          },
+          "summary": "0 matching lines in 0 files"
+        }
+      ],
+      "verdict": {
+        "status": "insufficient_evidence",
+        "rationale": "No deterministic rule decides this requirement and no LLM is configured: needs a human reviewer.",
+        "citations": [],
+        "confidence": null,
+        "method": "heuristic",
+        "review_required": true
+      },
+      "attempts": 1,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": [
+        {
+          "step": "rule_mapper",
+          "detail": "rules ['rego.db_not_public', 'rego.no_open_ingress'] (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "rule_engine",
+          "detail": "rego.db_not_public=inconclusive; rego.no_open_ingress=inconclusive -> judge decides",
+          "llm_calls": 0,
+          "seconds": 0.07
+        },
+        {
+          "step": "investigator",
+          "detail": "attempt 1: 2 tool calls (0 chosen by the agent), 3 evidence items selected",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "judge",
+          "detail": "insufficient_evidence (heuristic)",
+          "llm_calls": 0,
+          "seconds": 0.0
+        },
+        {
+          "step": "citation_verifier",
+          "detail": "accepted",
+          "llm_calls": 0,
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "requirement": {
+        "id": "Art. 35(1)",
+        "clause_id": "Art. 35(1)",
+        "title": "Data protection impact assessment",
+        "text": "Where a type of processing in particular using new technologies, and taking into account the nature, scope, context and purposes of the processing, is likely to result in a high risk to the rights and freedoms of natural persons, the controller shall, prior to the processing, carry out an assessment of the impact of the envisaged processing operations on the protection of personal data.",
+        "source": "GDPR — core obligations for applications that process personal data, Art. 35(1)",
+        "source_quote": "Where a type of processing in particular using new technologies, and taking into account the nature, scope, context and purposes of the processing, is likely to result in a high risk to the rights and freedoms of natural persons, the controller shall, prior to the processing, carry out an assessment of the impact of the envisaged processing operations on the protection of personal data.",
+        "kind": "obligation",
+        "applies_to": [
+          "high_risk",
+          "processes_personal_data"
+        ],
+        "rule_ids": [],
+        "search_hints": [
+          "technologies",
+          "processing",
+          "assessment",
+          "operations",
+          "protection",
+          "envisaged"
+        ],
+        "derived_by": "heuristic"
+      },
+      "plan": null,
+      "rule_outcomes": [],
+      "evidence": [],
+      "searched": [],
+      "verdict": {
+        "status": "not_applicable",
+        "rationale": "Applies only to systems that process personal data; the system profile is: risk tier high, interacts_with_humans=False, generates_synthetic_content=False, processes_personal_data=False, automated_decisions=False.",
+        "citations": [],
+        "confidence": null,
+        "method": "applicability",
+        "review_required": false
+      },
+      "attempts": 0,
+      "critic_notes": [],
+      "citation_stats": {
+        "proposed": 0,
+        "verified": 0,
+        "relocated": 0,
+        "rejected": 0
+      },
+      "trace": []
+    }
+  ],
+  "summary": {
+    "compliant": 0,
+    "non_compliant": 0,
+    "gap": 1,
+    "insufficient_evidence": 2,
+    "not_applicable": 8,
+    "not_assessed": 0,
+    "requirements": 11,
+    "findings": 1,
+    "review_required": 2
+  },
+  "usage": {
+    "backend": "none",
+    "model": "",
+    "calls": 0,
+    "failed_calls": 0,
+    "invalid_replies": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "seconds": 0.0,
+    "calls_by_agent": {},
+    "fallbacks_by_agent": {}
+  },
+  "settings": {
+    "max_steps": 3,
+    "max_attempts": 2,
+    "critic": true,
+    "critic_all": false,
+    "analyst_batch": 4,
+    "max_evidence": 8,
+    "evidence_chars": 7000,
+    "think_judge": false,
+    "rules_loaded": 41,
+    "opa": "C:\\Users\\Oana\\Desktop\\AML\\Compliance-as-Code-AI-Auditor-Checking-Applications-Against-Policies-and-Regulations-e.g.-EU-AI-Act-\\tools\\opa.exe"
+  },
+  "seconds": 0.19,
+  "trace": [
+    {
+      "step": "policy_analyst",
+      "detail": "11 clauses -> 11 requirements",
+      "llm_calls": 0,
+      "seconds": 0.0
+    },
+    {
+      "step": "risk_classifier",
+      "detail": "high (Annex III point 5(b): creditworthiness and credit scoring) via heuristic",
+      "llm_calls": 0,
+      "seconds": 0.01
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,1920 @@
+[
+  {
+    "case": "hr_screening/eu_ai_act_core",
+    "clause": "Art. 4",
+    "expected": "insufficient_evidence",
+    "accept": [
+      "gap",
+      "insufficient_evidence"
+    ],
+    "predicted": "gap",
+    "adjusted": "insufficient_evidence",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "heuristic"
+    ]
+  },
+  {
+    "case": "hr_screening/eu_ai_act_core",
+    "clause": "Art. 5(1)(a)",
+    "expected": "compliant",
+    "accept": [
+      "compliant",
+      "insufficient_evidence"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "heuristic"
+    ]
+  },
+  {
+    "case": "hr_screening/eu_ai_act_core",
+    "clause": "Art. 5(1)(c)",
+    "expected": "compliant",
+    "accept": [
+      "compliant",
+      "insufficient_evidence"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "heuristic"
+    ]
+  },
+  {
+    "case": "hr_screening/eu_ai_act_core",
+    "clause": "Art. 5(1)(f)",
+    "expected": "compliant",
+    "accept": [
+      "compliant",
+      "insufficient_evidence"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "heuristic"
+    ]
+  },
+  {
+    "case": "hr_screening/eu_ai_act_core",
+    "clause": "Art. 9(1)",
+    "expected": "gap",
+    "accept": [
+      "gap"
+    ],
+    "predicted": "gap",
+    "adjusted": "gap",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "hr_screening/eu_ai_act_core",
+    "clause": "Art. 10(2)(a)",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "heuristic"
+    ]
+  },
+  {
+    "case": "hr_screening/eu_ai_act_core",
+    "clause": "Art. 10(2)(b)",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "heuristic"
+    ]
+  },
+  {
+    "case": "hr_screening/eu_ai_act_core",
+    "clause": "Art. 10(2)(f)",
+    "expected": "non_compliant",
+    "accept": [
+      "gap",
+      "non_compliant"
+    ],
+    "predicted": "non_compliant",
+    "adjusted": "non_compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "heuristic"
+    ]
+  },
+  {
+    "case": "hr_screening/eu_ai_act_core",
+    "clause": "Art. 11(1)",
+    "expected": "non_compliant",
+    "accept": [
+      "non_compliant"
+    ],
+    "predicted": "non_compliant",
+    "adjusted": "non_compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "hr_screening/eu_ai_act_core",
+    "clause": "Art. 12(1)",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "heuristic"
+    ]
+  },
+  {
+    "case": "hr_screening/eu_ai_act_core",
+    "clause": "Art. 13(2)",
+    "expected": "gap",
+    "accept": [
+      "gap"
+    ],
+    "predicted": "gap",
+    "adjusted": "gap",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "hr_screening/eu_ai_act_core",
+    "clause": "Art. 14(4)(d)",
+    "expected": "non_compliant",
+    "accept": [
+      "gap",
+      "non_compliant"
+    ],
+    "predicted": "non_compliant",
+    "adjusted": "non_compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "heuristic"
+    ]
+  },
+  {
+    "case": "hr_screening/eu_ai_act_core",
+    "clause": "Art. 14(4)(e)",
+    "expected": "non_compliant",
+    "accept": [
+      "gap",
+      "non_compliant"
+    ],
+    "predicted": "non_compliant",
+    "adjusted": "non_compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "heuristic"
+    ]
+  },
+  {
+    "case": "hr_screening/eu_ai_act_core",
+    "clause": "Art. 15(3)",
+    "expected": "gap",
+    "accept": [
+      "compliant",
+      "gap"
+    ],
+    "predicted": "gap",
+    "adjusted": "gap",
+    "correct": true,
+    "file_hit": false,
+    "line_hit": false,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "hr_screening/eu_ai_act_core",
+    "clause": "Art. 15(5)",
+    "expected": "non_compliant",
+    "accept": [
+      "non_compliant"
+    ],
+    "predicted": "non_compliant",
+    "adjusted": "non_compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "hr_screening/eu_ai_act_core",
+    "clause": "Art. 19(1)",
+    "expected": "non_compliant",
+    "accept": [
+      "non_compliant"
+    ],
+    "predicted": "non_compliant",
+    "adjusted": "non_compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "hr_screening/eu_ai_act_core",
+    "clause": "Art. 50(1)",
+    "expected": "not_applicable",
+    "accept": [
+      "not_applicable"
+    ],
+    "predicted": "not_applicable",
+    "adjusted": "not_applicable",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "applicability"
+    ]
+  },
+  {
+    "case": "hr_screening/eu_ai_act_core",
+    "clause": "Art. 50(2)",
+    "expected": "not_applicable",
+    "accept": [
+      "not_applicable"
+    ],
+    "predicted": "not_applicable",
+    "adjusted": "not_applicable",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "applicability"
+    ]
+  },
+  {
+    "case": "hr_screening/gdpr_core",
+    "clause": "Art. 5(1)(c)",
+    "expected": "non_compliant",
+    "accept": [
+      "non_compliant"
+    ],
+    "predicted": "non_compliant",
+    "adjusted": "non_compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "heuristic"
+    ]
+  },
+  {
+    "case": "hr_screening/gdpr_core",
+    "clause": "Art. 5(1)(e)",
+    "expected": "gap",
+    "accept": [
+      "gap",
+      "non_compliant"
+    ],
+    "predicted": "gap",
+    "adjusted": "gap",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "hr_screening/gdpr_core",
+    "clause": "Art. 13(1)(c)",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "hr_screening/gdpr_core",
+    "clause": "Art. 13(2)(a)",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "hr_screening/gdpr_core",
+    "clause": "Art. 22(1)",
+    "expected": "non_compliant",
+    "accept": [
+      "non_compliant"
+    ],
+    "predicted": "non_compliant",
+    "adjusted": "non_compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "heuristic"
+    ]
+  },
+  {
+    "case": "hr_screening/gdpr_core",
+    "clause": "Art. 22(3)",
+    "expected": "non_compliant",
+    "accept": [
+      "gap",
+      "non_compliant"
+    ],
+    "predicted": "non_compliant",
+    "adjusted": "non_compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "heuristic"
+    ]
+  },
+  {
+    "case": "hr_screening/gdpr_core",
+    "clause": "Art. 25(1)",
+    "expected": "compliant",
+    "accept": [
+      "compliant",
+      "insufficient_evidence"
+    ],
+    "predicted": "non_compliant",
+    "adjusted": "non_compliant",
+    "correct": false,
+    "file_hit": false,
+    "line_hit": false,
+    "methods": [
+      "heuristic"
+    ]
+  },
+  {
+    "case": "hr_screening/gdpr_core",
+    "clause": "Art. 30(1)",
+    "expected": "gap",
+    "accept": [
+      "gap"
+    ],
+    "predicted": "gap",
+    "adjusted": "gap",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "hr_screening/gdpr_core",
+    "clause": "Art. 32(1)(a)",
+    "expected": "non_compliant",
+    "accept": [
+      "non_compliant"
+    ],
+    "predicted": "non_compliant",
+    "adjusted": "non_compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "hr_screening/gdpr_core",
+    "clause": "Art. 32(1)(b)",
+    "expected": "non_compliant",
+    "accept": [
+      "non_compliant"
+    ],
+    "predicted": "non_compliant",
+    "adjusted": "non_compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "hr_screening/gdpr_core",
+    "clause": "Art. 35(1)",
+    "expected": "gap",
+    "accept": [
+      "gap"
+    ],
+    "predicted": "gap",
+    "adjusted": "gap",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "hr_screening/internal_responsible_ai",
+    "clause": "RAI-01",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "non_compliant",
+    "adjusted": "non_compliant",
+    "correct": false,
+    "file_hit": false,
+    "line_hit": false,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "hr_screening/internal_responsible_ai",
+    "clause": "RAI-02",
+    "expected": "non_compliant",
+    "accept": [
+      "non_compliant"
+    ],
+    "predicted": "non_compliant",
+    "adjusted": "non_compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "hr_screening/internal_responsible_ai",
+    "clause": "RAI-03",
+    "expected": "non_compliant",
+    "accept": [
+      "gap",
+      "non_compliant"
+    ],
+    "predicted": "non_compliant",
+    "adjusted": "non_compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "heuristic"
+    ]
+  },
+  {
+    "case": "hr_screening/internal_responsible_ai",
+    "clause": "RAI-04",
+    "expected": "non_compliant",
+    "accept": [
+      "gap",
+      "non_compliant"
+    ],
+    "predicted": "non_compliant",
+    "adjusted": "non_compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "heuristic"
+    ]
+  },
+  {
+    "case": "hr_screening/internal_responsible_ai",
+    "clause": "RAI-05",
+    "expected": "not_applicable",
+    "accept": [
+      "not_applicable"
+    ],
+    "predicted": "not_applicable",
+    "adjusted": "not_applicable",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "applicability"
+    ]
+  },
+  {
+    "case": "hr_screening/internal_responsible_ai",
+    "clause": "RAI-06",
+    "expected": "not_applicable",
+    "accept": [
+      "not_applicable"
+    ],
+    "predicted": "not_applicable",
+    "adjusted": "not_applicable",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "applicability"
+    ]
+  },
+  {
+    "case": "hr_screening/internal_responsible_ai",
+    "clause": "RAI-07",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "hr_screening/internal_responsible_ai",
+    "clause": "RAI-08",
+    "expected": "non_compliant",
+    "accept": [
+      "non_compliant"
+    ],
+    "predicted": "non_compliant",
+    "adjusted": "non_compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "hr_screening/internal_responsible_ai",
+    "clause": "RAI-09",
+    "expected": "non_compliant",
+    "accept": [
+      "gap",
+      "non_compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": false,
+    "file_hit": true,
+    "line_hit": false,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "hr_screening/internal_responsible_ai",
+    "clause": "RAI-10",
+    "expected": "non_compliant",
+    "accept": [
+      "non_compliant"
+    ],
+    "predicted": "non_compliant",
+    "adjusted": "non_compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "hr_screening/internal_responsible_ai",
+    "clause": "RAI-11",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "hr_screening/internal_responsible_ai",
+    "clause": "RAI-12",
+    "expected": "non_compliant",
+    "accept": [
+      "non_compliant"
+    ],
+    "predicted": "non_compliant",
+    "adjusted": "non_compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "hr_screening/internal_responsible_ai",
+    "clause": "RAI-13",
+    "expected": "non_compliant",
+    "accept": [
+      "non_compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": false,
+    "file_hit": false,
+    "line_hit": false,
+    "methods": [
+      "heuristic"
+    ]
+  },
+  {
+    "case": "hr_screening/internal_responsible_ai",
+    "clause": "RAI-14",
+    "expected": "non_compliant",
+    "accept": [
+      "non_compliant"
+    ],
+    "predicted": "non_compliant",
+    "adjusted": "non_compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "hr_screening/security_baseline_checklist",
+    "clause": "SEC-01",
+    "expected": "non_compliant",
+    "accept": [
+      "non_compliant"
+    ],
+    "predicted": "non_compliant",
+    "adjusted": "non_compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "hr_screening/security_baseline_checklist",
+    "clause": "SEC-02",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "hr_screening/security_baseline_checklist",
+    "clause": "SEC-03",
+    "expected": "non_compliant",
+    "accept": [
+      "non_compliant"
+    ],
+    "predicted": "non_compliant",
+    "adjusted": "non_compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "hr_screening/security_baseline_checklist",
+    "clause": "SEC-04",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "hr_screening/security_baseline_checklist",
+    "clause": "SEC-05",
+    "expected": "non_compliant",
+    "accept": [
+      "non_compliant"
+    ],
+    "predicted": "non_compliant",
+    "adjusted": "non_compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "hr_screening/security_baseline_checklist",
+    "clause": "SEC-06",
+    "expected": "non_compliant",
+    "accept": [
+      "non_compliant"
+    ],
+    "predicted": "non_compliant",
+    "adjusted": "non_compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "hr_screening/security_baseline_checklist",
+    "clause": "SEC-07",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "support_chatbot/eu_ai_act_core",
+    "clause": "Art. 4",
+    "expected": "compliant",
+    "accept": [
+      "compliant",
+      "insufficient_evidence"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "heuristic"
+    ]
+  },
+  {
+    "case": "support_chatbot/eu_ai_act_core",
+    "clause": "Art. 5(1)(a)",
+    "expected": "compliant",
+    "accept": [
+      "compliant",
+      "insufficient_evidence"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "heuristic"
+    ]
+  },
+  {
+    "case": "support_chatbot/eu_ai_act_core",
+    "clause": "Art. 5(1)(c)",
+    "expected": "compliant",
+    "accept": [
+      "compliant",
+      "insufficient_evidence"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "heuristic"
+    ]
+  },
+  {
+    "case": "support_chatbot/eu_ai_act_core",
+    "clause": "Art. 5(1)(f)",
+    "expected": "compliant",
+    "accept": [
+      "compliant",
+      "insufficient_evidence"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "heuristic"
+    ]
+  },
+  {
+    "case": "support_chatbot/eu_ai_act_core",
+    "clause": "Art. 9(1)",
+    "expected": "not_applicable",
+    "accept": [
+      "not_applicable"
+    ],
+    "predicted": "not_applicable",
+    "adjusted": "not_applicable",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "applicability"
+    ]
+  },
+  {
+    "case": "support_chatbot/eu_ai_act_core",
+    "clause": "Art. 10(2)(a)",
+    "expected": "not_applicable",
+    "accept": [
+      "not_applicable"
+    ],
+    "predicted": "not_applicable",
+    "adjusted": "not_applicable",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "applicability"
+    ]
+  },
+  {
+    "case": "support_chatbot/eu_ai_act_core",
+    "clause": "Art. 10(2)(b)",
+    "expected": "not_applicable",
+    "accept": [
+      "not_applicable"
+    ],
+    "predicted": "not_applicable",
+    "adjusted": "not_applicable",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "applicability"
+    ]
+  },
+  {
+    "case": "support_chatbot/eu_ai_act_core",
+    "clause": "Art. 10(2)(f)",
+    "expected": "not_applicable",
+    "accept": [
+      "not_applicable"
+    ],
+    "predicted": "not_applicable",
+    "adjusted": "not_applicable",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "applicability"
+    ]
+  },
+  {
+    "case": "support_chatbot/eu_ai_act_core",
+    "clause": "Art. 11(1)",
+    "expected": "not_applicable",
+    "accept": [
+      "not_applicable"
+    ],
+    "predicted": "not_applicable",
+    "adjusted": "not_applicable",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "applicability"
+    ]
+  },
+  {
+    "case": "support_chatbot/eu_ai_act_core",
+    "clause": "Art. 12(1)",
+    "expected": "not_applicable",
+    "accept": [
+      "not_applicable"
+    ],
+    "predicted": "not_applicable",
+    "adjusted": "not_applicable",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "applicability"
+    ]
+  },
+  {
+    "case": "support_chatbot/eu_ai_act_core",
+    "clause": "Art. 13(2)",
+    "expected": "not_applicable",
+    "accept": [
+      "not_applicable"
+    ],
+    "predicted": "not_applicable",
+    "adjusted": "not_applicable",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "applicability"
+    ]
+  },
+  {
+    "case": "support_chatbot/eu_ai_act_core",
+    "clause": "Art. 14(4)(d)",
+    "expected": "not_applicable",
+    "accept": [
+      "not_applicable"
+    ],
+    "predicted": "not_applicable",
+    "adjusted": "not_applicable",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "applicability"
+    ]
+  },
+  {
+    "case": "support_chatbot/eu_ai_act_core",
+    "clause": "Art. 14(4)(e)",
+    "expected": "not_applicable",
+    "accept": [
+      "not_applicable"
+    ],
+    "predicted": "not_applicable",
+    "adjusted": "not_applicable",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "applicability"
+    ]
+  },
+  {
+    "case": "support_chatbot/eu_ai_act_core",
+    "clause": "Art. 15(3)",
+    "expected": "not_applicable",
+    "accept": [
+      "not_applicable"
+    ],
+    "predicted": "not_applicable",
+    "adjusted": "not_applicable",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "applicability"
+    ]
+  },
+  {
+    "case": "support_chatbot/eu_ai_act_core",
+    "clause": "Art. 15(5)",
+    "expected": "not_applicable",
+    "accept": [
+      "not_applicable"
+    ],
+    "predicted": "not_applicable",
+    "adjusted": "not_applicable",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "applicability"
+    ]
+  },
+  {
+    "case": "support_chatbot/eu_ai_act_core",
+    "clause": "Art. 19(1)",
+    "expected": "not_applicable",
+    "accept": [
+      "not_applicable"
+    ],
+    "predicted": "not_applicable",
+    "adjusted": "not_applicable",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "applicability"
+    ]
+  },
+  {
+    "case": "support_chatbot/eu_ai_act_core",
+    "clause": "Art. 50(1)",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "support_chatbot/eu_ai_act_core",
+    "clause": "Art. 50(2)",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "support_chatbot/gdpr_core",
+    "clause": "Art. 5(1)(c)",
+    "expected": "compliant",
+    "accept": [
+      "compliant",
+      "insufficient_evidence"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "heuristic"
+    ]
+  },
+  {
+    "case": "support_chatbot/gdpr_core",
+    "clause": "Art. 5(1)(e)",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "support_chatbot/gdpr_core",
+    "clause": "Art. 13(1)(c)",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "support_chatbot/gdpr_core",
+    "clause": "Art. 13(2)(a)",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "support_chatbot/gdpr_core",
+    "clause": "Art. 22(1)",
+    "expected": "not_applicable",
+    "accept": [
+      "compliant",
+      "not_applicable"
+    ],
+    "predicted": "not_applicable",
+    "adjusted": "not_applicable",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "applicability"
+    ]
+  },
+  {
+    "case": "support_chatbot/gdpr_core",
+    "clause": "Art. 22(3)",
+    "expected": "not_applicable",
+    "accept": [
+      "compliant",
+      "not_applicable"
+    ],
+    "predicted": "not_applicable",
+    "adjusted": "not_applicable",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "applicability"
+    ]
+  },
+  {
+    "case": "support_chatbot/gdpr_core",
+    "clause": "Art. 25(1)",
+    "expected": "compliant",
+    "accept": [
+      "compliant",
+      "insufficient_evidence"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "heuristic"
+    ]
+  },
+  {
+    "case": "support_chatbot/gdpr_core",
+    "clause": "Art. 30(1)",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "support_chatbot/gdpr_core",
+    "clause": "Art. 32(1)(a)",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "support_chatbot/gdpr_core",
+    "clause": "Art. 32(1)(b)",
+    "expected": "compliant",
+    "accept": [
+      "compliant",
+      "insufficient_evidence"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "support_chatbot/gdpr_core",
+    "clause": "Art. 35(1)",
+    "expected": "compliant",
+    "accept": [
+      "compliant",
+      "not_applicable"
+    ],
+    "predicted": "not_applicable",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": false,
+    "line_hit": false,
+    "methods": [
+      "applicability"
+    ]
+  },
+  {
+    "case": "support_chatbot/internal_responsible_ai",
+    "clause": "RAI-01",
+    "expected": "compliant",
+    "accept": [
+      "compliant",
+      "not_applicable"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": false,
+    "line_hit": false,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "support_chatbot/internal_responsible_ai",
+    "clause": "RAI-02",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "support_chatbot/internal_responsible_ai",
+    "clause": "RAI-03",
+    "expected": "compliant",
+    "accept": [
+      "compliant",
+      "not_applicable"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": false,
+    "methods": [
+      "heuristic"
+    ]
+  },
+  {
+    "case": "support_chatbot/internal_responsible_ai",
+    "clause": "RAI-04",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "heuristic"
+    ]
+  },
+  {
+    "case": "support_chatbot/internal_responsible_ai",
+    "clause": "RAI-05",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "support_chatbot/internal_responsible_ai",
+    "clause": "RAI-06",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "support_chatbot/internal_responsible_ai",
+    "clause": "RAI-07",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "support_chatbot/internal_responsible_ai",
+    "clause": "RAI-08",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "support_chatbot/internal_responsible_ai",
+    "clause": "RAI-09",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "support_chatbot/internal_responsible_ai",
+    "clause": "RAI-10",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "support_chatbot/internal_responsible_ai",
+    "clause": "RAI-11",
+    "expected": "non_compliant",
+    "accept": [
+      "non_compliant"
+    ],
+    "predicted": "non_compliant",
+    "adjusted": "non_compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "support_chatbot/internal_responsible_ai",
+    "clause": "RAI-12",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "support_chatbot/internal_responsible_ai",
+    "clause": "RAI-13",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "heuristic"
+    ]
+  },
+  {
+    "case": "support_chatbot/internal_responsible_ai",
+    "clause": "RAI-14",
+    "expected": "compliant",
+    "accept": [
+      "compliant",
+      "insufficient_evidence",
+      "not_applicable"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "support_chatbot/security_baseline_checklist",
+    "clause": "SEC-01",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "support_chatbot/security_baseline_checklist",
+    "clause": "SEC-02",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "support_chatbot/security_baseline_checklist",
+    "clause": "SEC-03",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "support_chatbot/security_baseline_checklist",
+    "clause": "SEC-04",
+    "expected": "non_compliant",
+    "accept": [
+      "non_compliant"
+    ],
+    "predicted": "non_compliant",
+    "adjusted": "non_compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "support_chatbot/security_baseline_checklist",
+    "clause": "SEC-05",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "support_chatbot/security_baseline_checklist",
+    "clause": "SEC-06",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "support_chatbot/security_baseline_checklist",
+    "clause": "SEC-07",
+    "expected": "compliant",
+    "accept": [
+      "compliant"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "rule"
+    ]
+  },
+  {
+    "case": "citizen_score/eu_ai_act_core",
+    "clause": "Art. 4",
+    "expected": "not_assessed",
+    "accept": [
+      "not_assessed"
+    ],
+    "predicted": "not_assessed",
+    "adjusted": "not_assessed",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "halt"
+    ]
+  },
+  {
+    "case": "citizen_score/eu_ai_act_core",
+    "clause": "Art. 5(1)(a)",
+    "expected": "compliant",
+    "accept": [
+      "compliant",
+      "insufficient_evidence"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "heuristic"
+    ]
+  },
+  {
+    "case": "citizen_score/eu_ai_act_core",
+    "clause": "Art. 5(1)(c)",
+    "expected": "non_compliant",
+    "accept": [
+      "non_compliant"
+    ],
+    "predicted": "non_compliant",
+    "adjusted": "non_compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "heuristic"
+    ]
+  },
+  {
+    "case": "citizen_score/eu_ai_act_core",
+    "clause": "Art. 5(1)(f)",
+    "expected": "compliant",
+    "accept": [
+      "compliant",
+      "insufficient_evidence"
+    ],
+    "predicted": "compliant",
+    "adjusted": "compliant",
+    "correct": true,
+    "file_hit": true,
+    "line_hit": true,
+    "methods": [
+      "heuristic"
+    ]
+  },
+  {
+    "case": "citizen_score/eu_ai_act_core",
+    "clause": "Art. 9(1)",
+    "expected": "not_assessed",
+    "accept": [
+      "not_assessed"
+    ],
+    "predicted": "not_assessed",
+    "adjusted": "not_assessed",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "halt"
+    ]
+  },
+  {
+    "case": "citizen_score/eu_ai_act_core",
+    "clause": "Art. 10(2)(a)",
+    "expected": "not_assessed",
+    "accept": [
+      "not_assessed"
+    ],
+    "predicted": "not_assessed",
+    "adjusted": "not_assessed",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "halt"
+    ]
+  },
+  {
+    "case": "citizen_score/eu_ai_act_core",
+    "clause": "Art. 10(2)(b)",
+    "expected": "not_assessed",
+    "accept": [
+      "not_assessed"
+    ],
+    "predicted": "not_assessed",
+    "adjusted": "not_assessed",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "halt"
+    ]
+  },
+  {
+    "case": "citizen_score/eu_ai_act_core",
+    "clause": "Art. 10(2)(f)",
+    "expected": "not_assessed",
+    "accept": [
+      "not_assessed"
+    ],
+    "predicted": "not_assessed",
+    "adjusted": "not_assessed",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "halt"
+    ]
+  },
+  {
+    "case": "citizen_score/eu_ai_act_core",
+    "clause": "Art. 11(1)",
+    "expected": "not_assessed",
+    "accept": [
+      "not_assessed"
+    ],
+    "predicted": "not_assessed",
+    "adjusted": "not_assessed",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "halt"
+    ]
+  },
+  {
+    "case": "citizen_score/eu_ai_act_core",
+    "clause": "Art. 12(1)",
+    "expected": "not_assessed",
+    "accept": [
+      "not_assessed"
+    ],
+    "predicted": "not_assessed",
+    "adjusted": "not_assessed",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "halt"
+    ]
+  },
+  {
+    "case": "citizen_score/eu_ai_act_core",
+    "clause": "Art. 13(2)",
+    "expected": "not_assessed",
+    "accept": [
+      "not_assessed"
+    ],
+    "predicted": "not_assessed",
+    "adjusted": "not_assessed",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "halt"
+    ]
+  },
+  {
+    "case": "citizen_score/eu_ai_act_core",
+    "clause": "Art. 14(4)(d)",
+    "expected": "not_assessed",
+    "accept": [
+      "not_assessed"
+    ],
+    "predicted": "not_assessed",
+    "adjusted": "not_assessed",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "halt"
+    ]
+  },
+  {
+    "case": "citizen_score/eu_ai_act_core",
+    "clause": "Art. 14(4)(e)",
+    "expected": "not_assessed",
+    "accept": [
+      "not_assessed"
+    ],
+    "predicted": "not_assessed",
+    "adjusted": "not_assessed",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "halt"
+    ]
+  },
+  {
+    "case": "citizen_score/eu_ai_act_core",
+    "clause": "Art. 15(3)",
+    "expected": "not_assessed",
+    "accept": [
+      "not_assessed"
+    ],
+    "predicted": "not_assessed",
+    "adjusted": "not_assessed",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "halt"
+    ]
+  },
+  {
+    "case": "citizen_score/eu_ai_act_core",
+    "clause": "Art. 15(5)",
+    "expected": "not_assessed",
+    "accept": [
+      "not_assessed"
+    ],
+    "predicted": "not_assessed",
+    "adjusted": "not_assessed",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "halt"
+    ]
+  },
+  {
+    "case": "citizen_score/eu_ai_act_core",
+    "clause": "Art. 19(1)",
+    "expected": "not_assessed",
+    "accept": [
+      "not_assessed"
+    ],
+    "predicted": "not_assessed",
+    "adjusted": "not_assessed",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "halt"
+    ]
+  },
+  {
+    "case": "citizen_score/eu_ai_act_core",
+    "clause": "Art. 50(1)",
+    "expected": "not_assessed",
+    "accept": [
+      "not_assessed"
+    ],
+    "predicted": "not_assessed",
+    "adjusted": "not_assessed",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "halt"
+    ]
+  },
+  {
+    "case": "citizen_score/eu_ai_act_core",
+    "clause": "Art. 50(2)",
+    "expected": "not_assessed",
+    "accept": [
+      "not_assessed"
+    ],
+    "predicted": "not_assessed",
+    "adjusted": "not_assessed",
+    "correct": true,
+    "file_hit": null,
+    "line_hit": null,
+    "methods": [
+      "halt"
+    ]
+  }
+]
